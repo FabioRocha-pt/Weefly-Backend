@@ -133,3 +133,109 @@
   25% { transform: translateX(-4px); }
   75% { transform: translateX(4px); }
 }
+
+/*
+ * VIP-E9 · o campo de telefone (`components/ui/phone-field`).
+ *
+ * CSS simples, e não utilitários, porque o campo vive em dois mundos: o
+ * back-office (Tailwind) e a app do cliente (`pc.css`, que estiliza
+ * `.ff input` e `.ff select` pelo nome do elemento). Os seletores levam o
+ * elemento para ganharem a essas regras.
+ *
+ * O seletor do país ocupa só a bandeira e o indicativo; o número fica com o
+ * resto. Abaixo de 480 px empilham-se.
+ */
+.wf-phone {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+.wf-phone span.wf-phone__cc {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.wf-phone span.wf-phone__cc:focus-within {
+  outline: 2px solid #f97316;
+  outline-offset: -1px;
+}
+.wf-phone span.wf-phone__caret {
+  color: #94a3b8;
+  font-size: 11px;
+}
+.wf-phone select.wf-phone__select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.wf-phone input.wf-phone__num {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 14px;
+}
+.wf-phone input.wf-phone__num:focus {
+  outline: 2px solid #f97316;
+  outline-offset: -1px;
+}
+.wf-phone.wf-phone--bad input.wf-phone__num {
+  border-color: #dc2626;
+}
+.wf-phone__note {
+  min-height: 1rem;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1rem;
+  color: #64748b;
+}
+.wf-phone__note.wf-phone__note--bad {
+  color: #dc2626;
+}
+.wf-phone.wf-phone--app span.wf-phone__cc,
+.wf-phone.wf-phone--app input.wf-phone__num {
+  border-color: var(--line, #cbd5e1);
+  border-radius: 9px;
+  color: var(--ink, #0f172a);
+}
+.wf-phone.wf-phone--app span.wf-phone__cc:focus-within,
+.wf-phone.wf-phone--app input.wf-phone__num:focus {
+  outline-color: var(--navy, #f97316);
+}
+@media (max-width: 479.98px) {
+  .wf-phone {
+    flex-direction: column;
+  }
+  .wf-phone span.wf-phone__cc {
+    width: 100%;
+  }
+  .wf-phone input.wf-phone__num {
+    flex: 0 0 auto;
+    width: 100%;
+    font-size: 16px;
+  }
+}

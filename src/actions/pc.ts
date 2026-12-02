@@ -31,6 +31,8 @@ import {
   createPriceCheckerCase,
   findRecentSubmission,
 } from "@/lib/pc/intake"
+import { attachHold, getPublicEvent, releaseHold, reserveTickets } from "@/lib/events"
+import { eventAcceptsRequests, eventDisplayStatus, ticketLines } from "@/lib/events-shared"
 import { loadPcState } from "@/lib/pc/state"
 import { attachProof, recordChosenMethod } from "@/lib/pc/payment"
 import { logCaseEvent } from "@/lib/case-events"
@@ -136,6 +138,17 @@ const requestSchema = z
       .toLowerCase()
       .regex(/^[a-z0-9-]{1,63}$/)
       .nullable()
+      .optional(),
+    /*
+     * EVT-06 · o pedido de um evento: o endereço do evento e, por pessoa, o
+     * tipo de entrada. "Número de voos = número de entradas, sempre" — o
+     * servidor volta a contar (mais abaixo), e o preço nunca vem daqui.
+     */
+    event: z
+      .object({
+        slug: z.string().trim().regex(/^[a-z0-9-]{2,80}$/),
+        tickets: z.array(z.string().uuid()).min(1).max(17),
+      })
       .optional(),
   })
   .superRefine((v, ctx) => {
@@ -316,6 +329,70 @@ export async function submitPcRequest(
     return { ok: false, error: pcError("tooManyRequests", { stored: input.locale }) }
   }
 
+  /*
+   * EVT-06 · EVT-07 · o pedido de um evento.
+   *
+   * O destino é o aeroporto do evento, cada pessoa leva uma entrada, e as
+   * entradas ficam retidas ANTES de o pedido existir: se já não houver, o
+   * pedido não entra ("não deixa pedir mais entradas de um tipo do que as
+   * disponíveis nesse momento"). Dois pedidos ao mesmo tempo para a última
+   * entrada resolvem-se na base de dados, não aqui.
+   */
+  let eventHold: { holdKey: string; eventId: string; partnerId: string; name: string; tickets: string } | null = null
+  let eventCurrency: string | null = null
+  if (v.event) {
+    const found = await getPublicEvent(v.event.slug)
+    const live = found && eventAcceptsRequests(eventDisplayStatus(found.event, found.types))
+    if (!found || !live) {
+      return { ok: false, error: pcError("eventClosed", { stored: input.locale }) }
+    }
+    const people = v.adults + v.children + v.infantsInSeat + v.infantsOnLap
+    const known = new Map(found.types.map((type) => [type.id, type]))
+    /* R-5 · cada pessoa leva uma entrada: bebés não se pedem por este link,
+       e com idade mínima de 12 ou mais as crianças (2 a 11) também não. As
+       idades exactas só se conhecem com os passageiros, mais tarde. */
+    if (v.infantsInSeat + v.infantsOnLap > 0 || (v.children > 0 && (found.event.minAge ?? 0) >= 12)) {
+      return {
+        ok: false,
+        error: pcError("eventMinAge", { stored: input.locale }),
+      }
+    }
+    if (
+      v.trip === "multi" ||
+      v.destination !== found.event.airport ||
+      v.event.tickets.length !== people ||
+      !v.event.tickets.every((id) => known.has(id)) ||
+      v.ministryToken ||
+      v.vipToken
+    ) {
+      return { ok: false, error: pcError("checkForm", { stored: input.locale }) }
+    }
+    const held = await reserveTickets(found.event.id, v.event.tickets)
+    if (!held.ok) {
+      if (held.reason === "sold_out") {
+        const type = held.typeId ? known.get(held.typeId) : null
+        const message = pcError("eventSoldOut", { stored: input.locale })
+        return { ok: false, error: type ? `${message} (${type.name})` : message }
+      }
+      return {
+        ok: false,
+        error: pcError(held.reason === "unavailable" ? "eventClosed" : "saveRequest", { stored: input.locale }),
+      }
+    }
+    eventCurrency = found.event.currency
+    eventHold = {
+      holdKey: held.holdKey,
+      eventId: found.event.id,
+      partnerId: found.partner.id,
+      name: found.event.name,
+      tickets: ticketLines(
+        v.event.tickets.map((id) => ({ typeId: id, typeName: known.get(id)!.name, unitPrice: known.get(id)!.price }))
+      )
+        .map((line) => `${line.count} × ${line.name}`)
+        .join(", "),
+    }
+  }
+
   const created = await createPriceCheckerCase({
     trip: v.trip,
     cabin: v.cabin,
@@ -337,12 +414,14 @@ export async function submitPcRequest(
     specialRequests: v.specialRequests?.trim() || null,
     consent: true,
     locale: v.locale,
-    currency: v.currency,
+    /* R-2 · num evento, a cotação sai na moeda em que as entradas se vendem. */
+    currency: eventCurrency && CURRENCIES.includes(eventCurrency) ? eventCurrency : v.currency,
     agentSlug: v.agentSlug ?? null,
     companySlug: v.companySlug ?? null,
     ministryToken: v.ministryToken ?? null,
     ministrySecretaryId,
     vipToken: v.vipToken ?? null,
+    event: eventHold ? { partnerId: eventHold.partnerId, name: eventHold.name, tickets: eventHold.tickets } : null,
     /* TEN-04 · o parceiro do subdomínio, lido dos cabeçalhos — nunca do
        formulário. */
     hostPartnerSlug: hostPartnerSlug(),
@@ -352,10 +431,19 @@ export async function submitPcRequest(
   })
 
   if (!created) {
+    /* O pedido não nasceu: as entradas voltam a contar como livres. */
+    if (eventHold) await releaseHold(eventHold.holdKey)
     return {
       ok: false,
       error: pcError("saveRequest", { stored: input.locale }),
     }
+  }
+
+  /* EVT-07 · as entradas retidas passam a ser deste pedido, antes dos avisos
+     (o email de receção leva a linha do evento). */
+  if (eventHold && !(await attachHold(eventHold.holdKey, created.caseId, eventHold.eventId))) {
+    await releaseHold(eventHold.holdKey)
+    console.error("[pc] pedido de evento sem entradas ligadas:", created.reference)
   }
 
   /*

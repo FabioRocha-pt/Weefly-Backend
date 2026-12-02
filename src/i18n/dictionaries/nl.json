@@ -1805,6 +1805,9 @@
       "passengerBirthDate": "controleer de geboortedatum",
       "payDetailsFirst": "Wij hebben u de betaalgegevens voor deze methode nog niet gestuurd. Vraag ze eerst aan en betaal daarmee.",
       "checkForm": "Controleer de gegevens van uw aanvraag en probeer het opnieuw.",
+      "eventClosed": "Dit evenement neemt op dit moment geen aanvragen aan.",
+      "eventSoldOut": "Er zijn geen tickets van dit type meer.",
+      "eventMinAge": "Dit evenement heeft een minimumleeftijd: baby's en jongere kinderen kunnen niet in deze aanvraag worden opgenomen.",
       "tooManyRequests": "U heeft ons meerdere aanvragen achter elkaar gestuurd. Geef ons een paar minuten om ze te bekijken, of stuur ons een bericht via WhatsApp.",
       "passengerCount": "Het aantal passagiers komt niet overeen met de aanvraag.",
       "passengerDetails": "Controleer de gegevens van deze passagier."
@@ -2338,6 +2341,7 @@
       "phone": "Telefoon",
       "phoneCountry": "Land van het telefoonnummer",
       "phoneHint": "Alleen het nummer, zonder het landnummer {dial}",
+      "phoneSaved": "Opgeslagen als {number}",
       "email": "E-mail",
       "forTicket": "Voor het ticket",
       "asInPassport": "zoals in het paspoort",
@@ -2400,6 +2404,90 @@
       "passport": "Het paspoortnummer bestaat uit 5 tot 12 letters of cijfers.",
       "passportExpiry": "Controleer de geldigheid van het paspoort.",
       "consent": "Vink de toestemming aan om de paspoortgegevens te bewaren."
+    }
+  },
+  "events": {
+    "soldOut": "Uitverkocht",
+    "page": {
+      "eyebrow": "VLUCHT + TICKET",
+      "tagline": "Vlucht + ticket in één aanvraag",
+      "taglineBody": "Vertel ons vanwaar u vertrekt en met hoeveel u bent. Wij zoeken de vlucht en houden intussen uw tickets vast; u betaalt alles in één keer.",
+      "when": "Wanneer",
+      "where": "Waar",
+      "doors": "deuren open om {time}",
+      "map": "Bekijk op de kaart",
+      "minAgeLabel": "Minimumleeftijd",
+      "minAge": "{age} jaar",
+      "tickets": "Tickets",
+      "from": "vanaf {price}",
+      "cta": "Pakket aanvragen",
+      "refund": "Annulering en terugbetaling",
+      "closed": {
+        "draft": "Dit evenement is nog niet beschikbaar.",
+        "published": "Aanvragen open.",
+        "paused": "Aanvragen voor dit evenement zijn op dit moment gesloten.",
+        "sold_out": "Uitverkocht: er zijn op dit moment geen tickets beschikbaar.",
+        "closed": "Dit evenement is afgelopen."
+      }
+    },
+    "form": {
+      "eyebrow": "VLUCHT + TICKET",
+      "lead": "Eén aanvraag voor de vlucht en de tickets. Vertel ons vanwaar u vertrekt.",
+      "fixedDestination": "De bestemming is de luchthaven van het evenement.",
+      "suggestedDates": "Voorgestelde data: heen op {depart}, terug op {ret}. U kunt ze wijzigen.",
+      "lateArrival": "Let op: met deze vertrekdatum komt u aan nadat het evenement begint ({date}). U kunt doorgaan als dat de bedoeling is.",
+      "minAge": "Minimumleeftijd van het evenement: {age} jaar.",
+      "ticketsTitle": "Tickets",
+      "ticketsHint": "één per persoon",
+      "person": "Persoon {n}",
+      "pickType": "Kies het tickettype",
+      "ticketsSubtotal": "Tickets: {amount}. De vlucht wordt daarna geoffreerd.",
+      "error": {
+        "pickType": "Kies voor elke persoon een tickettype.",
+        "notEnough": "Er zijn nu nog maar {count} tickets “{type}” beschikbaar."
+      },
+      "review": {
+        "event": "Evenement",
+        "package": "Pakket",
+        "packageValue": "{count} vluchten + {count} tickets",
+        "tickets": "Tickets",
+        "flight": "Vlucht",
+        "flightPending": "wordt geoffreerd"
+      }
+    },
+    "offer": {
+      "breakdown": "Vlucht: {flight} · Tickets: {tickets}",
+      "packageTotal": "Totaal pakket"
+    },
+    "card": {
+      "title": "Evenement",
+      "ticketsTotal": "Tickets",
+      "qrLater": "Uw tickets worden voor u vastgehouden. De QR-code van elke persoon verschijnt hier zodra de vlucht is uitgegeven.",
+      "released": "De tickets van deze aanvraag worden niet meer vastgehouden: de termijn is verstreken zonder betaling. Neem contact op, dan houden we ze opnieuw vast als er nog zijn.",
+      "cancelled": "Aanvraag geannuleerd: de tickets zijn vrijgegeven.",
+      "person": "Persoon {n}",
+      "qrAlt": "QR-code van ticket {code}",
+      "collected": "Polsbandje opgehaald"
+    },
+    "pickup": {
+      "title": "Zo haalt u uw polsbandje op",
+      "pending": "De instructies voor het ophalen van het polsbandje volgen vóór het evenement.",
+      "hours": "{day}, van {from} tot {to}",
+      "hoursFrom": "{day}, vanaf {from}",
+      "zone": "Op het evenement: {zone}",
+      "phones": "Contact: {phones}"
+    },
+    "ticket": {
+      "eyebrow": "TICKET · VLUCHT + TICKET",
+      "doors": "deuren open om {time}",
+      "holder": "Naam",
+      "type": "Tickettype",
+      "venue": "Locatie",
+      "footer": "Toon deze code bij het ophalen van uw polsbandje. Eén ticket per persoon; de code is één keer geldig."
+    },
+    "email": {
+      "rowEvent": "Evenement",
+      "issuedTickets": "uw tickets ({tickets}) zitten in de bijlage, één per persoon, met de QR-code."
     }
   }
 }

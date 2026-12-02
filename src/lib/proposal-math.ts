@@ -272,6 +272,17 @@ export interface Offer {
   fare_held_ref: string | null
   agent_note: string | null
   segments: OfferSegment[]
+  /**
+   * EVT-08 · o que se soma à oferta sem ser voo: as entradas de um evento, na
+   * moeda da proposta, em unidades menores.
+   *
+   * Não é uma coluna de `case_offers`: quem lê a proposta junta-o a cada
+   * oferta (`lib/proposals`), a partir das entradas do caso. O agente cota só
+   * o voo e não o pode editar. Ausente em todos os pedidos que não são de um
+   * evento — e nas ofertas que o compositor constrói no browser, que mostram
+   * só o voo.
+   */
+  extras_total?: number
 }
 
 /** `cost_total` só existe do lado do back-office — ver migração 0005. */
@@ -400,6 +411,14 @@ export function offerFareTotal(offer: Offer, pax: PaxCounts): number {
  * africanas, por isso têm linha própria em vez de serem ignorados.
  */
 export function offerTotal(offer: Offer, pax: PaxCounts): number {
+  return offerFlightTotal(offer, pax) + (offer.extras_total ?? 0)
+}
+
+/**
+ * EVT-08 · a parte do voo: a tarifa mais o serviço WeeFly, sem as entradas de
+ * um evento. Para todos os pedidos que não são de um evento é igual ao total.
+ */
+export function offerFlightTotal(offer: Offer, pax: PaxCounts): number {
   return (
     offerFareTotal(offer, pax) +
     offer.service_fee +
@@ -411,7 +430,8 @@ export function offerMargin(
   offer: AdminOffer,
   pax: PaxCounts
 ): { amount: number; pct: number } {
-  const total = offerTotal(offer, pax)
+  /* A margem é a do voo: o dinheiro das entradas é do dono do evento. */
+  const total = offerFlightTotal(offer, pax)
   const amount = total - offer.cost_total
   return { amount, pct: total > 0 ? (amount / total) * 100 : 0 }
 }

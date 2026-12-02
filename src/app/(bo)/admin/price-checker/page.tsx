@@ -8,7 +8,7 @@ import { elapsedSince } from "@/lib/case-status"
 import { formatMoney } from "@/lib/proposal-math"
 import { getBoI18n } from "@/i18n/bo-server"
 import { partnerChannels } from "@/lib/channel-gate"
-import { CASE_CHANNEL_OF, type CaseChannel } from "@/lib/channels"
+import { caseChannelsOf, type CaseChannel } from "@/lib/channels"
 
 /**
  * B1 · a fila de trabalho.
@@ -63,7 +63,7 @@ export default async function BoQueuePage({
      canais ligados da empresa — e só aparece quando há mais de um. */
   const tenant = access.identity.tenant
   const caseChannels: CaseChannel[] = tenant
-    ? (await partnerChannels(tenant.partnerId)).map((c) => CASE_CHANNEL_OF[c])
+    ? caseChannelsOf(await partnerChannels(tenant.partnerId))
     : []
   const askedChannel = one("canal") as CaseChannel
   const channel = caseChannels.includes(askedChannel) ? askedChannel : ""

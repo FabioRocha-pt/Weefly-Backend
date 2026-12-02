@@ -11,7 +11,7 @@ import { getBoI18n } from "@/i18n/bo-server"
 import { getBoTimeZone } from "@/lib/bo-timezone-server"
 import { ChannelQueue } from "@/components/channels/channel-queue"
 import { QueueLive } from "@/components/channels/queue-live"
-import { CopyField, NewVipClient, VipActiveToggle } from "@/components/vip/vip-forms"
+import { CopyField, CopyLinkButton, NewVipClient, VipActiveToggle } from "@/components/vip/vip-forms"
 
 /**
  * B2G-21 · B2G-22 · o menu VIP: os clientes VIP da empresa, criar mais
@@ -56,14 +56,49 @@ export default async function VipPage() {
           {t("bo.vip.list.empty")}
         </p>
       ) : (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
+        <>
+        {/* VIP-E10 · abaixo de 640 px, um cartão por cliente: o botão de copiar
+            o link, o mais usado do menu, fica à vista sem deslizar. */}
+        <ul className="space-y-3 sm:hidden">
+          {vips.map((v) => (
+            <li
+              key={v.id}
+              className={`rounded-2xl border border-slate-200 p-4 space-y-3 text-sm ${v.active ? "bg-white" : "bg-slate-50 text-slate-400"}`}
+            >
+              <div>
+                <Link href={`/agente/vip/${v.id}`} className="font-semibold text-slate-900 hover:underline break-words">
+                  {v.name}
+                </Link>
+                <div className="text-xs text-slate-500">
+                  {v.level ?? "—"}
+                  {!v.active && <span className="ml-2 font-semibold uppercase">{t("bo.vip.list.inactive")}</span>}
+                </div>
+              </div>
+              <div className="text-slate-600">
+                <div>{v.phone ?? "—"}</div>
+                <div className="break-all">{v.email ?? "—"}</div>
+              </div>
+              {v.active ? (
+                <CopyLinkButton value={`${base}${vipClientPath(v)}`} className="w-full" />
+              ) : (
+                <p className="text-xs">{t("bo.vip.list.linkOff")}</p>
+              )}
+              <div className="flex justify-end">
+                <VipActiveToggle id={v.id} active={v.active} compact />
+              </div>
+            </li>
+          ))}
+        </ul>
+        {/* No computador a tabela mantém-se, com o link logo a seguir ao
+            cliente: fica visível sem deslizar mesmo num ecrã estreito. */}
+        <div className="hidden sm:block rounded-2xl border border-slate-200 bg-white overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-4 py-3 font-semibold">{t("bo.vip.list.client")}</th>
-                <th className="px-4 py-3 font-semibold">{t("bo.vip.list.contacts")}</th>
                 <th className="px-4 py-3 font-semibold">{t("bo.vip.list.link")}</th>
-                <th className="px-4 py-3 font-semibold">{t("bo.vip.list.since")}</th>
+                <th className="px-4 py-3 font-semibold">{t("bo.vip.list.contacts")}</th>
+                <th className="hidden lg:table-cell px-4 py-3 font-semibold">{t("bo.vip.list.since")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -79,11 +114,7 @@ export default async function VipPage() {
                       {!v.active && <span className="ml-2 font-semibold uppercase">{t("bo.vip.list.inactive")}</span>}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-slate-600">
-                    {v.email && <div className="truncate max-w-[16rem]">{v.email}</div>}
-                    {v.phone && <div className="text-slate-500">{v.phone}</div>}
-                  </td>
-                  <td className="px-4 py-3 min-w-[18rem]">
+                  <td className="px-4 py-3 w-[16rem] max-w-[16rem] lg:w-[20rem] lg:max-w-[20rem]">
                     {v.active ? (
                       /* VIP-01 · o endereço novo: `/pc/<nome>-<código>`. */
                       <CopyField value={`${base}${vipClientPath(v)}`} />
@@ -91,7 +122,11 @@ export default async function VipPage() {
                       <span className="text-xs">{t("bo.vip.list.linkOff")}</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap">{date.format(new Date(v.createdAt))}</td>
+                  <td className="px-4 py-3 text-slate-600">
+                    {v.email && <div className="truncate max-w-[16rem]">{v.email}</div>}
+                    {v.phone && <div className="text-slate-500">{v.phone}</div>}
+                  </td>
+                  <td className="hidden lg:table-cell px-4 py-3 whitespace-nowrap">{date.format(new Date(v.createdAt))}</td>
                   <td className="px-4 py-3 text-right">
                     <VipActiveToggle id={v.id} active={v.active} compact />
                   </td>
@@ -100,6 +135,7 @@ export default async function VipPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       <ChannelQueue
@@ -108,6 +144,7 @@ export default async function VipPage() {
         title={t("bo.vip.list.queue")}
         empty={t("bo.channelQueue.empty")}
         showWho
+        cards
         viewerId={access.identity.userId}
       />
     </div>

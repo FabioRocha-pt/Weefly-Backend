@@ -13,6 +13,8 @@ import {
 } from "@/lib/proposals"
 import { BoProposalComposer, type ProposalReview } from "@/components/bo/proposal-composer"
 import { BoCaseHeader } from "@/components/bo/case-header"
+import { EventCasePanel } from "@/components/events/case-panel"
+import { getCaseEvent } from "@/lib/events"
 import { BoClaimGate } from "@/components/bo/claim-gate"
 import { elapsedSince } from "@/lib/case-status"
 import { getBoI18n } from "@/i18n/bo-server"
@@ -105,6 +107,10 @@ export default async function BoCaseOffersPage({
     ? await reviewFor(bookingCase.id, result.view.proposal.status, access.identity)
     : null
 
+  /* EVT-08 · num pedido de evento, as entradas ficam por cima do compositor:
+     o agente cota só o voo, e vê o que o sistema vai somar. */
+  const caseEvent = await getCaseEvent(bookingCase.id)
+
   return (
     <I18nProvider locale={locale} dictionary={dictionary} fallback={fallback}>
       {/*
@@ -126,6 +132,11 @@ export default async function BoCaseOffersPage({
       )}
 
       <div className="page">
+        {caseEvent && (
+          <div style={{ marginBottom: 14 }}>
+            <EventCasePanel event={caseEvent} t={t} cancelled={bookingCase.stage === "cancelado"} />
+          </div>
+        )}
         {/* `composer-scope`: ver o fim de styles/bo-pc.css — devolve aos campos
             do compositor os tamanhos que o CSS global deste layout lhes tirava. */}
         <div className="composer-scope">

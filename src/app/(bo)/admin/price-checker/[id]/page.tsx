@@ -19,6 +19,9 @@ import {
 import { listTicketDocuments } from "@/lib/tickets/store"
 import { createAdminClient } from "@/utils/supabase/admin"
 import { BoCaseView } from "@/components/bo/case-view"
+import { EventCasePanel } from "@/components/events/case-panel"
+import { getCaseEvent } from "@/lib/events"
+import { getBoI18n } from "@/i18n/bo-server"
 import { InterventionBanner } from "@/components/admin/intervention"
 import type { CasePassenger } from "@/lib/case-status"
 import { withPassengerContacts } from "@/lib/pc/passenger-contacts"
@@ -110,11 +113,20 @@ export default async function BoCasePage({
   /* ADM-04 · a intervenção em curso fica à vista enquanto durar. */
   const intervention = await liveIntervention(params.id)
 
+  /* EVT-08 · um pedido de evento mostra as entradas dele, só para ler. */
+  const caseEvent = await getCaseEvent(params.id, { withCodes: true })
+  const eventT = caseEvent ? (await getBoI18n()).t : null
+
   return (
     <>
       {intervention && (
         <div className="page" style={{ paddingBottom: 0 }}>
           <InterventionBanner caseId={params.id} reason={intervention.reason} expiresAt={intervention.expiresAt} />
+        </div>
+      )}
+      {caseEvent && eventT && (
+        <div className="page" style={{ paddingBottom: 0 }}>
+          <EventCasePanel event={caseEvent} t={eventT} cancelled={detail.row.stage === "cancelado"} />
         </div>
       )}
       {external && (

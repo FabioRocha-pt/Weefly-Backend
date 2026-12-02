@@ -1805,6 +1805,9 @@
       "passengerBirthDate": "verifique a data de nascimento",
       "payDetailsFirst": "Ainda não lhe enviámos os dados de pagamento desta via. Peça-os primeiro e pague por eles.",
       "checkForm": "Verifique os dados do pedido e tente outra vez.",
+      "eventClosed": "Este evento não está a aceitar pedidos neste momento.",
+      "eventSoldOut": "Já não há entradas deste tipo.",
+      "eventMinAge": "Este evento tem idade mínima: não é possível incluir bebés nem crianças abaixo dessa idade neste pedido.",
       "tooManyRequests": "Enviou-nos vários pedidos seguidos. Dê-nos uns minutos para os vermos, ou fale connosco pelo WhatsApp.",
       "passengerCount": "O número de passageiros não corresponde ao do pedido.",
       "passengerDetails": "Verifique os dados deste passageiro."
@@ -2338,6 +2341,7 @@
       "phone": "Telefone",
       "phoneCountry": "País do telefone",
       "phoneHint": "Só o número, sem o indicativo {dial}",
+      "phoneSaved": "Fica guardado como {number}",
       "email": "Email",
       "forTicket": "Para a passagem",
       "asInPassport": "como no passaporte",
@@ -2400,6 +2404,90 @@
       "passport": "O número do passaporte tem 5 a 12 letras ou algarismos.",
       "passportExpiry": "Verifique a validade do passaporte.",
       "consent": "Para guardarmos os dados do passaporte, marque a autorização."
+    }
+  },
+  "events": {
+    "soldOut": "Esgotado",
+    "page": {
+      "eyebrow": "VOO + ENTRADA",
+      "tagline": "Voo + entrada num só pedido",
+      "taglineBody": "Diga-nos de onde parte e quantas pessoas são. Cotamos o voo e reservamos as entradas enquanto isso; paga tudo de uma vez.",
+      "when": "Quando",
+      "where": "Onde",
+      "doors": "portas às {time}",
+      "map": "Ver no mapa",
+      "minAgeLabel": "Idade mínima",
+      "minAge": "{age} anos",
+      "tickets": "Entradas",
+      "from": "a partir de {price}",
+      "cta": "Pedir pacote",
+      "refund": "Cancelamento e reembolso",
+      "closed": {
+        "draft": "Este evento ainda não está disponível.",
+        "published": "Pedidos abertos.",
+        "paused": "Os pedidos para este evento estão fechados de momento.",
+        "sold_out": "Esgotado: de momento não há entradas disponíveis.",
+        "closed": "Este evento já terminou."
+      }
+    },
+    "form": {
+      "eyebrow": "VOO + ENTRADA",
+      "lead": "Um só pedido para o voo e as entradas. Diga-nos de onde parte.",
+      "fixedDestination": "O destino é o aeroporto do evento.",
+      "suggestedDates": "Datas sugeridas: ida a {depart}, volta a {ret}. Pode mudá-las.",
+      "lateArrival": "Atenção: com esta data de ida chega depois de o evento começar ({date}). Pode continuar se for isso que pretende.",
+      "minAge": "Idade mínima do evento: {age} anos.",
+      "ticketsTitle": "Entradas",
+      "ticketsHint": "uma por pessoa",
+      "person": "Pessoa {n}",
+      "pickType": "Escolha o tipo de entrada",
+      "ticketsSubtotal": "Entradas: {amount}. O voo é cotado a seguir.",
+      "error": {
+        "pickType": "Escolha o tipo de entrada de cada pessoa.",
+        "notEnough": "Só há {count} entradas «{type}» disponíveis neste momento."
+      },
+      "review": {
+        "event": "Evento",
+        "package": "Pacote",
+        "packageValue": "{count} voos + {count} entradas",
+        "tickets": "Entradas",
+        "flight": "Voo",
+        "flightPending": "a cotar"
+      }
+    },
+    "offer": {
+      "breakdown": "Voo: {flight} · Entradas: {tickets}",
+      "packageTotal": "Total do pacote"
+    },
+    "card": {
+      "title": "Evento",
+      "ticketsTotal": "Entradas",
+      "qrLater": "As entradas ficam reservadas para si. O QR de cada pessoa aparece aqui depois de o voo ser emitido.",
+      "released": "As entradas deste pedido já não estão reservadas: o prazo passou sem pagamento. Fale connosco para as voltarmos a reservar, se ainda houver.",
+      "cancelled": "Pedido cancelado: as entradas foram libertadas.",
+      "person": "Pessoa {n}",
+      "qrAlt": "Código QR da entrada {code}",
+      "collected": "Pulseira levantada"
+    },
+    "pickup": {
+      "title": "Como levantar a pulseira",
+      "pending": "As indicações para levantar a pulseira serão enviadas antes do evento.",
+      "hours": "{day}, das {from} às {to}",
+      "hoursFrom": "{day}, a partir das {from}",
+      "zone": "No evento: {zone}",
+      "phones": "Contacto: {phones}"
+    },
+    "ticket": {
+      "eyebrow": "ENTRADA · VOO + ENTRADA",
+      "doors": "portas às {time}",
+      "holder": "Nome",
+      "type": "Tipo de entrada",
+      "venue": "Local",
+      "footer": "Apresente este código no levantamento da pulseira. Uma entrada por pessoa; o código só é válido uma vez."
+    },
+    "email": {
+      "rowEvent": "Evento",
+      "issuedTickets": "as suas entradas ({tickets}) seguem em anexo, uma por pessoa, com o código QR."
     }
   }
 }

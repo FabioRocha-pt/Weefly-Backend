@@ -93,6 +93,12 @@ export interface PcIntake {
    * 2 Muito urgente. Ignorada fora de um ministério.
    */
   urgency?: 0 | 1 | 2
+  /**
+   * EVT-06 · o pedido de um evento. A empresa é a que criou o evento
+   * (EVT-14 · "os pedidos de um evento só aparecem na fila da empresa que
+   * criou o evento"), lida no servidor a partir do evento — nunca do browser.
+   */
+  event?: { partnerId: string; name: string; tickets: string } | null
   consentIp: string | null
   consentAgent: string | null
 }
@@ -388,6 +394,7 @@ export async function createPriceCheckerCase(
     const partnerId =
       ministry?.partnerId ??
       vip?.partnerId ??
+      input.event?.partnerId ??
       (await resolveHostPartner(admin, input.hostPartnerSlug)) ??
       (await resolveLinkPartner(admin, input.companySlug, input.agentSlug)) ??
       (await operatorPartnerId(admin))
@@ -500,7 +507,13 @@ export async function createPriceCheckerCase(
       kind: "request_submitted",
       title: ministry ? `Pedido submetido por ${ministry.secretaryName}` : "Pedido submetido pelo cliente",
       detail: [
-        ministry ? `Ministério · ${ministry.secretaryName}` : vip ? "VIP" : "Price Checker",
+        ministry
+          ? `Ministério · ${ministry.secretaryName}`
+          : vip
+            ? "VIP"
+            : input.event
+              ? `EVENTO · ${input.event.name} · ${input.event.tickets}`
+              : "Price Checker",
         input.agentSlug ? `agent=${input.agentSlug}` : "sem agente",
         `lang=${input.locale}`,
         `cur=${input.currency}`,

@@ -1,0 +1,18 @@
+# EVT-07 · liberta as entradas de eventos cuja retenção venceu sem pagamento.
+#
+# De 5 em 5 minutos (ver o .timer). Usa o mesmo token do weefly-pc-expire:
+# o ficheiro /etc/weefly/pc-cron.env, com a linha PC_CRON_TOKEN=…
+#
+#   sudo cp deploy/systemd/weefly-events-release.* /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now weefly-events-release.timer
+
+[Unit]
+Description=WeeFly: libertar entradas de eventos com retenção vencida
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/weefly/pc-cron.env
+ExecStart=/usr/bin/curl -fsS -o /dev/null -H "Authorization: Bearer ${PC_CRON_TOKEN}" https://pro.weefly.africa/api/events/release

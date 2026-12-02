@@ -1,0 +1,234 @@
+{
+  "bo": {
+    "channels": {
+      "nav": {
+        "eventos": "Événements VIP"
+      }
+    },
+    "pro": {
+      "partners": {
+        "channel": {
+          "EVT": "Événements VIP"
+        }
+      }
+    },
+    "events": {
+      "list": {
+        "title": "Événements VIP",
+        "subtitle": "Événements vendus en forfait : vol + entrée, en une seule demande.",
+        "new": "Nouvel événement",
+        "empty": "Aucun événement pour l'instant. Créez le premier avec « Nouvel événement ».",
+        "noDates": "Sans dates",
+        "noTypes": "Aucun type d'entrée",
+        "availability": "{available} entrées disponibles sur {capacity}"
+      },
+      "status": {
+        "draft": "Brouillon",
+        "published": "Publié",
+        "sold_out": "Complet",
+        "paused": "En pause",
+        "closed": "Terminé",
+        "publish": "Publier",
+        "pause": "Suspendre les demandes",
+        "resume": "Reprendre les demandes",
+        "toDraft": "Revenir au brouillon"
+      },
+      "statusHint": {
+        "draft": "Seul le back-office voit cet événement. Le lien ne fonctionne pas encore.",
+        "published": "Le lien fonctionne et accepte les demandes.",
+        "sold_out": "Tous les types sont épuisés. Le lien s'ouvre mais n'accepte pas de demandes ; il repasse à Publié tout seul si une entrée est libérée.",
+        "paused": "Les demandes sont fermées manuellement. Le lien s'ouvre mais n'accepte pas de demandes.",
+        "closed": "L'événement est terminé. Le lien l'indique."
+      },
+      "detail": {
+        "status": "Statut et lien",
+        "link": "Lien public de l'événement",
+        "linkDraft": "Le lien ({path}) ne fonctionne qu'après publication.",
+        "pickups": "Retraits · {collected} remis sur {issued}"
+      },
+      "form": {
+        "title": "Données de l'événement",
+        "newHint": "L'événement est créé en Brouillon. Ajoutez ensuite les types d'entrée, le retrait et l'image de couverture.",
+        "name": "Nom de l'événement",
+        "slug": "Adresse (slug)",
+        "slugHint": "Générée à partir du nom et modifiable. Minuscules, chiffres et tirets uniquement ; doit être unique.",
+        "lineup": "Artiste ou affiche",
+        "description": "Description (texte court)",
+        "startsOn": "Date de début",
+        "endsOn": "Date de fin",
+        "doorsTime": "Ouverture des portes",
+        "airport": "Aéroport de destination",
+        "city": "Ville",
+        "venueName": "Lieu · nom",
+        "venueAddress": "Lieu · adresse",
+        "venueMapUrl": "Lieu · lien de la carte",
+        "organiserName": "Organisateur · nom (interne)",
+        "organiserContact": "Organisateur · contact (interne)",
+        "organiserHint": "La politique d'annulation apparaît sur le lien public. L'organisateur n'est jamais montré au public.",
+        "minAge": "Âge minimum (facultatif)",
+        "currency": "Devise des entrées",
+        "refundPolicy": "Annulation et remboursement de l'entrée (politique de l'organisateur)",
+        "save": "Enregistrer",
+        "create": "Créer l'événement"
+      },
+      "missing": {
+        "name": "nom",
+        "dates": "dates",
+        "city": "ville",
+        "airport": "aéroport",
+        "venue": "lieu",
+        "ticketType": "au moins un type d'entrée actif"
+      },
+      "types": {
+        "title": "Types d'entrée",
+        "hint": "Disponibles = capacité − retenues − émises.",
+        "empty": "Aucun type d'entrée. Sans au moins un, l'événement ne peut pas être publié.",
+        "add": "Ajouter un type",
+        "edit": "Modifier",
+        "name": "Nom",
+        "description": "Description",
+        "price": "Prix ({currency})",
+        "capacity": "Capacité",
+        "held": "Retenues",
+        "issued": "Émises",
+        "available": "Disponibles",
+        "active": "En vente",
+        "inactive": "Désactivé",
+        "takenHint": "{held} retenues et {issued} payées ou émises : la capacité ne peut pas descendre sous {min}.",
+        "save": "Enregistrer le type",
+        "cancel": "Annuler",
+        "delete": "Supprimer"
+      },
+      "pickup": {
+        "title": "Comment retirer le bracelet",
+        "hint": "Affiché dans l'e-mail d'émission, sur le PDF de l'entrée et sur l'écran du QR.",
+        "place": "Lieu",
+        "address": "Adresse",
+        "mapUrl": "Lien de la carte",
+        "phones": "Téléphones de contact (séparés par des virgules)",
+        "zone": "Zone dédiée sur l'événement",
+        "hours": "Horaires",
+        "hoursHint": "Jour, heure de début et heure de fin. Sans heure de fin : « à partir de … ».",
+        "addHour": "Ajouter un horaire",
+        "removeHour": "Retirer",
+        "instructions": "Instructions",
+        "save": "Enregistrer le retrait"
+      },
+      "cover": {
+        "title": "Image de couverture",
+        "none": "Aucune image",
+        "hint": "JPG, PNG ou WebP, jusqu'à 8 Mo. Recadrée en 1200 × 630, le format de l'aperçu WhatsApp.",
+        "remove": "Retirer l'image",
+        "uploading": "Envoi de l'image…"
+      },
+      "revenue": {
+        "title": "Montant à remettre à l'organisateur",
+        "hint": "Entrées émises par type × prix. À titre informatif : commissions et virement se traitent hors plateforme.",
+        "empty": "Aucune entrée émise pour l'instant.",
+        "type": "Type",
+        "count": "Émises",
+        "price": "Prix",
+        "amount": "Montant brut",
+        "total": "Montant brut des entrées"
+      },
+      "ticketStatus": {
+        "held": "Retenue",
+        "paid": "Payée",
+        "issued": "Émise",
+        "collected": "Retirée",
+        "released": "Libérée",
+        "annulled": "Annulée"
+      },
+      "casePanel": {
+        "title": "Événement · entrées de la demande",
+        "total": "Entrées (ajoutées à chaque offre)",
+        "note": "Cotez uniquement le vol. Le système ajoute les entrées à chaque offre et leur prix n'est pas modifiable. La proposition doit être en {currency}, la devise des entrées.",
+        "released": "Les entrées de cette demande ont été libérées (la retenue a expiré). À la publication, le système tente de les retenir à nouveau ; s'il n'y en a plus, il ne publie pas."
+      },
+      "desk": {
+        "title": "Retraits",
+        "subtitle": "Entrées émises. Recherchez et remettez le bracelet.",
+        "search": "Nom, code ou référence de la demande",
+        "progress": "{done} remis sur {total}",
+        "found": "{count} trouvées",
+        "empty": "Aucune entrée émise pour cet événement.",
+        "noMatch": "Aucune entrée ne correspond à cette recherche.",
+        "requestOf": "Demande de {name}",
+        "deliver": "Remettre le bracelet",
+        "delivering": "Enregistrement…",
+        "collected": "Retirée le {when} · remise par {who}",
+        "exportCsv": "Exporter CSV",
+        "exportPdf": "Exporter PDF"
+      },
+      "export": {
+        "name": "Nom",
+        "type": "Type d'entrée",
+        "code": "Code",
+        "reference": "Demande",
+        "status": "Statut",
+        "collectedAt": "Retirée le",
+        "collectedBy": "Remise par",
+        "count": "{count} entrées",
+        "footer": "WeeFly · liste des retraits · {when}"
+      },
+      "notice": {
+        "created": "Événement créé en Brouillon.",
+        "saved": "Événement enregistré.",
+        "typeSaved": "Type d'entrée enregistré.",
+        "typeDeleted": "Type d'entrée supprimé.",
+        "pickupSaved": "Retrait enregistré.",
+        "coverSaved": "Image de couverture enregistrée.",
+        "coverRemoved": "Image de couverture retirée.",
+        "collected": "Bracelet remis.",
+        "status": {
+          "draft": "L'événement est de nouveau en Brouillon.",
+          "published": "Événement publié : le lien accepte les demandes.",
+          "paused": "Demandes suspendues."
+        }
+      },
+      "errors": {
+        "notAllowed": "Vous n'êtes pas autorisé à gérer les événements.",
+        "unavailable": "Service indisponible. Réessayez.",
+        "migration": "La base de données n'a pas encore les tables des événements (migration 0045).",
+        "invalid": "Vérifiez les données.",
+        "notFound": "Événement introuvable.",
+        "saveFailed": "Enregistrement impossible. Réessayez.",
+        "name": "Indiquez le nom de l'événement (2 à 160 caractères).",
+        "date": "Date invalide.",
+        "dateOrder": "La date de fin ne peut pas précéder la date de début.",
+        "time": "Heure invalide.",
+        "airport": "Choisissez l'aéroport dans la liste.",
+        "mapUrl": "Le lien de la carte doit commencer par http:// ou https://.",
+        "minAge": "L'âge minimum doit être compris entre 0 et 99.",
+        "currency": "Devise invalide.",
+        "currencyLocked": "La devise ne peut pas changer : cet événement a déjà des entrées demandées.",
+        "slug": "Adresse invalide : utilisez des minuscules, des chiffres et des tirets.",
+        "slugTaken": "Un autre événement utilise déjà cette adresse. Choisissez-en une autre.",
+        "cannotPublish": "Publication impossible. Il manque : {missing}.",
+        "publishedIncomplete": "Un événement publié ne peut pas rester sans : {missing}.",
+        "draftWithTickets": "Cet événement a déjà des entrées retenues ou émises : suspendez les demandes au lieu de revenir au brouillon.",
+        "typeName": "Indiquez le nom du type d'entrée.",
+        "typePrice": "Indiquez le prix.",
+        "typeCapacity": "Indiquez la capacité (un nombre entier).",
+        "capacityBelow": "La capacité ne peut pas descendre sous {count} : c'est le nombre d'entrées de ce type déjà retenues ou émises.",
+        "lastType": "Un événement publié doit garder au moins un type d'entrée en vente.",
+        "typeHasTickets": "Ce type a déjà des entrées : il ne peut pas être supprimé. Désactivez-le.",
+        "imageMissing": "Choisissez une image.",
+        "imageType": "Utilisez une image JPG, PNG ou WebP.",
+        "imageSize": "L'image dépasse 8 Mo.",
+        "imageUnreadable": "Impossible de lire l'image.",
+        "uploadFailed": "L'envoi de l'image a échoué. Réessayez.",
+        "ticketNotFound": "Entrée introuvable pour cet événement.",
+        "alreadyCollected": "Ce bracelet a déjà été remis.",
+        "notCollectable": {
+          "held": "Cette entrée n'est pas encore payée ni émise.",
+          "paid": "Entrée payée, mais le vol n'est pas encore émis : elle ne peut pas être remise.",
+          "released": "Cette entrée a été libérée : elle n'est pas valable.",
+          "annulled": "Cette entrée a été annulée : elle n'est pas valable."
+        },
+        "offerCurrency": "La proposition d'une demande d'événement doit être en {currency}, la devise des entrées.",
+        "ticketsReleased": "Les entrées de cette demande ont été libérées et il n'en reste plus à retenir. Publication impossible : annulez la demande ou libérez de la capacité dans l'événement."
+      }
+    }
+  }
+}

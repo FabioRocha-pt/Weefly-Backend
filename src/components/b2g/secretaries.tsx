@@ -23,6 +23,8 @@ import {
   type SecretaryResult,
 } from "@/actions/secretaries"
 import type { MinistrySecretary } from "@/lib/b2g"
+import { PhoneField, type PhoneValue } from "@/components/ui/phone-field"
+import { COUNTRY_BY_ISO, DEFAULT_COUNTRY, toE164 } from "@/lib/countries"
 
 const field =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -89,7 +91,14 @@ export function SecretaryManager({
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const [reveal, setReveal] = useState<{ name: string; pin: string; link?: string } | null>(null)
   const [creating, setCreating] = useState(false)
-  const [form, setForm] = useState({ name: "", email: "", phone: "", whatsapp: "", sendWelcome: true })
+  const [form, setForm] = useState({ name: "", email: "", sendWelcome: true })
+  /* VIP-E9 · o telefone e o WhatsApp com o campo partilhado (país + número). */
+  const emptyPhone: PhoneValue = { iso: DEFAULT_COUNTRY, national: "" }
+  const [phone, setPhone] = useState<PhoneValue>(emptyPhone)
+  const [whatsapp, setWhatsapp] = useState<PhoneValue>(emptyPhone)
+  const [phoneTried, setPhoneTried] = useState(false)
+  const fullNumber = (value: PhoneValue) =>
+    value.national.trim() === "" ? "" : toE164(COUNTRY_BY_ISO[value.iso]?.dial ?? "+238", value.national)
   /* E8 · no fuso da conta de quem vê. */
   const dt = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { dateStyle: "short", timeStyle: "short", timeZone })
 
@@ -217,8 +226,32 @@ export function SecretaryManager({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <input className={field} placeholder={t("bo.secretaries.name")} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               <input className={field} type="email" placeholder={t("bo.secretaries.email")} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-              <input className={field} placeholder={t("bo.secretaries.phone")} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-              <input className={field} placeholder={t("bo.secretaries.whatsapp")} value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} />
+              <div className="text-sm space-y-1">
+                <label className="text-slate-600" htmlFor={`sec-phone-${orgId}`}>{t("bo.secretaries.phone")}</label>
+                <PhoneField
+                  id={`sec-phone-${orgId}`}
+                  value={phone}
+                  onChange={setPhone}
+                  countryLabel={t("bo.vip.form.phoneCountry")}
+                  invalidText={t("bo.vip.errors.phoneInvalid")}
+                  hint={(number) => t("bo.vip.form.phoneHint", { number })}
+                  forceError={phoneTried}
+                  localeTag={LOCALE_TAGS[locale]}
+                />
+              </div>
+              <div className="text-sm space-y-1">
+                <label className="text-slate-600" htmlFor={`sec-wa-${orgId}`}>{t("bo.secretaries.whatsapp")}</label>
+                <PhoneField
+                  id={`sec-wa-${orgId}`}
+                  value={whatsapp}
+                  onChange={setWhatsapp}
+                  countryLabel={t("bo.vip.form.phoneCountry")}
+                  invalidText={t("bo.vip.errors.phoneInvalid")}
+                  hint={(number) => t("bo.vip.form.phoneHint", { number })}
+                  forceError={phoneTried}
+                  localeTag={LOCALE_TAGS[locale]}
+                />
+              </div>
             </div>
             <label className="flex items-center gap-2 text-sm text-slate-600">
               <input type="checkbox" checked={form.sendWelcome} onChange={(e) => setForm({ ...form, sendWelcome: e.target.checked })} />
@@ -228,12 +261,25 @@ export function SecretaryManager({
               <Button
                 size="sm"
                 disabled={pending}
-                onClick={() =>
-                  run(() => createSecretary(orgId, form), form.name, () => {
-                    setForm({ name: "", email: "", phone: "", whatsapp: "", sendWelcome: true })
-                    setCreating(false)
-                  })
-                }
+                onClick={() => {
+                  const phoneFull = fullNumber(phone)
+                  const whatsappFull = fullNumber(whatsapp)
+                  if (phoneFull === null || whatsappFull === null) {
+                    setPhoneTried(true)
+                    return
+                  }
+                  setPhoneTried(false)
+                  run(
+                    () => createSecretary(orgId, { ...form, phone: phoneFull, whatsapp: whatsappFull }),
+                    form.name,
+                    () => {
+                      setForm({ name: "", email: "", sendWelcome: true })
+                      setPhone(emptyPhone)
+                      setWhatsapp(emptyPhone)
+                      setCreating(false)
+                    }
+                  )
+                }}
               >
                 {t("bo.secretaries.create")}
               </Button>

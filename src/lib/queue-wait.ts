@@ -99,4 +99,4 @@ export const WAIT_STYLE: Record<WaitLevel, { row: string; edge: string; chipBg: 
  * porque quem a escreve na página é um componente de servidor.
  */
 export const WAIT_FILTER_CSS =
-  '[data-wait-only="critical"] tr[data-wait]:not([data-wait="critical"]){display:none}'
+  '[data-wait-only="critical"] [data-wait]:not([data-wait="critical"]){display:none}'

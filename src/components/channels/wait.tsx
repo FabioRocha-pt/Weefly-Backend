@@ -55,16 +55,20 @@ export function WaitRow({
   since,
   className,
   children,
+  as = "tr",
 }: {
   since: string | null
   className?: string
   children: React.ReactNode
+  /** VIP-E11 · a mesma linha como cartão, no telemóvel. */
+  as?: "tr" | "div"
 }) {
   const now = useNow()
   const level = levelAt(since, now)
   const look = level ? WAIT_STYLE[level] : null
+  const Tag = as
   return (
-    <tr
+    <Tag
       className={className}
       data-wait={level ?? "none"}
       suppressHydrationWarning
@@ -75,7 +79,7 @@ export function WaitRow({
       }
     >
       {children}
-    </tr>
+    </Tag>
   )
 }
 

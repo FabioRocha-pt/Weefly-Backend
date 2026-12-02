@@ -3,14 +3,15 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { AlertCircle, Eye, EyeOff, Phone } from "lucide-react"
+import { AlertCircle, Eye, EyeOff } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { registerSchema, type RegisterFormData } from "@/lib/validations"
 import { AuthCard } from "@/components/auth/auth-card"
-import { COUNTRIES, DEFAULT_COUNTRY, countryName } from "@/lib/countries"
+import { PhoneField, type PhoneValue } from "@/components/ui/phone-field"
+import { COUNTRIES, COUNTRY_BY_ISO, DEFAULT_COUNTRY, countryName, toE164 } from "@/lib/countries"
 import { LOCALE_TAGS } from "@/i18n/config"
 import { signUp } from "@/actions/auth"
 import { useI18n, useT } from "@/i18n/provider"
@@ -25,13 +26,11 @@ export function RegisterForm() {
   const countryOptions = COUNTRIES.map((c) => ({ iso: c.iso, name: countryName(c.iso, tag) })).sort((a, b) =>
     a.iso === DEFAULT_COUNTRY ? -1 : b.iso === DEFAULT_COUNTRY ? 1 : a.name.localeCompare(b.name, tag)
   )
-  const cvDial = COUNTRIES.find((c) => c.iso === DEFAULT_COUNTRY)?.dial ?? "+238"
-  const dialOptions = [cvDial, ...Array.from(new Set(COUNTRIES.map((c) => c.dial)))
-    .filter((d) => d !== cvDial)
-    .sort((a, b) => Number(a.replace(/\D/g, "")) - Number(b.replace(/\D/g, "")))]
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [phonePrefix, setPhonePrefix] = useState("+238")
+  /* VIP-E9 · o mesmo campo de telefone do back-office: o país do telefone
+     acompanha o país escolhido e pode ser mudado no próprio campo. */
+  const [phone, setPhone] = useState<PhoneValue>({ iso: DEFAULT_COUNTRY, national: "" })
   const [serverError, setServerError] = useState<string | null>(null)
 
   const form = useForm<RegisterFormData>({
@@ -61,7 +60,10 @@ export function RegisterForm() {
     formData.set("lastName", data.lastName)
     formData.set("company", data.company)
     formData.set("country", data.country)
-    formData.set("phone", data.phone ? `${phonePrefix} ${data.phone}` : "")
+    const dial = COUNTRY_BY_ISO[phone.iso]?.dial ?? "+238"
+    const e164 = toE164(dial, phone.national)
+    /* O formato de sempre: indicativo, espaço, número. */
+    formData.set("phone", e164 ? `${dial} ${e164.slice(dial.length)}` : "")
 
     const result = await signUp(formData)
     if (result?.error) {
@@ -149,8 +151,7 @@ export function RegisterForm() {
                 /* O indicativo acompanha o país escolhido; continua a poder
                    ser mudado à mão no seletor ao lado. */
                 onChange: (e) => {
-                  const dial = COUNTRIES.find((c) => c.iso === e.target.value)?.dial
-                  if (dial) setPhonePrefix(dial)
+                  if (COUNTRY_BY_ISO[e.target.value]) setPhone((c) => ({ ...c, iso: e.target.value }))
                 },
               })}
             >
@@ -169,37 +170,22 @@ export function RegisterForm() {
 
           <div className="space-y-2">
             <Label htmlFor="phone">{t("auth.phone")}</Label>
-            <div className="flex">
-              <select
-                aria-label={t("auth.phonePrefix")}
-                value={phonePrefix}
-                onChange={(e) => setPhonePrefix(e.target.value)}
-                className="w-24 h-11 rounded-l-lg border border-r-0 border-slate-300 bg-white px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
-              >
-                {dialOptions.map((dial) => (
-                  <option key={dial} value={dial}>
-                    {dial}
-                  </option>
-                ))}
-              </select>
-              <div className="relative flex-1">
-                <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                  <Phone className="h-4 w-4 text-slate-400" />
-                </div>
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder={t("auth.phonePlaceholder")}
-                  className="pl-10 rounded-l-none"
-                  {...form.register("phone")}
-                />
-              </div>
-            </div>
-            {form.formState.errors.phone && (
-              <p className="text-sm text-red-500">
-                {t(form.formState.errors.phone.message ?? "")}
-              </p>
-            )}
+            <PhoneField
+              id="phone"
+              value={phone}
+              onChange={(next) => {
+                setPhone(next)
+                form.setValue("phone", next.national.replace(/\D/g, ""), {
+                  shouldValidate: form.formState.isSubmitted,
+                })
+              }}
+              countryLabel={t("auth.phonePrefix")}
+              invalidText={t("validation.phoneInvalid")}
+              forceError={Boolean(form.formState.errors.phone)}
+              required
+              placeholder={t("auth.phonePlaceholder")}
+              localeTag={tag}
+            />
           </div>
         </div>
 

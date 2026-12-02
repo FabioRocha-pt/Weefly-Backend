@@ -479,6 +479,8 @@ export function OfferCard({
        aqui, na linha da tarifa, que é onde elas sempre pertenceram. */
     offer.taxes_total +
     (offer.lock_fee_enabled ? offer.lock_fee : 0)
+  /* EVT-08 · num pedido de evento: Voo, Entradas e o Total do pacote. */
+  const tickets = offer.extras_total ?? 0
 
   return (
     <article className={`prop${chosen ? " chosen" : ""}`}>
@@ -499,11 +501,19 @@ export function OfferCard({
               service: money(offer.service_fee, currency),
             })}
           </div>
+          {tickets > 0 && (
+            <div className="brk">
+              {t("events.offer.breakdown", {
+                flight: money(total - tickets, currency),
+                tickets: money(tickets, currency),
+              })}
+            </div>
+          )}
         </div>
         <div className="paxn">
           {paxFull(request, t)}
           <br />
-          {t("pc.offer.totalToPay")}
+          {tickets > 0 ? t("events.offer.packageTotal") : t("pc.offer.totalToPay")}
         </div>
       </div>
 

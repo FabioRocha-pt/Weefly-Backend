@@ -23,6 +23,7 @@ import { cache } from "react"
 
 import { createClient } from "@/utils/supabase/server"
 import { createAdminClient } from "@/utils/supabase/admin"
+import { caseTicketsAmount } from "@/lib/events"
 import { normalizeBaggage } from "@/lib/proposal-math"
 import type {
   AdminOffer,
@@ -164,6 +165,21 @@ function sortOffers<T extends { position: number; segments: unknown[] }>(
 }
 
 /**
+ * EVT-08 · "o sistema soma sozinho as entradas a cada oferta".
+ *
+ * Num caso de evento, cada oferta ganha `extras_total`: o total das entradas
+ * do caso. Só quando a proposta está na moeda do evento (R-2) — noutra moeda
+ * não se soma nada, e a publicação é recusada (`publishProposal`). Num caso
+ * sem evento as ofertas saem exactamente como entraram.
+ */
+async function withEventTickets<T extends Offer>(caseId: string, currency: string, offers: T[]): Promise<T[]> {
+  if (offers.length === 0) return offers
+  const tickets = await caseTicketsAmount(caseId)
+  if (!tickets || tickets.amount <= 0 || tickets.currency !== String(currency).trim()) return offers
+  return offers.map((offer) => ({ ...offer, extras_total: tickets.amount }))
+}
+
+/**
  * Quantos viajam, a partir do que o cliente declarou no link 1.
  *
  * Sem link 1 submetido o vendedor pode estar a cotar a partir de uma conversa
@@ -216,7 +232,11 @@ async function readProposal(caseId: string): Promise<ProposalRead> {
     ok: true,
     view: {
       proposal: proposal as Proposal,
-      offers: sortOffers((offers ?? []) as AdminOffer[]),
+      offers: await withEventTickets(
+        caseId,
+        (proposal as Proposal).currency,
+        sortOffers((offers ?? []) as AdminOffer[])
+      ),
     },
   }
 }
@@ -389,8 +409,10 @@ export async function getPublishedProposal(
      proposta" onde há uma, à espera de o vendedor marcar as opções. */
   return {
     proposal: proposal as Proposal,
-    offers: sortOffers(
-      ((offers ?? []) as Offer[]).filter((o) => o.include_in_proposal)
+    offers: await withEventTickets(
+      caseId,
+      (proposal as Proposal).currency,
+      sortOffers(((offers ?? []) as Offer[]).filter((o) => o.include_in_proposal))
     ),
   }
 }

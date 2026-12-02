@@ -30,6 +30,8 @@ import {
   offerTotal,
 } from "@/lib/proposal-math"
 import { logCaseEvent } from "@/lib/case-events"
+import { getCaseEvent, reholdCaseTickets } from "@/lib/events"
+import { EVENT_OFFER_HOLD_HOURS } from "@/lib/events-shared"
 import { getBoAccess } from "@/lib/bo-access"
 import {
   buildProposalPublishedEmail,
@@ -1066,6 +1068,25 @@ export async function publishProposal(
 
   if (going.length === 0) {
     return { error: t("errors.pickAtLeastOneOffer") }
+  }
+
+  /*
+   * EVT-08 · num pedido de evento a oferta leva as entradas, e só se publica
+   * com elas seguras: "se as entradas do pedido já estiverem Libertadas
+   * quando o agente publica, o sistema avisa e não deixa publicar até haver
+   * nova retenção". A nova retenção tenta-se aqui; se já não couberem, fica
+   * por publicar. A proposta tem de estar na moeda do evento (R-2), senão o
+   * total do pacote somava duas moedas.
+   */
+  const caseEvent = await getCaseEvent(caseId)
+  if (caseEvent) {
+    if (String(view.proposal.currency).trim() !== caseEvent.currency) {
+      return { error: t("bo.events.errors.offerCurrency", { currency: caseEvent.currency }) }
+    }
+    const until = new Date(Date.now() + EVENT_OFFER_HOLD_HOURS * 3_600_000)
+    if (!(await reholdCaseTickets(caseId, until))) {
+      return { error: t("bo.events.errors.ticketsReleased") }
+    }
   }
 
   const pax = paxOf(bookingCase.trip_request)

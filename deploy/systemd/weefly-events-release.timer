@@ -1,0 +1,11 @@
+[Unit]
+Description=WeeFly: libertar entradas de eventos, de 5 em 5 minutos
+
+[Timer]
+OnCalendar=*:0/5
+# Se a máquina estiver desligada à hora certa, corre quando voltar.
+Persistent=true
+RandomizedDelaySec=20
+
+[Install]
+WantedBy=timers.target

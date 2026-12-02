@@ -1,0 +1,234 @@
+{
+  "bo": {
+    "channels": {
+      "nav": {
+        "eventos": "VIP Events"
+      }
+    },
+    "pro": {
+      "partners": {
+        "channel": {
+          "EVT": "VIP Events"
+        }
+      }
+    },
+    "events": {
+      "list": {
+        "title": "VIP Events",
+        "subtitle": "Events sold as a package: flight + ticket in a single request.",
+        "new": "New event",
+        "empty": "No events yet. Create the first one with “New event”.",
+        "noDates": "No dates",
+        "noTypes": "No ticket types",
+        "availability": "{available} of {capacity} tickets available"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "sold_out": "Sold out",
+        "paused": "Paused",
+        "closed": "Closed",
+        "publish": "Publish",
+        "pause": "Pause requests",
+        "resume": "Resume requests",
+        "toDraft": "Back to draft"
+      },
+      "statusHint": {
+        "draft": "Only the back office can see this event. The link does not work yet.",
+        "published": "The link works and accepts requests.",
+        "sold_out": "Every type is out of tickets. The link opens but does not accept requests; it goes back to Published by itself if a ticket is released.",
+        "paused": "Requests are closed by hand. The link opens but does not accept requests.",
+        "closed": "The event is over. The link says so."
+      },
+      "detail": {
+        "status": "Status and link",
+        "link": "Public event link",
+        "linkDraft": "The link ({path}) only works after publishing.",
+        "pickups": "Pickups · {collected} of {issued} handed over"
+      },
+      "form": {
+        "title": "Event details",
+        "newHint": "The event starts as a Draft. Once created, add the ticket types, the pickup details and the cover image.",
+        "name": "Event name",
+        "slug": "Address (slug)",
+        "slugHint": "Generated from the name and editable. Lowercase letters, numbers and hyphens only; must be unique.",
+        "lineup": "Artist or line-up",
+        "description": "Description (short text)",
+        "startsOn": "Start date",
+        "endsOn": "End date",
+        "doorsTime": "Doors open",
+        "airport": "Destination airport",
+        "city": "City",
+        "venueName": "Venue · name",
+        "venueAddress": "Venue · address",
+        "venueMapUrl": "Venue · map link",
+        "organiserName": "Organiser · name (internal only)",
+        "organiserContact": "Organiser · contact (internal only)",
+        "organiserHint": "The cancellation policy is shown on the public link. The organiser is never shown to the public.",
+        "minAge": "Minimum age (optional)",
+        "currency": "Ticket currency",
+        "refundPolicy": "Ticket cancellation and refund (organiser's policy)",
+        "save": "Save",
+        "create": "Create event"
+      },
+      "missing": {
+        "name": "name",
+        "dates": "dates",
+        "city": "city",
+        "airport": "airport",
+        "venue": "venue",
+        "ticketType": "at least one active ticket type"
+      },
+      "types": {
+        "title": "Ticket types",
+        "hint": "Available = capacity − held − issued.",
+        "empty": "No ticket types yet. The event cannot be published without at least one.",
+        "add": "Add type",
+        "edit": "Edit",
+        "name": "Name",
+        "description": "Description",
+        "price": "Price ({currency})",
+        "capacity": "Capacity",
+        "held": "Held",
+        "issued": "Issued",
+        "available": "Available",
+        "active": "On sale",
+        "inactive": "Off",
+        "takenHint": "{held} held and {issued} paid or issued: capacity cannot go below {min}.",
+        "save": "Save type",
+        "cancel": "Cancel",
+        "delete": "Delete"
+      },
+      "pickup": {
+        "title": "How to collect the wristband",
+        "hint": "Shown in the issuance email, on the ticket PDF and on the QR screen.",
+        "place": "Place",
+        "address": "Address",
+        "mapUrl": "Map link",
+        "phones": "Contact phones (comma separated)",
+        "zone": "Dedicated area at the event",
+        "hours": "Opening hours",
+        "hoursHint": "Day, start time and end time. With no end time it reads “from …”.",
+        "addHour": "Add hours",
+        "removeHour": "Remove",
+        "instructions": "Instructions",
+        "save": "Save pickup details"
+      },
+      "cover": {
+        "title": "Cover image",
+        "none": "No image",
+        "hint": "JPG, PNG or WebP, up to 8 MB. Cropped to 1200 × 630, the ratio of the WhatsApp preview.",
+        "remove": "Remove image",
+        "uploading": "Uploading the image…"
+      },
+      "revenue": {
+        "title": "Amount due to the organiser",
+        "hint": "Issued tickets per type × price. Information only: commissions and the transfer are handled outside the platform.",
+        "empty": "No tickets issued yet.",
+        "type": "Type",
+        "count": "Issued",
+        "price": "Price",
+        "amount": "Gross amount",
+        "total": "Gross ticket amount"
+      },
+      "ticketStatus": {
+        "held": "Held",
+        "paid": "Paid",
+        "issued": "Issued",
+        "collected": "Collected",
+        "released": "Released",
+        "annulled": "Voided"
+      },
+      "casePanel": {
+        "title": "Event · tickets in this request",
+        "total": "Tickets (added to every offer)",
+        "note": "Quote the flight only. The system adds the tickets to every offer and their price cannot be edited. The proposal must be in {currency}, the ticket currency.",
+        "released": "The tickets in this request were released (the hold expired). On publishing, the system tries to hold them again; if none are left, it will not publish."
+      },
+      "desk": {
+        "title": "Pickups",
+        "subtitle": "Issued tickets. Search and hand over the wristband.",
+        "search": "Name, code or request reference",
+        "progress": "{done} of {total} handed over",
+        "found": "{count} found",
+        "empty": "No tickets issued for this event yet.",
+        "noMatch": "No ticket matches that search.",
+        "requestOf": "Request by {name}",
+        "deliver": "Hand over wristband",
+        "delivering": "Saving…",
+        "collected": "Collected on {when} · handed over by {who}",
+        "exportCsv": "Export CSV",
+        "exportPdf": "Export PDF"
+      },
+      "export": {
+        "name": "Name",
+        "type": "Ticket type",
+        "code": "Code",
+        "reference": "Request",
+        "status": "Status",
+        "collectedAt": "Collected at",
+        "collectedBy": "Handed over by",
+        "count": "{count} tickets",
+        "footer": "WeeFly · pickup list · {when}"
+      },
+      "notice": {
+        "created": "Event created as a Draft.",
+        "saved": "Event saved.",
+        "typeSaved": "Ticket type saved.",
+        "typeDeleted": "Ticket type deleted.",
+        "pickupSaved": "Pickup details saved.",
+        "coverSaved": "Cover image saved.",
+        "coverRemoved": "Cover image removed.",
+        "collected": "Wristband handed over.",
+        "status": {
+          "draft": "The event is a Draft again.",
+          "published": "Event published: the link now accepts requests.",
+          "paused": "Requests paused."
+        }
+      },
+      "errors": {
+        "notAllowed": "You are not allowed to manage events.",
+        "unavailable": "Service unavailable. Please try again.",
+        "migration": "The database does not have the event tables yet (migration 0045).",
+        "invalid": "Please check the details.",
+        "notFound": "Event not found.",
+        "saveFailed": "Could not save. Please try again.",
+        "name": "Enter the event name (2 to 160 characters).",
+        "date": "Invalid date.",
+        "dateOrder": "The end date cannot be before the start date.",
+        "time": "Invalid time.",
+        "airport": "Pick the airport from the list.",
+        "mapUrl": "The map link must start with http:// or https://.",
+        "minAge": "The minimum age must be between 0 and 99.",
+        "currency": "Invalid currency.",
+        "currencyLocked": "The currency cannot change: this event already has tickets requested.",
+        "slug": "Invalid address: use lowercase letters, numbers and hyphens.",
+        "slugTaken": "Another event already uses this address. Choose another.",
+        "cannotPublish": "Cannot publish. Missing: {missing}.",
+        "publishedIncomplete": "A published event cannot be left without: {missing}.",
+        "draftWithTickets": "This event already has held or issued tickets: pause requests instead of going back to draft.",
+        "typeName": "Enter the ticket type name.",
+        "typePrice": "Enter the price.",
+        "typeCapacity": "Enter the capacity (a whole number).",
+        "capacityBelow": "Capacity cannot go below {count}: that is how many tickets of this type are already held or issued.",
+        "lastType": "A published event must keep at least one ticket type on sale.",
+        "typeHasTickets": "This type already has tickets: it cannot be deleted. Turn it off instead.",
+        "imageMissing": "Choose an image.",
+        "imageType": "Use a JPG, PNG or WebP image.",
+        "imageSize": "The image is larger than 8 MB.",
+        "imageUnreadable": "The image could not be read.",
+        "uploadFailed": "The image upload failed. Please try again.",
+        "ticketNotFound": "Ticket not found in this event.",
+        "alreadyCollected": "This wristband has already been handed over.",
+        "notCollectable": {
+          "held": "This ticket is not paid or issued yet.",
+          "paid": "Ticket paid, but the flight has not been issued yet: it cannot be handed over.",
+          "released": "This ticket was released: it is not valid.",
+          "annulled": "This ticket was voided: it is not valid."
+        },
+        "offerCurrency": "The proposal for an event request must be in {currency}, the ticket currency.",
+        "ticketsReleased": "The tickets in this request were released and none are left to hold again. It cannot be published: cancel the request or free up capacity in the event."
+      }
+    }
+  }
+}

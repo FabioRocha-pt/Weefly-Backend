@@ -78,7 +78,9 @@ export function PickedOption({
      O que aqui aparecia era "X + Y in taxes", e as taxas deixaram de ser uma
      linha — estão dentro do preço da companhia. */
   const service = offer.service_fee
-  const fare = Math.max(0, total - service)
+  /* EVT-08 · as entradas de um evento não são tarifa: têm a linha delas. */
+  const tickets = offer.extras_total ?? 0
+  const fare = Math.max(0, total - service - tickets)
 
   return (
     <>
@@ -118,6 +120,14 @@ export function PickedOption({
               service: money(service, state.quoteCurrency),
             })}
           </div>
+          {tickets > 0 && (
+            <div className="mt">
+              {t("events.offer.breakdown", {
+                flight: money(total - tickets, state.quoteCurrency),
+                tickets: money(tickets, state.quoteCurrency),
+              })}
+            </div>
+          )}
         </div>
       </div>
 

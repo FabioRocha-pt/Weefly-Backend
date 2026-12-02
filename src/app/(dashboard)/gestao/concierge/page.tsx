@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 
 import { getBoScope, isCrossPartner } from "@/lib/bo-scope"
 import { loadBoQueue } from "@/lib/pc/bo-queue"
-import { CASE_CHANNEL_OF, PARTNER_CHANNELS, type CaseChannel } from "@/lib/channels"
+import { PARTNER_CHANNELS, caseChannelsOf, type CaseChannel } from "@/lib/channels"
 import { getBoI18n } from "@/i18n/bo-server"
 import { ChannelQueue } from "@/components/channels/channel-queue"
 import { QueueLive } from "@/components/channels/queue-live"
@@ -35,7 +35,7 @@ export const dynamic = "force-dynamic"
 type Show = "open" | "unclaimed" | "mine"
 const SHOWS: Show[] = ["open", "unclaimed", "mine"]
 /* Os três canais, pela ordem dos menus (Público, VIP, Ministérios). */
-const CASE_CHANNELS: CaseChannel[] = PARTNER_CHANNELS.map((c) => CASE_CHANNEL_OF[c])
+const CASE_CHANNELS: CaseChannel[] = caseChannelsOf(PARTNER_CHANNELS)
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export default async function MasterConciergePage({

@@ -5,7 +5,7 @@ import { WAIT_FILTER_CSS, waitSince } from "@/lib/queue-wait"
 import { formatMoney } from "@/lib/proposal-math"
 import type { Translator } from "@/i18n/translate"
 import { ClaimButton } from "@/components/channels/claim-button"
-import { VipTag, vipClientHref } from "@/components/channels/vip-tag"
+import { EventTag, VipTag, vipClientHref } from "@/components/channels/vip-tag"
 import { WaitBadge, WaitFilter, WaitRow } from "@/components/channels/wait"
 
 /* B2G-11 · a etiqueta da urgência (só quando não é Normal). */
@@ -37,6 +37,7 @@ export function ChannelQueue({
   showPartner = false,
   viewerId,
   id = "channel-queue",
+  cards = false,
 }: {
   rows: BoQueueRow[]
   t: Translator
@@ -53,6 +54,12 @@ export function ChannelQueue({
   viewerId?: string
   /** O id do contentor, para o filtro dos críticos (um por página chega). */
   id?: string
+  /**
+   * VIP-E11 · abaixo de 640 px a fila passa a cartões, um por pedido, sem
+   * deslizar para o lado; a etiqueta VIP e a cor do tempo de espera ficam à
+   * vista. A tabela mantém-se a partir daí.
+   */
+  cards?: boolean
 }) {
   /* FILA-02 · desde quando cada linha espera; nulo = já não espera por nada. */
   const sinces = rows.map((row) => waitSince(row))
@@ -70,7 +77,81 @@ export function ChannelQueue({
       {rows.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-slate-500">{empty}</p>
       ) : (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
+        <>
+        {cards && (
+          <ul className="space-y-3 sm:hidden">
+            {rows.map((row, index) => (
+              <li key={row.caseId}>
+                <WaitRow
+                  as="div"
+                  since={sinces[index]}
+                  className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 text-sm"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/admin/price-checker/${row.caseId}`}
+                        className="font-mono font-semibold text-orange-700 hover:underline"
+                      >
+                        {row.reference}
+                      </Link>
+                      <div className="font-medium text-slate-900 break-words">{row.clientName}</div>
+                    </div>
+                    <div className="shrink-0 text-slate-700">
+                      <WaitBadge since={sinces[index]} />
+                    </div>
+                  </div>
+                  {row.channel === "vip" && (
+                    <div>
+                      <VipTag
+                        name={row.vipName}
+                        href={vipClientHref({
+                          vipClientId: row.vipClientId,
+                          vipName: row.vipName,
+                          master: showPartner,
+                          partnerId: row.partnerId,
+                        })}
+                        title={t("bo.vipTag.open")}
+                      />
+                    </div>
+                  )}
+                  {row.eventId && (
+                    <div>
+                      <EventTag name={row.eventName} href={showPartner ? null : `/agente/eventos/${row.eventId}`} />
+                    </div>
+                  )}
+                  <div className="text-slate-700">
+                    <span className="font-mono text-slate-900">
+                      {row.origin} → {row.destination}
+                    </span>
+                    <div className="text-xs text-slate-500">
+                      {row.departDate}
+                      {row.returnDate ? ` – ${row.returnDate}` : ""} · {row.paxLabel}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-slate-700">
+                    <span>{t(`bo.queue.state.${row.state}`)}</span>
+                    <span className="tabular-nums">{row.amount ? formatMoney(row.amount, row.currency) : ""}</span>
+                  </div>
+                  {viewerId !== undefined && (
+                    <div className="text-slate-600">
+                      {row.ownerId ? (
+                        row.ownerId === viewerId ? (
+                          <span className="font-semibold text-emerald-700">{t("bo.claim.yours")}</span>
+                        ) : (
+                          t("bo.claim.claimedBy", { name: row.claimedByLabel ?? row.claimedByEmail ?? "—" })
+                        )
+                      ) : row.closedAt ? null : (
+                        <ClaimButton caseId={row.caseId} />
+                      )}
+                    </div>
+                  )}
+                </WaitRow>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className={`rounded-2xl border border-slate-200 bg-white overflow-x-auto${cards ? " hidden sm:block" : ""}`}>
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
               <tr>
@@ -112,6 +193,11 @@ export function ChannelQueue({
                       {row.reference}
                     </Link>
                     {vipTag && !showWho && <div className="mt-1">{vipTag}</div>}
+                    {row.eventId && (
+                      <div className="mt-1">
+                        <EventTag name={row.eventName} href={showPartner ? null : `/agente/eventos/${row.eventId}`} />
+                      </div>
+                    )}
                     {row.channel === "ministerio" && row.urgency > 0 && (
                       <div>
                         <span
@@ -172,6 +258,7 @@ export function ChannelQueue({
             </tbody>
           </table>
         </div>
+        </>
       )}
     </section>
   )

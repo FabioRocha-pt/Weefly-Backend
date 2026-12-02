@@ -1805,6 +1805,9 @@
       "passengerBirthDate": "check the date of birth",
       "payDetailsFirst": "We have not sent you the payment details for this method yet. Ask for them first and pay with them.",
       "checkForm": "Check the details of your request and try again.",
+      "eventClosed": "This event is not accepting requests right now.",
+      "eventSoldOut": "There are no tickets of this type left.",
+      "eventMinAge": "This event has a minimum age: infants and children below it cannot be included in this request.",
       "tooManyRequests": "You have sent us several requests in a row. Give us a few minutes to look at them, or message us on WhatsApp.",
       "passengerCount": "The number of passengers does not match the request.",
       "passengerDetails": "Check this passenger's details."
@@ -2338,6 +2341,7 @@
       "phone": "Phone",
       "phoneCountry": "Phone country",
       "phoneHint": "Number only, without the {dial} code",
+      "phoneSaved": "Saved as {number}",
       "email": "Email",
       "forTicket": "For the ticket",
       "asInPassport": "as in the passport",
@@ -2400,6 +2404,90 @@
       "passport": "The passport number has 5 to 12 letters or digits.",
       "passportExpiry": "Check the passport expiry date.",
       "consent": "To keep your passport details, please tick the authorisation."
+    }
+  },
+  "events": {
+    "soldOut": "Sold out",
+    "page": {
+      "eyebrow": "FLIGHT + TICKET",
+      "tagline": "Flight + ticket in a single request",
+      "taglineBody": "Tell us where you fly from and how many you are. We quote the flight and hold your tickets meanwhile; you pay everything at once.",
+      "when": "When",
+      "where": "Where",
+      "doors": "doors at {time}",
+      "map": "View on map",
+      "minAgeLabel": "Minimum age",
+      "minAge": "{age} years",
+      "tickets": "Tickets",
+      "from": "from {price}",
+      "cta": "Request package",
+      "refund": "Cancellation and refund",
+      "closed": {
+        "draft": "This event is not available yet.",
+        "published": "Requests open.",
+        "paused": "Requests for this event are closed for now.",
+        "sold_out": "Sold out: there are no tickets available right now.",
+        "closed": "This event is over."
+      }
+    },
+    "form": {
+      "eyebrow": "FLIGHT + TICKET",
+      "lead": "One request for the flight and the tickets. Tell us where you fly from.",
+      "fixedDestination": "The destination is the event's airport.",
+      "suggestedDates": "Suggested dates: out on {depart}, back on {ret}. You can change them.",
+      "lateArrival": "Heads up: with this departure date you arrive after the event starts ({date}). You can continue if that is what you want.",
+      "minAge": "Minimum age for this event: {age}.",
+      "ticketsTitle": "Tickets",
+      "ticketsHint": "one per person",
+      "person": "Person {n}",
+      "pickType": "Choose the ticket type",
+      "ticketsSubtotal": "Tickets: {amount}. The flight is quoted next.",
+      "error": {
+        "pickType": "Choose the ticket type for each person.",
+        "notEnough": "Only {count} “{type}” tickets are available right now."
+      },
+      "review": {
+        "event": "Event",
+        "package": "Package",
+        "packageValue": "{count} flights + {count} tickets",
+        "tickets": "Tickets",
+        "flight": "Flight",
+        "flightPending": "to be quoted"
+      }
+    },
+    "offer": {
+      "breakdown": "Flight: {flight} · Tickets: {tickets}",
+      "packageTotal": "Package total"
+    },
+    "card": {
+      "title": "Event",
+      "ticketsTotal": "Tickets",
+      "qrLater": "Your tickets are held for you. Each person's QR code appears here once the flight is issued.",
+      "released": "The tickets in this request are no longer held: the deadline passed without payment. Contact us and we will hold them again if any are left.",
+      "cancelled": "Request cancelled: the tickets were released.",
+      "person": "Person {n}",
+      "qrAlt": "QR code for ticket {code}",
+      "collected": "Wristband collected"
+    },
+    "pickup": {
+      "title": "How to collect your wristband",
+      "pending": "Wristband pickup details will be sent before the event.",
+      "hours": "{day}, {from} to {to}",
+      "hoursFrom": "{day}, from {from}",
+      "zone": "At the event: {zone}",
+      "phones": "Contact: {phones}"
+    },
+    "ticket": {
+      "eyebrow": "TICKET · FLIGHT + TICKET",
+      "doors": "doors at {time}",
+      "holder": "Name",
+      "type": "Ticket type",
+      "venue": "Venue",
+      "footer": "Show this code when you collect your wristband. One ticket per person; the code is valid once."
+    },
+    "email": {
+      "rowEvent": "Event",
+      "issuedTickets": "your tickets ({tickets}) are attached, one per person, with the QR code."
     }
   }
 }

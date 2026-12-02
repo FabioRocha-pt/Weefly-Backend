@@ -27,6 +27,7 @@
       "queue": "Public requests"
     },
     "vip": {
+      "copyLink": "Copy link",
       "copy": "Copy",
       "copied": "Copied",
       "list": {

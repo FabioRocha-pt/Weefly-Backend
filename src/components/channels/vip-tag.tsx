@@ -85,3 +85,56 @@ export function VipTag({
     </span>
   )
 }
+
+/**
+ * EVT-06 · a etiqueta EVENTO.
+ *
+ * "O pedido entra na fila do Concierge com a etiqueta EVENTO e o nome do
+ * evento." Como a do VIP: não muda o lugar do pedido na fila, só o marca, e
+ * abre a página do evento no back-office.
+ */
+export function EventTag({ name, href, title }: { name?: string | null; href?: string | null; title?: string }) {
+  const style = {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 6,
+    maxWidth: "100%",
+    padding: "2px 9px 2px 3px",
+    borderRadius: 999,
+    fontSize: 12,
+    lineHeight: "18px",
+    fontWeight: 600,
+    textDecoration: "none",
+    whiteSpace: "nowrap",
+    background: "#e0e7ff",
+    color: "#312e81",
+    border: "1px solid #6366f1",
+  } as const
+  const body = (
+    <>
+      <span
+        style={{
+          padding: "0 6px",
+          borderRadius: 999,
+          fontSize: 10,
+          fontWeight: 800,
+          letterSpacing: "0.06em",
+          background: "#4338ca",
+          color: "#fff",
+        }}
+      >
+        EVENTO
+      </span>
+      {name && <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{name}</span>}
+    </>
+  )
+  return href ? (
+    <Link href={href} style={style} title={title}>
+      {body}
+    </Link>
+  ) : (
+    <span style={style} title={title}>
+      {body}
+    </span>
+  )
+}

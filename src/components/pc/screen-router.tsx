@@ -30,6 +30,7 @@ import { ScreenP5 } from "@/components/pc/screen-options"
 import { ScreenP7 } from "@/components/pc/screen-passengers"
 import { ScreenP7Pay } from "@/components/pc/screen-payment"
 import { ScreenMinistryPay } from "@/components/pc/screen-ministry"
+import { EventCard } from "@/components/pc/event-card"
 
 export function PcScreenRouter({
   state,
@@ -90,6 +91,15 @@ export function PcScreenRouter({
         hideLang={hideLang}
       />
 
+      {/* EVT-08 · num pedido de evento, o evento e as entradas ficam à vista
+          em todos os passos. No último (emitido) o cartão desce para dentro do
+          ecrã, por baixo da confirmação, já com os QR (EVT-11). */}
+      {state.event && screen !== "p9" && (
+        <main className="shell view">
+          <EventCard state={state} locale={locale} />
+        </main>
+      )}
+
       {screen === "p3" && <ScreenP3 state={state} />}
       {screen === "p4a" && <ScreenP4a state={state} />}
       {screen === "p4b" && (
@@ -101,7 +111,7 @@ export function PcScreenRouter({
       {screen === "p7pay" && (state.ministry ? <ScreenMinistryPay state={state} /> : <ScreenP7Pay state={state} />)}
       {screen === "p7b" && <ScreenP7b state={state} />}
       {screen === "p8" && <ScreenP8 state={state} />}
-      {screen === "p9" && <ScreenP9 state={state} />}
+      {screen === "p9" && <ScreenP9 state={state} eventCard={state.event ? <EventCard state={state} locale={locale} /> : null} />}
     </>
   )
 }

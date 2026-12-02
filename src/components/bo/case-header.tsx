@@ -47,7 +47,7 @@ import { ARCHIVE_REASONS } from "@/lib/pc/archive"
 import { BoWhatsappLink } from "@/components/bo/whatsapp-link"
 import { countryName, flagOf } from "@/lib/countries"
 import { useI18n } from "@/i18n/provider"
-import { VipTag, vipClientHref } from "@/components/channels/vip-tag"
+import { EventTag, VipTag, vipClientHref } from "@/components/channels/vip-tag"
 import { LOCALE_TAGS } from "@/i18n/config"
 
 export type BoTabId =
@@ -183,6 +183,13 @@ export function BoCaseHeader({
                   href={vipClientHref({ vipClientId: row.vipClientId })}
                   title={t("bo.vipTag.open")}
                 />
+              </>
+            )}
+            {/* EVT-06 · a etiqueta EVENTO na ficha do caso. */}
+            {row.eventId && (
+              <>
+                {" "}
+                <EventTag name={row.eventName} href={`/agente/eventos/${row.eventId}`} />
               </>
             )}
           </h2>

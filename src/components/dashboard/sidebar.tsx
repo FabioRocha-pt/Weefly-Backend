@@ -26,6 +26,7 @@ import {
   ShieldCheck,
   Sparkles,
   Store,
+  Ticket,
   Users,
   UtensilsCrossed,
   Wallet,
@@ -117,11 +118,13 @@ const ADMIN_NAV: NavItem[] = [
  * Ministérios — cada um só com o canal ligado na empresa (B2G-02). Esconder
  * aqui não chega: as páginas dão 404 com o canal desligado (`channel-gate`).
  */
-const CHANNEL_ITEMS: { channel: "B2C" | "VIP" | "B2G"; item: NavItem }[] = [
+const CHANNEL_ITEMS: { channel: "B2C" | "VIP" | "B2G" | "EVT"; item: NavItem }[] = [
   { channel: "B2C", item: { labelKey: "bo.channels.nav.publico", href: "/agente/publico", icon: <Globe className="w-5 h-5" /> } },
   { channel: "VIP", item: { labelKey: "bo.channels.nav.vip", href: "/agente/vip", icon: <Crown className="w-5 h-5" /> } },
   /* PAR-02 · os ministérios. Só para quem vende ao Estado. */
   { channel: "B2G", item: { labelKey: "bo.b2g.list.title", href: "/agente/ministerios", icon: <Landmark className="w-5 h-5" /> } },
+  /* EVT-14 · Eventos VIP: o pacote voo + entrada. Só com o canal ligado. */
+  { channel: "EVT", item: { labelKey: "bo.channels.nav.eventos", href: "/agente/eventos", icon: <Ticket className="w-5 h-5" /> } },
 ]
 
 /* PAR-08 · o acompanhamento financeiro, para o Admin do parceiro. */

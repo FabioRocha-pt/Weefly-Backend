@@ -180,6 +180,9 @@ export interface BoQueueRow {
   organisationName: string | null
   vipClientId: string | null
   vipName: string | null
+  /** EVT-06 · o evento do pedido (a etiqueta EVENTO). Nulos fora de um evento e sem a 0045. */
+  eventId: string | null
+  eventName: string | null
   /** B2G-09 · D-6 · 0 Normal, 1 Urgente, 2 Muito urgente. 0 numa base sem a 0035. */
   urgency: 0 | 1 | 2
   /** C-05 · o estado de cada link, derivado do caso. Ver `deriveLinkState`. */
@@ -413,6 +416,30 @@ export async function loadBoQueue(
     return empty
   }
 
+  /*
+   * EVT-06 · os pedidos de evento, numa leitura à parte. À parte de propósito:
+   * numa base sem a 0045 esta falha sozinha (e em silêncio), e a fila — a
+   * leitura de cima, que não mudou — abre como sempre abriu.
+   */
+  const eventOf = new Map<string, { id: string; name: string }>()
+  {
+    let eventQuery = scope.db
+      .from("booking_cases")
+      .select("id, event:events (id, name)")
+      .not("event_id", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(500)
+    if (scope.partnerId) eventQuery = eventQuery.eq("partner_id", scope.partnerId)
+    if (filters.caseId) eventQuery = eventQuery.eq("id", filters.caseId)
+    const { data: eventRows, error: eventError } = await eventQuery
+    if (!eventError) {
+      for (const row of (eventRows ?? []) as Record<string, any>[]) {
+        const event = unwrap(row.event)
+        if (event?.id) eventOf.set(String(row.id), { id: String(event.id), name: String(event.name ?? "") })
+      }
+    }
+  }
+
   const rows: BoQueueRow[] = []
 
   for (const raw of (data ?? []) as Record<string, any>[]) {
@@ -524,6 +551,8 @@ export async function loadBoQueue(
       organisationName: (unwrap(raw.organisation)?.name as string | undefined) ?? null,
       vipClientId: (raw.vip_client_id as string | null | undefined) ?? null,
       vipName: (unwrap(raw.vip)?.name as string | undefined) ?? null,
+      eventId: eventOf.get(String(raw.id))?.id ?? null,
+      eventName: eventOf.get(String(raw.id))?.name ?? null,
       urgency: ([0, 1, 2].includes(Number(raw.urgency)) ? Number(raw.urgency) : 0) as 0 | 1 | 2,
       /*
        * C-05 · o estado do link, calculado a partir do caso.

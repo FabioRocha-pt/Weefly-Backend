@@ -15,6 +15,8 @@ import { markLinkOpened } from "@/lib/booking-cases"
 import { listPassengerSeats } from "@/lib/issuance"
 import { listTicketDocuments } from "@/lib/tickets/store"
 import { getPublishedProposal } from "@/lib/proposals"
+import { getCaseEvent } from "@/lib/events"
+import type { PcEventView } from "@/lib/events-shared"
 import {
   offerTotal,
   proposalExpired,
@@ -178,6 +180,12 @@ export interface PcState {
     appPath: string | null
     fundsCover: boolean | null
   } | null
+  /**
+   * EVT-08 · EVT-11 · o evento deste pedido (pacote voo + entrada), com as
+   * entradas. Os códigos e os QR só vêm depois de o voo estar emitido. Nulo
+   * em todos os pedidos que não são de um evento.
+   */
+  event: PcEventView | null
   /**
    * APP-03 · o endereço deste pedido, quando não é `/pc/<token>`: dentro da
    * app de um cliente VIP é `/pc/<nome>-<código>/passagens/<token>`. Os
@@ -449,6 +457,28 @@ export async function loadPcState(
     },
     cancelled,
     ministry: null,
+    event: null,
+  }
+
+  /* EVT-11 · o evento e as entradas. Uma leitura por índice que devolve nada
+     em todos os pedidos que não são de um evento. */
+  const caseEvent = await getCaseEvent(caseId, { withCodes: true })
+  if (caseEvent) {
+    const qr: Record<string, string> = {}
+    const coded = caseEvent.tickets.filter((ticket) => ticket.code)
+    if (coded.length) {
+      try {
+        const { ticketQrDataUrl } = await import("@/lib/events-pdf")
+        await Promise.all(
+          coded.map(async (ticket) => {
+            qr[ticket.id] = await ticketQrDataUrl(ticket.code!)
+          })
+        )
+      } catch (err) {
+        console.error("[pc] QR das entradas por gerar:", err)
+      }
+    }
+    state.event = { ...caseEvent, qr }
   }
 
   /* MIN-07 · o ministério e a bolsa: se já há opção escolhida, se o saldo a

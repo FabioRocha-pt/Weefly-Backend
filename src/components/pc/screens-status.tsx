@@ -582,7 +582,7 @@ export function ScreenP8({ state }: { state: PcState }) {
 
 // ── P9 · emitido ─────────────────────────────────────────────────────────────
 
-export function ScreenP9({ state }: { state: PcState }) {
+export function ScreenP9({ state, eventCard = null }: { state: PcState; eventCard?: React.ReactNode }) {
   const t = useT()
   const offer = selectedOfferOf(state)
 
@@ -607,6 +607,9 @@ export function ScreenP9({ state }: { state: PcState }) {
           </div>
         </div>
       </div>
+
+      {/* EVT-11 · as entradas do evento, com o QR de cada pessoa. */}
+      {eventCard}
 
       {/*
         FE-07 · the ticket lives in the link, not only in the email.

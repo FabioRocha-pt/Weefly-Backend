@@ -60,6 +60,7 @@ import {
   cabinLabel,
   daysBetween,
   fmtDate,
+  money,
   paxFull,
   todayISO,
   tripLabel,
@@ -81,6 +82,7 @@ import { CityHero } from "@/components/vip/city-hero"
 import { maskEmail, maskPhone } from "@/lib/vip-address"
 import type { Locale } from "@/i18n/config"
 import { useT } from "@/i18n/provider"
+import { ticketLines, type PublicEventForRequest } from "@/lib/events-shared"
 
 /** Um aeroporto como o campo o mostra, depois de escolhido da lista. */
 export interface Place {
@@ -113,7 +115,15 @@ export function RequestWizard({
   companySlug = null,
   ministry = null,
   vip = null,
+  event = null,
 }: {
+  /**
+   * EVT-06 · o pedido de um evento (pacote voo + entrada). O formulário é o
+   * mesmo; muda o destino (fixo, o aeroporto do evento), as datas (sugeridas),
+   * e cada pessoa escolhe o tipo de entrada. Os preços e a disponibilidade
+   * que aqui chegam são só para mostrar — quem conta e retém é o servidor.
+   */
+  event?: PublicEventForRequest | null
   initialLang: Locale
   initialCurrency: string
   /**
@@ -167,7 +177,9 @@ export function RequestWizard({
   const inApp = Boolean(vip?.appBase)
 
   // ── P1 ────────────────────────────────────────────────────────────────────
-  const [trip, setTrip] = useState<TripKind>("round")
+  const [trip, setTripState] = useState<TripKind>("round")
+  /* EVT-06 · num evento não há multi-city: o destino é um só, o do evento. */
+  const setTrip = (next: TripKind) => setTripState(event && next === "multi" ? "round" : next)
   const [cabin, setCabin] = useState<CabinKind>("economy")
   const [adults, setAdults] = useState(1)
   const [children, setChildren] = useState(0)
@@ -177,9 +189,14 @@ export function RequestWizard({
      nenhuma" — é uma resposta, não uma ausência de resposta. */
   const [baggage, setBaggage] = useState(0)
   const [origin, setOrigin] = useState<string | null>(null)
-  const [destination, setDestination] = useState<string | null>(null)
-  const [depart, setDepart] = useState("")
-  const [ret, setRet] = useState("")
+  const [destination, setDestination] = useState<string | null>(event?.airport ?? null)
+  const [depart, setDepart] = useState(event?.suggestedDepart ?? "")
+  const [ret, setRet] = useState(event?.suggestedReturn ?? "")
+  /* EVT-06 · o tipo de entrada de cada pessoa, pela ordem das pessoas. */
+  const firstOpenType = event?.types.find((type) => type.available > 0)?.id ?? ""
+  const [ticketTypes, setTicketTypes] = useState<string[]>(event ? [firstOpenType] : [])
+  /* R-5 · com idade mínima de 12 ou mais, crianças (2 a 11) não entram. */
+  const childrenAllowed = !event || (event.minAge ?? 0) < 12
   const [legs, setLegs] = useState<Leg[]>([blankLeg(), blankLeg()])
 
   /*
@@ -189,7 +206,19 @@ export function RequestWizard({
    * o nome que os acompanha no ecrã. Sem ele, um rascunho recuperado mostrava
    * "RAI" onde antes dizia "Praia (RAI)".
    */
-  const [places, setPlaces] = useState<Record<string, Place>>({})
+  const [places, setPlaces] = useState<Record<string, Place>>(
+    event
+      ? {
+          [event.airport]: {
+            iata: event.airport,
+            city: event.airportLabel,
+            name: event.airportLabel,
+            country: "",
+            countryName: "",
+          },
+        }
+      : {}
+  )
 
   // ── P2 ────────────────────────────────────────────────────────────────────
   /* Quem pede, quando o link o diz: a secretária do ministério ou o VIP. */
@@ -205,7 +234,9 @@ export function RequestWizard({
     ? `${DRAFT_KEY}:m:${ministry.token.slice(0, 10)}`
     : vip
       ? `${DRAFT_KEY}:v:${vip.token.slice(0, 10)}`
-      : DRAFT_KEY
+      : event
+        ? `${DRAFT_KEY}:e:${event.slug}`
+        : DRAFT_KEY
 
   /*
    * FE-05 · o campo dos pedidos especiais.
@@ -220,7 +251,12 @@ export function RequestWizard({
   // ── preferências do link ──────────────────────────────────────────────────
   const [lang, setLang] = useState<Locale>(initialLang)
   const [currency, setCurrency] = useState(
-    CURRENCIES.includes(initialCurrency) ? initialCurrency : "EUR"
+    /* R-2 · num evento a cotação sai na moeda das entradas. */
+    event && CURRENCIES.includes(event.currency)
+      ? event.currency
+      : CURRENCIES.includes(initialCurrency)
+        ? initialCurrency
+        : "EUR"
   )
 
   // ── erros ─────────────────────────────────────────────────────────────────
@@ -260,18 +296,22 @@ export function RequestWizard({
           if (d.trip) setTrip(d.trip)
           if (d.cabin) setCabin(d.cabin)
           if (d.adults) setAdults(d.adults)
-          if (typeof d.children === "number") setChildren(d.children)
-          if (typeof d.infSeat === "number") setInfSeat(d.infSeat)
-          if (typeof d.infLap === "number") setInfLap(d.infLap)
+          if (typeof d.children === "number" && childrenAllowed) setChildren(d.children)
+          if (typeof d.infSeat === "number" && !event) setInfSeat(d.infSeat)
+          if (typeof d.infLap === "number" && !event) setInfLap(d.infLap)
           if (typeof d.baggage === "number") {
             setBaggage(Math.min(Math.max(d.baggage, 0), MAX_BAGGAGE))
           }
           if (d.origin) setOrigin(d.origin)
-          if (d.destination) setDestination(d.destination)
+          if (d.destination && !event) setDestination(d.destination)
           if (d.depart) setDepart(d.depart)
           if (d.ret) setRet(d.ret)
-          if (Array.isArray(d.legs) && d.legs.length >= MIN_LEGS) {
+          if (Array.isArray(d.legs) && d.legs.length >= MIN_LEGS && !event) {
             setLegs(d.legs.slice(0, MAX_LEGS))
+          }
+          if (event && Array.isArray(d.ticketTypes)) {
+            const open = new Set(event.types.filter((type) => type.available > 0).map((type) => type.id))
+            setTicketTypes(d.ticketTypes.map((id: unknown) => (typeof id === "string" && open.has(id) ? id : "")))
           }
           if (d.name) setName(d.name)
           if (d.phone) setPhone(d.phone)
@@ -320,6 +360,7 @@ export function RequestWizard({
       trip, cabin, adults, children, infSeat, infLap, baggage,
       origin, destination, depart, ret, legs,
       name, phone, email, country,
+      ...(event ? { ticketTypes } : {}),
     }
     try {
       window.localStorage.setItem(draftKey, JSON.stringify(draft))
@@ -327,7 +368,7 @@ export function RequestWizard({
       /* modo privado sem quota — o formulário continua a funcionar */
     }
   }, [trip, cabin, adults, children, infSeat, infLap, baggage, origin, destination,
-      depart, ret, legs, name, phone, email, country])
+      depart, ret, legs, name, phone, email, country, ticketTypes])
 
   /*
    * Fechar os popovers ao clicar fora.
@@ -369,6 +410,33 @@ export function RequestWizard({
     infantsOnLap: infLap,
   }
   const paxCount = adults + children + infSeat + infLap
+
+  /* EVT-06 · "número de voos = número de entradas, sempre": a lista dos tipos
+     acompanha o número de pessoas. Quem entra de novo fica com o primeiro tipo
+     que ainda tem entradas. */
+  useEffect(() => {
+    if (!event) return
+    setTicketTypes((current) =>
+      current.length === paxCount
+        ? current
+        : Array.from({ length: paxCount }, (_, i) => current[i] ?? firstOpenType)
+    )
+  }, [event, paxCount, firstOpenType])
+
+  const eventTypeById = useMemo(
+    () => new Map((event?.types ?? []).map((type) => [type.id, type])),
+    [event]
+  )
+  const eventLines = event
+    ? ticketLines(
+        ticketTypes
+          .filter((id) => eventTypeById.has(id))
+          .map((id) => ({ typeId: id, typeName: eventTypeById.get(id)!.name, unitPrice: eventTypeById.get(id)!.price }))
+      )
+    : []
+  const eventTicketsTotal = eventLines.reduce((sum, line) => sum + line.count * line.unitPrice, 0)
+  /* EVT-06 · chegar depois de o evento começar: avisa, não bloqueia. */
+  const arrivesLate = Boolean(event && depart && depart > event.startsOn)
 
   const nights =
     trip === "round" && depart && ret ? daysBetween(depart, ret) : 0
@@ -445,12 +513,27 @@ export function RequestWizard({
       }
     }
 
+    /* EVT-06 · uma entrada por pessoa, e nunca mais de um tipo do que as que
+       há neste momento (o servidor volta a contar ao reter). */
+    if (event) {
+      const wanted = new Map<string, number>()
+      for (const id of ticketTypes) wanted.set(id, (wanted.get(id) ?? 0) + 1)
+      const over = event.types.find((type) => (wanted.get(type.id) ?? 0) > type.available)
+      if (ticketTypes.length !== paxCount || ticketTypes.some((id) => !eventTypeById.has(id))) {
+        nextBad.tickets = true
+        nextErr.tickets = t("events.form.error.pickType")
+      } else if (over) {
+        nextBad.tickets = true
+        nextErr.tickets = t("events.form.error.notEnough", { type: over.name, count: over.available })
+      }
+    }
+
     setBad(nextBad)
     setErrText(nextErr)
 
     if (Object.keys(nextBad).length) {
       document
-        .querySelector(".f.bad, .datebox.bad, #errMulti")
+        .querySelector(".f.bad, .datebox.bad, #errMulti, #errTickets")
         ?.scrollIntoView({ block: "center", behavior: "smooth" })
       return
     }
@@ -580,6 +663,7 @@ export function RequestWizard({
         companySlug,
         ministryToken: ministry?.token,
         vipToken: vip?.token,
+        ...(event ? { event: { slug: event.slug, tickets: ticketTypes } } : {}),
       })
 
       if (!result.ok) {
@@ -656,6 +740,8 @@ export function RequestWizard({
         onCurrencyChange={setCurrency}
         /* APP-01 · na app a língua é a do cliente, escolhida em Meus dados. */
         hideLang={inApp}
+        /* R-2 · num evento a moeda é a das entradas, não se escolhe. */
+        hideCurrency={Boolean(event)}
       />
       {/* E3 · na app são dois ecrãs, a viagem e o resumo: a barra de três
           passos anunciava um que não existe. */}
@@ -670,6 +756,12 @@ export function RequestWizard({
             <h1 style={{ fontSize: 25 }}>{t("vipApp.request.hello", { name: vip?.firstName ?? "" })}</h1>
             <p style={{ fontSize: 14, marginTop: 4, opacity: 0.94 }}>{t("vipApp.request.lead")}</p>
           </CityHero>
+        ) : event ? (
+          <section className="hero">
+            <span className="eyebrow">{t("events.form.eyebrow")}</span>
+            <h1>{event.name}</h1>
+            <p>{t("events.form.lead")}</p>
+          </section>
         ) : (
           <section className="hero">
             <span className="eyebrow">{t("pc.trip.eyebrow")}</span>
@@ -688,7 +780,7 @@ export function RequestWizard({
               icon={<IcSwap size={17} />}
               label={tripLabel(trip, t)}
             >
-              {(Object.keys(TRIPS) as TripKind[]).map((key) => (
+              {(Object.keys(TRIPS) as TripKind[]).filter((key) => !event || key !== "multi").map((key) => (
                 <button
                   key={key}
                   className="opt"
@@ -750,30 +842,43 @@ export function RequestWizard({
                     setInfLap((lap) => Math.min(lap, v))
                   }}
                 />
-                <Counter
-                  title={t("pc.trip.pax.children")}
-                  note={t("pc.trip.pax.childrenNote")}
-                  value={children}
-                  min={0}
-                  max={8}
-                  onChange={setChildren}
-                />
-                <Counter
-                  title={t("pc.trip.pax.infants")}
-                  note={t("pc.trip.pax.infantsSeatNote")}
-                  value={infSeat}
-                  min={0}
-                  max={4}
-                  onChange={setInfSeat}
-                />
-                <Counter
-                  title={t("pc.trip.pax.infants")}
-                  note={t("pc.trip.pax.infantsLapNote")}
-                  value={infLap}
-                  min={0}
-                  max={adults}
-                  onChange={setInfLap}
-                />
+                {childrenAllowed && (
+                  <Counter
+                    title={t("pc.trip.pax.children")}
+                    note={t("pc.trip.pax.childrenNote")}
+                    value={children}
+                    min={0}
+                    max={8}
+                    onChange={setChildren}
+                  />
+                )}
+                {/* EVT-06 · num evento cada pessoa leva uma entrada: bebés
+                    não se pedem por este link. */}
+                {!event && (
+                  <>
+                    <Counter
+                      title={t("pc.trip.pax.infants")}
+                      note={t("pc.trip.pax.infantsSeatNote")}
+                      value={infSeat}
+                      min={0}
+                      max={4}
+                      onChange={setInfSeat}
+                    />
+                    <Counter
+                      title={t("pc.trip.pax.infants")}
+                      note={t("pc.trip.pax.infantsLapNote")}
+                      value={infLap}
+                      min={0}
+                      max={adults}
+                      onChange={setInfLap}
+                    />
+                  </>
+                )}
+                {event?.minAge ? (
+                  <p className="subnote" style={{ margin: "8px 4px 0" }}>
+                    {t("events.form.minAge", { age: event.minAge })}
+                  </p>
+                ) : null}
                 <div className="popfoot">
                   <button
                     type="button"
@@ -875,34 +980,60 @@ export function RequestWizard({
                     clear("origin")
                   }}
                 />
-                <button
-                  className="swap"
-                  type="button"
-                  title={t("pc.trip.swap")}
-                  aria-label={t("pc.trip.swap")}
-                  onClick={() => {
-                    setOrigin(destination)
-                    setDestination(origin)
-                    clear("origin")
-                    clear("dest")
-                  }}
-                >
-                  <IcSwap />
-                </button>
-                <AirportField
-                  id="dest"
-                  label={t("pc.trip.toLabel")}
-                  placeholder={t("pc.trip.toPlaceholder")}
-                  value={destination}
-                  valueLabel={placeLabel(destination ? places[destination] : undefined)}
-                  bad={bad.dest}
-                  error={errText.dest ?? t("pc.trip.error.destination")}
-                  onPick={(place) => {
-                    setDestination(place?.iata ?? null)
-                    if (place) remember(place)
-                    clear("dest")
-                  }}
-                />
+                {event ? (
+                  /* EVT-06 · o destino é o aeroporto do evento, não editável. */
+                  <div className={`f${bad.dest ? " bad" : ""}`}>
+                    <label className="fl" htmlFor="dest">
+                      {t("pc.trip.toLabel")}
+                    </label>
+                    <div className="inp">
+                      <span className="li">
+                        <IcPin />
+                      </span>
+                      <input
+                        id="dest"
+                        readOnly
+                        aria-readonly="true"
+                        tabIndex={-1}
+                        value={placeLabel(places[event.airport])}
+                        style={{ background: "#F5F7F9", color: "#334155" }}
+                      />
+                    </div>
+                    <span className="hint">{t("events.form.fixedDestination")}</span>
+                    {bad.dest && <span className="err">{errText.dest}</span>}
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      className="swap"
+                      type="button"
+                      title={t("pc.trip.swap")}
+                      aria-label={t("pc.trip.swap")}
+                      onClick={() => {
+                        setOrigin(destination)
+                        setDestination(origin)
+                        clear("origin")
+                        clear("dest")
+                      }}
+                    >
+                      <IcSwap />
+                    </button>
+                    <AirportField
+                      id="dest"
+                      label={t("pc.trip.toLabel")}
+                      placeholder={t("pc.trip.toPlaceholder")}
+                      value={destination}
+                      valueLabel={placeLabel(destination ? places[destination] : undefined)}
+                      bad={bad.dest}
+                      error={errText.dest ?? t("pc.trip.error.destination")}
+                      onPick={(place) => {
+                        setDestination(place?.iata ?? null)
+                        if (place) remember(place)
+                        clear("dest")
+                      }}
+                    />
+                  </>
+                )}
               </div>
 
               <div className={`datebox${trip === "oneway" ? " solo" : ""}${bad.dates ? " bad" : ""}`}>
@@ -945,6 +1076,85 @@ export function RequestWizard({
                 <span className="err" style={{ marginTop: 6, display: "block" }}>
                   {errText.dates}
                 </span>
+              )}
+              {event && (
+                <p className="subnote" style={{ marginTop: 8 }}>
+                  {t("events.form.suggestedDates", {
+                    depart: fmtDate(event.suggestedDepart, t),
+                    ret: fmtDate(event.suggestedReturn, t),
+                  })}
+                </p>
+              )}
+              {arrivesLate && (
+                <p
+                  role="status"
+                  style={{
+                    marginTop: 8,
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    background: "#FFF7ED",
+                    border: "1px solid #FDBA74",
+                    color: "#9A3412",
+                    fontSize: 13.5,
+                    lineHeight: 1.45,
+                  }}
+                >
+                  {t("events.form.lateArrival", { date: fmtDate(event!.startsOn, t) })}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* EVT-06 · uma entrada por pessoa: cada uma escolhe o tipo. */}
+          {event && (
+            <div style={{ marginTop: 18 }}>
+              <div className="fl" style={{ marginBottom: 8, display: "block" }}>
+                {t("events.form.ticketsTitle")}
+                <span className="walabel"> · {t("events.form.ticketsHint")}</span>
+              </div>
+              {ticketTypes.map((typeId, index) => (
+                <div className="f" key={index} style={{ marginBottom: 10 }}>
+                  <label className="fl" htmlFor={`tk${index}`}>
+                    {t("events.form.person", { n: index + 1 })}
+                  </label>
+                  <select
+                    id={`tk${index}`}
+                    value={typeId}
+                    onChange={(e) => {
+                      const next = e.target.value
+                      setTicketTypes((current) => current.map((id, i) => (i === index ? next : id)))
+                      clear("tickets")
+                    }}
+                    style={{
+                      width: "100%",
+                      minHeight: 48,
+                      font: "inherit",
+                      padding: "10px 12px",
+                      borderRadius: 12,
+                      border: "1px solid var(--line, #DFE5EC)",
+                      background: "#fff",
+                      color: "inherit",
+                    }}
+                  >
+                    {!typeId && <option value="">{t("events.form.pickType")}</option>}
+                    {event.types.map((type) => (
+                      <option key={type.id} value={type.id} disabled={type.available <= 0}>
+                        {type.name} · {money(type.price, event.currency)}
+                        {type.available <= 0 ? ` · ${t("events.soldOut")}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+              {bad.tickets && (
+                <span id="errTickets" className="err" style={{ display: "block" }}>
+                  {errText.tickets}
+                </span>
+              )}
+              {eventLines.length > 0 && (
+                <p className="subnote" style={{ marginTop: 6 }}>
+                  {t("events.form.ticketsSubtotal", { amount: money(eventTicketsTotal, event.currency) })}
+                </p>
               )}
             </div>
           )}
@@ -1229,6 +1439,25 @@ export function RequestWizard({
         </section>
 
         <div className="card">
+          {event && (
+            <>
+              {/* EVT-06 · "X voos + X entradas (tipo, preço)", e o voo "a cotar". */}
+              <ReviewRow label={t("events.form.review.event")} value={event.name} />
+              <ReviewRow
+                label={t("events.form.review.package")}
+                value={t("events.form.review.packageValue", { count: paxCount })}
+                onEdit={() => goToStep(1, "pcTripBar")}
+              />
+              <ReviewRow
+                label={t("events.form.review.tickets")}
+                value={`${eventLines
+                  .map((line) => `${line.count} × ${line.name} (${money(line.unitPrice, event.currency)})`)
+                  .join(" · ")} = ${money(eventTicketsTotal, event.currency)}`}
+                onEdit={() => goToStep(1, "tk0")}
+              />
+              <ReviewRow label={t("events.form.review.flight")} value={t("events.form.review.flightPending")} />
+            </>
+          )}
           <ReviewRow
             label={t("pc.review.rowType")}
             value={tripLabel(trip, t)}

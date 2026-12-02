@@ -106,6 +106,9 @@ const CHECKS = [
   { migration: "0037", table: "case_proposals", column: "review_requested_at", need: "B2G-15 · a revisão da empresa (D-2)" },
   { migration: "0037", table: "booking_cases", column: "ready_to_issue_at", need: "B2G-17 · pronto a emitir sem pagamento" },
   { migration: "0038", table: "b2g_activity", column: "action", need: "B2G-19 · o registo do ministério" },
+  { migration: "0045", table: "events", column: "slug", need: "EVT-01 · os eventos (pacote voo + entrada)" },
+  { migration: "0045", table: "event_tickets", column: "held_until", need: "EVT-07 · as entradas e a retenção" },
+  { migration: "0045", table: "booking_cases", column: "event_id", need: "EVT-06 · o evento do pedido" },
 ]
 
 /* O PostgREST devolve PGRST205 quando não conhece a tabela e o código do

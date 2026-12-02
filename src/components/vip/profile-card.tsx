@@ -19,13 +19,14 @@
  * app inteira, e é nela que saem os pedidos seguintes.
  */
 
-import { useMemo, useState, useTransition } from "react"
+import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 
 import { saveVipProfile, setVipLocale } from "@/actions/vip-app"
 import { useToast } from "@/components/pc/chrome"
 import { NATIONALITIES } from "@/lib/pc/catalog"
-import { COUNTRIES, COUNTRY_BY_ISO, countryName, toE164 } from "@/lib/countries"
+import { PhoneField } from "@/components/ui/phone-field"
+import { COUNTRY_BY_ISO, toE164 } from "@/lib/countries"
 import { maskEmail, maskPassport, maskPhone } from "@/lib/vip-address"
 import { LOCALES, LOCALE_TAGS, type Locale } from "@/i18n/config"
 import { useI18n } from "@/i18n/provider"
@@ -87,15 +88,6 @@ export function VipProfileCard({
   const [error, setError] = useState<string | null>(null)
 
   const set = (key: keyof VipProfileValues, value: string) => setValues((v) => ({ ...v, [key]: value }))
-
-  /* Os países pela ordem do nome na língua de quem lê. */
-  const countries = useMemo(
-    () =>
-      COUNTRIES.map((c) => ({ iso: c.iso, dial: c.dial, name: countryName(c.iso, tag) })).sort((a, b) =>
-        a.name.localeCompare(b.name, tag)
-      ),
-    [tag]
-  )
 
   const dial = COUNTRY_BY_ISO[shown.country]?.dial ?? ""
   const fullPhone = shown.phone ? (toE164(dial, shown.phone) ?? `${dial}${shown.phone}`) : ""
@@ -244,30 +236,20 @@ export function VipProfileCard({
           <h3>{t("vipApp.data.contact")}</h3>
         </div>
         <div className="pgrid">
-          {field(
-            "c12",
-            t("vipApp.data.phoneCountry"),
-            <select value={values.country} onChange={(e) => set("country", e.target.value)}>
-              {countries.map((c) => (
-                <option key={c.iso} value={c.iso}>
-                  {c.name} ({c.dial})
-                </option>
-              ))}
-            </select>
-          )}
-          {field(
-            "c12",
-            t("vipApp.data.phone"),
-            <input
-              className="mono"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel-national"
-              value={values.phone}
-              onChange={(e) => set("phone", e.target.value)}
-            />,
-            t("vipApp.data.phoneHint", { dial: COUNTRY_BY_ISO[values.country]?.dial ?? "" })
-          )}
+          {/* VIP-E9 · o país e o número num só campo, o mesmo do back-office. */}
+          <div className="ff c12">
+            <label htmlFor="vipPhone">{t("vipApp.data.phone")}</label>
+            <PhoneField
+              id="vipPhone"
+              variant="app"
+              value={{ iso: values.country, national: values.phone }}
+              onChange={(next) => setValues((v) => ({ ...v, country: next.iso, phone: next.national }))}
+              countryLabel={t("vipApp.data.phoneCountry")}
+              invalidText={t("vipApp.errors.phone")}
+              hint={(number) => t("vipApp.data.phoneSaved", { number })}
+              localeTag={tag}
+            />
+          </div>
           {field(
             "c12",
             t("vipApp.data.email"),

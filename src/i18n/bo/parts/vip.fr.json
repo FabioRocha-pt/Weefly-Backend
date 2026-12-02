@@ -27,6 +27,7 @@
       "queue": "Demandes du public"
     },
     "vip": {
+      "copyLink": "Copier le lien",
       "copy": "Copier",
       "copied": "Copié",
       "list": {

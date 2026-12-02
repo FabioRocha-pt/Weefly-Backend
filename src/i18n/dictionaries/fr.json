@@ -1805,6 +1805,9 @@
       "passengerBirthDate": "vérifiez la date de naissance",
       "payDetailsFirst": "Nous ne vous avons pas encore envoyé les données de paiement pour ce mode. Demandez-les d'abord, puis payez avec.",
       "checkForm": "Vérifiez les données de votre demande et réessayez.",
+      "eventClosed": "Cet événement n'accepte pas de demandes pour le moment.",
+      "eventSoldOut": "Il n'y a plus d'entrées de ce type.",
+      "eventMinAge": "Cet événement a un âge minimum : les bébés et les enfants plus jeunes ne peuvent pas être inclus dans cette demande.",
       "tooManyRequests": "Vous nous avez envoyé plusieurs demandes à la suite. Laissez-nous quelques minutes pour les examiner, ou écrivez-nous sur WhatsApp.",
       "passengerCount": "Le nombre de passagers ne correspond pas à celui de la demande.",
       "passengerDetails": "Vérifiez les données de ce passager."
@@ -2338,6 +2341,7 @@
       "phone": "Téléphone",
       "phoneCountry": "Pays du téléphone",
       "phoneHint": "Le numéro seul, sans l'indicatif {dial}",
+      "phoneSaved": "Enregistré sous {number}",
       "email": "E-mail",
       "forTicket": "Pour le billet",
       "asInPassport": "comme sur le passeport",
@@ -2400,6 +2404,90 @@
       "passport": "Le numéro de passeport comporte 5 à 12 lettres ou chiffres.",
       "passportExpiry": "Vérifiez la validité du passeport.",
       "consent": "Pour conserver les données du passeport, cochez l'autorisation."
+    }
+  },
+  "events": {
+    "soldOut": "Complet",
+    "page": {
+      "eyebrow": "VOL + ENTRÉE",
+      "tagline": "Vol + entrée en une seule demande",
+      "taglineBody": "Dites-nous d'où vous partez et combien vous êtes. Nous cotons le vol et réservons vos entrées entre-temps ; vous payez tout en une fois.",
+      "when": "Quand",
+      "where": "Où",
+      "doors": "ouverture des portes à {time}",
+      "map": "Voir sur la carte",
+      "minAgeLabel": "Âge minimum",
+      "minAge": "{age} ans",
+      "tickets": "Entrées",
+      "from": "à partir de {price}",
+      "cta": "Demander le forfait",
+      "refund": "Annulation et remboursement",
+      "closed": {
+        "draft": "Cet événement n'est pas encore disponible.",
+        "published": "Demandes ouvertes.",
+        "paused": "Les demandes pour cet événement sont fermées pour le moment.",
+        "sold_out": "Complet : aucune entrée disponible pour le moment.",
+        "closed": "Cet événement est terminé."
+      }
+    },
+    "form": {
+      "eyebrow": "VOL + ENTRÉE",
+      "lead": "Une seule demande pour le vol et les entrées. Dites-nous d'où vous partez.",
+      "fixedDestination": "La destination est l'aéroport de l'événement.",
+      "suggestedDates": "Dates suggérées : aller le {depart}, retour le {ret}. Vous pouvez les modifier.",
+      "lateArrival": "Attention : avec cette date d'aller, vous arrivez après le début de l'événement ({date}). Vous pouvez continuer si c'est bien votre choix.",
+      "minAge": "Âge minimum de l'événement : {age} ans.",
+      "ticketsTitle": "Entrées",
+      "ticketsHint": "une par personne",
+      "person": "Personne {n}",
+      "pickType": "Choisissez le type d'entrée",
+      "ticketsSubtotal": "Entrées : {amount}. Le vol est coté ensuite.",
+      "error": {
+        "pickType": "Choisissez le type d'entrée de chaque personne.",
+        "notEnough": "Il ne reste que {count} entrées « {type} » pour le moment."
+      },
+      "review": {
+        "event": "Événement",
+        "package": "Forfait",
+        "packageValue": "{count} vols + {count} entrées",
+        "tickets": "Entrées",
+        "flight": "Vol",
+        "flightPending": "à coter"
+      }
+    },
+    "offer": {
+      "breakdown": "Vol : {flight} · Entrées : {tickets}",
+      "packageTotal": "Total du forfait"
+    },
+    "card": {
+      "title": "Événement",
+      "ticketsTotal": "Entrées",
+      "qrLater": "Vos entrées sont réservées. Le QR de chaque personne apparaît ici une fois le vol émis.",
+      "released": "Les entrées de cette demande ne sont plus réservées : le délai est passé sans paiement. Contactez-nous pour les réserver à nouveau, s'il en reste.",
+      "cancelled": "Demande annulée : les entrées ont été libérées.",
+      "person": "Personne {n}",
+      "qrAlt": "Code QR de l'entrée {code}",
+      "collected": "Bracelet retiré"
+    },
+    "pickup": {
+      "title": "Comment retirer votre bracelet",
+      "pending": "Les indications pour retirer le bracelet seront envoyées avant l'événement.",
+      "hours": "{day}, de {from} à {to}",
+      "hoursFrom": "{day}, à partir de {from}",
+      "zone": "Sur place : {zone}",
+      "phones": "Contact : {phones}"
+    },
+    "ticket": {
+      "eyebrow": "ENTRÉE · VOL + ENTRÉE",
+      "doors": "ouverture des portes à {time}",
+      "holder": "Nom",
+      "type": "Type d'entrée",
+      "venue": "Lieu",
+      "footer": "Présentez ce code au retrait du bracelet. Une entrée par personne ; le code n'est valable qu'une fois."
+    },
+    "email": {
+      "rowEvent": "Événement",
+      "issuedTickets": "vos entrées ({tickets}) sont en pièce jointe, une par personne, avec le code QR."
     }
   }
 }

@@ -44,6 +44,8 @@ import {
 } from "./shared"
 import { DEFAULT_LOCALE, LOCALE_TAGS, type Locale } from "@/i18n/config"
 import { getTranslator, localeForClient } from "@/i18n/server"
+import { getCaseEvent } from "@/lib/events"
+import { pickupLines, ticketsLabel } from "@/lib/events-shared"
 
 /** Quanto tempo prometemos para responder a um pedido novo (NT-01). */
 export const RESPONSE_HOURS = 2
@@ -336,6 +338,7 @@ export async function sendRequestReceivedEmail(
   const route = routeOf(ctx)
   const link = clientLink(ctx)
   const subject = t("email.receivedSubject", { route })
+  const caseEvent = await getCaseEvent(caseId)
 
   const dates =
     ctx.returnDate && ctx.tripType === "round_trip"
@@ -358,6 +361,13 @@ export async function sendRequestReceivedEmail(
     summaryRow(t("email.rowDates"), escapeHtml(dates)),
     summaryRow(t("email.rowPassengers"), escapeHtml(passengers)),
     summaryRow(t("email.rowCabin"), t(`cabins.${ctx.cabinClass}`)),
+    /* EVT-06 · "com uma linha a mais com o evento e as entradas". */
+    caseEvent
+      ? summaryRow(
+          t("events.email.rowEvent"),
+          escapeHtml(`${caseEvent.name} · ${ticketsLabel(caseEvent.tickets)}`)
+        )
+      : "",
     ctx.specialRequests
       ? summaryRow(
           t("email.rowSpecial"),
@@ -397,6 +407,7 @@ export async function sendRequestReceivedEmail(
     `${t("email.rowRoute")}: ${route}`,
     `${t("email.rowDates")}: ${dates}`,
     `${t("email.rowPassengers")}: ${passengers}`,
+    caseEvent ? `${t("events.email.rowEvent")}: ${caseEvent.name} · ${ticketsLabel(caseEvent.tickets)}` : "",
     "",
     link,
     "© WeeFly Africa",
@@ -563,8 +574,11 @@ export async function sendNewRequestAlert(caseId: string): Promise<NotifyOutcome
       : "SEM VENDEDOR ATRIBUÍDO: ninguém está a tratar deste pedido"
 
   const vipName = await vipNameOfCase(caseId)
+  /* EVT-06 · a etiqueta EVENTO e o nome do evento, no aviso à equipa também. */
+  const caseEvent = await getCaseEvent(caseId)
+  const eventLabel = caseEvent ? `EVENTO · ${caseEvent.name} · ${ticketsLabel(caseEvent.tickets)}` : null
 
-  const subject = `Pedido novo${vipName ? " VIP" : ""} · ${route} · ${ctx.clientName}${seller ? "" : " · sem vendedor"}`
+  const subject = `Pedido novo${vipName ? " VIP" : ""}${caseEvent ? " EVENTO" : ""} · ${route} · ${ctx.clientName}${seller ? "" : " · sem vendedor"}`
 
   const meta = [
     ctx.reference,
@@ -573,6 +587,7 @@ export async function sendNewRequestAlert(caseId: string): Promise<NotifyOutcome
     ctx.currency,
     ctx.clientPhone,
     ctx.clientEmail,
+    eventLabel,
     /* E6 · um pedido feito pelo link pessoal de um VIP diz que é VIP, e de
        quem: no aviso à equipa também. */
     vipName
@@ -663,9 +678,12 @@ export async function sendNewRequestAlert(caseId: string): Promise<NotifyOutcome
       `WeeFly · pedido novo`,
       `${route} · ${when}`,
       `${ctx.clientName} · ${ctx.paxLabel}`,
+      eventLabel,
       ownership,
       link,
-    ].join("\n"),
+    ]
+      .filter(Boolean)
+      .join("\n"),
     dedupeKey: "team_new_request",
   })
 
@@ -1139,6 +1157,44 @@ export async function sendTicketsIssuedEmail(input: {
   const route = routeOf(ctx)
   const subject = t("email.issuedSubject", { route })
 
+  /*
+   * EVT-11 · num pedido de evento, as entradas saem com o bilhete do voo: um
+   * PDF por pessoa em anexo, e o levantamento da pulseira escrito no email.
+   * Só as entradas já emitidas têm código — antes disso não há nada a anexar.
+   * Se o PDF falhar, o email do voo sai na mesma: o QR está no link.
+   */
+  let eventBlock = ""
+  let eventText: string[] = []
+  let attachments = input.attachments
+  const caseEvent = await getCaseEvent(input.caseId, { withCodes: true })
+  if (caseEvent && caseEvent.tickets.some((ticket) => ticket.code)) {
+    const localeTag = LOCALE_TAGS[ctx.locale] ?? LOCALE_TAGS[DEFAULT_LOCALE]
+    try {
+      const { buildEventTicketPdfs } = await import("@/lib/events-pdf")
+      const lines = pickupLines(caseEvent, t, localeTag)
+      const body = lines.length ? lines : [t("events.pickup.pending")]
+      eventBlock = `<div style="margin:0 0 20px;padding:14px 16px;background:${SURFACE_ALT};border:1px solid ${BORDER};border-radius:12px;">
+         <p style="margin:0 0 4px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.09em;color:${EMBER_RED};">${escapeHtml(caseEvent.name)}</p>
+         <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:${INK};">${escapeHtml(t("events.email.issuedTickets", { tickets: ticketsLabel(caseEvent.tickets) }))}</p>
+         <p style="margin:0 0 4px;font-size:14px;font-weight:700;color:${INK};">${escapeHtml(t("events.pickup.title"))}</p>
+         ${body.map((line) => `<p style="margin:0 0 3px;font-size:14px;line-height:1.5;color:${MUTED};">${escapeHtml(line)}</p>`).join("")}
+       </div>`
+      eventText = [
+        "",
+        `${caseEvent.name}: ${t("events.email.issuedTickets", { tickets: ticketsLabel(caseEvent.tickets) })}`,
+        `${t("events.pickup.title")}:`,
+        ...body,
+      ]
+      const files = await buildEventTicketPdfs({ event: caseEvent, t, localeTag, reference: ctx.reference })
+      attachments = [
+        ...(input.attachments ?? []),
+        ...files.map((file) => ({ filename: file.fileName, content: file.bytes })),
+      ]
+    } catch (err) {
+      console.error("[emails] entradas do evento por anexar:", err)
+    }
+  }
+
   const html = shell(
     subject,
     `<h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:${INK};letter-spacing:-0.02em;">${escapeHtml(t("email.issuedHeading"))}</h1>
@@ -1156,6 +1212,7 @@ export async function sendTicketsIssuedEmail(input: {
             </p>`
          : ""
      }
+     ${eventBlock}
      <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:${MUTED};">${escapeHtml(t("email.issuedGuide"))}</p>
      ${cta(link, t("email.issuedCta"))}`,
     ctx.locale,
@@ -1168,6 +1225,7 @@ export async function sendTicketsIssuedEmail(input: {
     "",
     t("email.issuedTextBody"),
     ctx.pnr ? `${t("email.issuedPnr")} ${ctx.pnr}` : "",
+    ...eventText,
     "",
     link,
     "© WeeFly Africa",
@@ -1186,7 +1244,7 @@ export async function sendTicketsIssuedEmail(input: {
     html,
     text,
     replyTo: teamRecipients(),
-    attachments: input.attachments,
+    attachments,
     /* Sem `dedupeKey`: o EM-03 pede o reenvio a partir do back-office, e um
        reenvio pedido por uma pessoa não é um duplicado. O que o impede de sair
        duas vezes por engano é ser preciso carregar num botão. */

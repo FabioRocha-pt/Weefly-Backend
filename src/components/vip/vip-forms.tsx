@@ -8,17 +8,18 @@
  * já na língua do agente. Quem pode escrever decide-o o servidor.
  */
 
-import { useEffect, useMemo, useState, useTransition } from "react"
+import { useEffect, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n/provider"
 import { LOCALE_TAGS } from "@/i18n/config"
-import { COUNTRIES, COUNTRY_BY_ISO, DEFAULT_COUNTRY, countryName, flagOf, splitPhone, toE164 } from "@/lib/countries"
+import { PhoneField } from "@/components/ui/phone-field"
+import { COUNTRY_BY_ISO, DEFAULT_COUNTRY, splitPhone, toE164 } from "@/lib/countries"
 import { createVipClient, setVipActive, updateVipClient, type VipResult } from "@/actions/vip"
 
 const field =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:bg-slate-100"
+  "w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:bg-slate-100"
 
 function useAction() {
   const router = useRouter()
@@ -73,13 +74,6 @@ export function VipForm({
    */
   const [phone, setPhone] = useState(() => splitPhone(initial?.phone))
   const [phoneError, setPhoneError] = useState(false)
-  const countryOptions = useMemo(
-    () =>
-      COUNTRIES.map((c) => ({ iso: c.iso, dial: c.dial, name: countryName(c.iso, tag) })).sort((a, b) =>
-        a.iso === DEFAULT_COUNTRY ? -1 : b.iso === DEFAULT_COUNTRY ? 1 : a.name.localeCompare(b.name, tag)
-      ),
-    [tag]
-  )
   const dial = COUNTRY_BY_ISO[phone.iso]?.dial ?? "+238"
 
   const submit = () => {
@@ -124,44 +118,20 @@ export function VipForm({
           <label className="text-slate-600" htmlFor={`vip-phone-${id ?? "new"}`}>
             {t("bo.vip.form.phone")}
           </label>
-          <div className="flex gap-2">
-            <select
-              className={`${field} w-[46%] min-w-0`}
-              aria-label={t("bo.vip.form.phoneCountry")}
-              value={phone.iso}
-              onChange={(e) => {
-                setPhone((c) => ({ ...c, iso: e.target.value }))
-                setPhoneError(false)
-              }}
-            >
-              {countryOptions.map((c) => (
-                <option key={c.iso} value={c.iso}>
-                  {flagOf(c.iso)} {c.name} ({c.dial})
-                </option>
-              ))}
-            </select>
-            <input
-              id={`vip-phone-${id ?? "new"}`}
-              className={`${field} flex-1 min-w-0`}
-              value={phone.national}
-              onChange={(e) => {
-                setPhone((c) => ({ ...c, national: e.target.value }))
-                setPhoneError(false)
-              }}
-              maxLength={24}
-              placeholder="991 23 45"
-              inputMode="tel"
-              autoComplete="tel-national"
-              aria-invalid={phoneError}
-            />
-          </div>
-          {phoneError ? (
-            <p className="text-xs text-red-600">{t("bo.vip.errors.phoneInvalid")}</p>
-          ) : (
-            <p className="text-xs text-slate-500">
-              {t("bo.vip.form.phoneHint", { number: toE164(dial, phone.national) ?? `${dial} …` })}
-            </p>
-          )}
+          {/* VIP-E9 · o campo partilhado: o número é a parte maior. */}
+          <PhoneField
+            id={`vip-phone-${id ?? "new"}`}
+            value={phone}
+            onChange={(next) => {
+              setPhone(next)
+              setPhoneError(false)
+            }}
+            countryLabel={t("bo.vip.form.phoneCountry")}
+            invalidText={t("bo.vip.errors.phoneInvalid")}
+            hint={(number) => t("bo.vip.form.phoneHint", { number })}
+            forceError={phoneError}
+            localeTag={tag}
+          />
         </div>
         <label className="text-sm space-y-1">
           <span className="text-slate-600">{t("bo.vip.form.email")}</span>
@@ -234,6 +204,33 @@ export function VipActiveToggle({ id, active, compact }: { id: string; active: b
       </Button>
       {!compact && note}
     </span>
+  )
+}
+
+/**
+ * VIP-E10 · só o botão de copiar o link, com a largura de onde está: nos
+ * cartões do telemóvel e no topo da ficha. Ao copiar, diz "Copiado".
+ */
+export function CopyLinkButton({ value, className }: { value: string; className?: string }) {
+  const { t } = useI18n()
+  const [done, setDone] = useState(false)
+  useEffect(() => {
+    if (!done) return
+    const timer = setTimeout(() => setDone(false), 1400)
+    return () => clearTimeout(timer)
+  }, [done])
+  return (
+    <Button
+      variant={done ? "success" : "default"}
+      className={className}
+      aria-live="polite"
+      onClick={() => {
+        navigator.clipboard?.writeText(value).catch(() => {})
+        setDone(true)
+      }}
+    >
+      {done ? t("bo.vip.copied") : t("bo.vip.copyLink")}
+    </Button>
   )
 }
 

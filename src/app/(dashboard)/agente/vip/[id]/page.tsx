@@ -11,7 +11,7 @@ import { getBoI18n } from "@/i18n/bo-server"
 import { getBoTimeZone } from "@/lib/bo-timezone-server"
 import { ChannelQueue } from "@/components/channels/channel-queue"
 import { QueueLive } from "@/components/channels/queue-live"
-import { CopyField, EditVipClient, VipActiveToggle } from "@/components/vip/vip-forms"
+import { CopyField, CopyLinkButton, EditVipClient, VipActiveToggle } from "@/components/vip/vip-forms"
 
 /**
  * B2G-22 · a ficha de um VIP: o contacto, o link pessoal, desactivar ou
@@ -60,6 +60,8 @@ export default async function VipDetailPage({ params }: { params: { id: string }
           <div className="flex flex-wrap items-center gap-2">
             {/* E5 · o pedido novo aparece na ficha do cliente sem recarregar. */}
             <QueueLive label={t("bo.masterConcierge.live")} />
+            {/* VIP-E10 · copiar o link logo no topo da ficha. */}
+            {vip.active && <CopyLinkButton value={link} className="h-9 px-4" />}
             <EditVipClient
               id={vip.id}
               initial={{ name: vip.name, phone: vip.phone ?? "", email: vip.email ?? "", level: vip.level ?? "" }}
@@ -157,6 +159,7 @@ export default async function VipDetailPage({ params }: { params: { id: string }
         t={t}
         title={t("bo.vip.detail.requests")}
         empty={t("bo.vip.detail.noRequests")}
+        cards
         viewerId={access.identity.userId}
       />
     </div>

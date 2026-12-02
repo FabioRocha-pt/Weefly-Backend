@@ -76,7 +76,9 @@ export async function middleware(request: NextRequest) {
     path === "/pc" ||
     path.startsWith("/pc/") ||
     path.startsWith("/ministerios/") ||
-    path.startsWith("/vip/")
+    path.startsWith("/vip/") ||
+    /* EVT-05 · a página pública de um evento abre sem login. */
+    path.startsWith("/eventos/")
   ) {
     return withRobots(NextResponse.next(), indexable)
   }
