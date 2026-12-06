@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { WeeFlyLogo } from "@/components/weefly-logo"
 import { LocaleSwitcher } from "@/i18n/locale-switcher"
 import { getI18n } from "@/i18n/server"
+import { tutorialFor } from "@/lib/tutorial"
 
 /**
  * FIX-02 · os quatro links ficam escondidos até as páginas existirem: hoje
@@ -19,8 +20,11 @@ export const NAV_HIDDEN = [
   { key: "auth.navHelp", href: "/ajuda" },
 ]
 
-export function AuthNavbar({ brand = null }: { brand?: { name: string; logoUrl: string | null } | null }) {
-  const { t } = getI18n()
+export async function AuthNavbar({ brand = null }: { brand?: { name: string; logoUrl: string | null } | null }) {
+  const { t, locale } = getI18n()
+  /* P-06 (CTY-07) · a Ajuda volta a aparecer quando o master carregou o
+     tutorial em PDF: abre-o na língua de quem vê. */
+  const menu = (await tutorialFor(locale)) ? [...NAV_MENU, { key: "auth.navHelp", href: "/ajuda" }] : NAV_MENU
 
   return (
     <nav className="bg-white/80 backdrop-blur-sm sticky top-0 z-50 border-b border-slate-200">
@@ -47,7 +51,7 @@ export function AuthNavbar({ brand = null }: { brand?: { name: string; logoUrl: 
 
           {/* Main navigation */}
           <div className="hidden md:flex items-center space-x-8">
-            {NAV_MENU.map((item) => (
+            {menu.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}

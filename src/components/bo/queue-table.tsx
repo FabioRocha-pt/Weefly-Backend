@@ -26,7 +26,7 @@ import { useI18n } from "@/i18n/provider"
 import { LOCALE_TAGS } from "@/i18n/config"
 import { translateOr, type Translator } from "@/i18n/translate"
 import { WAIT_FILTER_CSS, waitSince } from "@/lib/queue-wait"
-import { EventTag, VipTag, vipClientHref } from "@/components/channels/vip-tag"
+import { DirectTag, EventTag, VipTag, vipClientHref } from "@/components/channels/vip-tag"
 import { WaitBadge, WaitFilter, WaitRow } from "@/components/channels/wait"
 
 /* A coluna é estreita: fica o código do país, que é o que a equipa lê de
@@ -201,6 +201,12 @@ export function BoQueueTable({
                       {row.eventId && (
                         <div style={{ marginTop: 4 }}>
                           <EventTag name={row.eventName} href={`/agente/eventos/${row.eventId}`} />
+                        </div>
+                      )}
+                      {/* EMD-04 · a etiqueta DIRETA. */}
+                      {row.directIssueId && (
+                        <div style={{ marginTop: 4 }}>
+                          <DirectTag />
                         </div>
                       )}
                     </td>

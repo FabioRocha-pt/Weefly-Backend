@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 
-import { loadPcState, touchLink } from "@/lib/pc/state"
+import { loadPcState, localizeCities, touchLink } from "@/lib/pc/state"
 import { ministryCaseRedirect } from "@/lib/ministry-case"
 import { resolveVipHandle } from "@/lib/vip"
 import { vipCodeOfHandle } from "@/lib/vip-address"
@@ -114,6 +114,7 @@ export default async function PriceCheckerCasePage({
     stored: state.contact.locale,
     fromUrl: searchParams.lang,
   })
+  localizeCities(state, locale)
 
   /*
    * Marca a primeira abertura da etapa que este ecrã representa, para o
@@ -147,7 +148,7 @@ export default async function PriceCheckerCasePage({
           {/* MIN-01 · num caso de ministério, a barra da aplicação continua lá. */}
           {state.ministry?.appPath && (
             <>
-              <style>{".fab{bottom:calc(88px + env(safe-area-inset-bottom))!important}"}</style>
+              <style>{".fab{bottom:calc(88px + env(safe-area-inset-bottom))!important}body{--pc-bottom-clear:168px}"}</style>
               <MinistryTabBar base={state.ministry.appPath} />
             </>
           )}

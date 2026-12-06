@@ -33,7 +33,10 @@ body{
   background:var(--chalk); color:var(--ink);
   font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif;
   font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
-  padding-bottom:84px;
+  /* C-04 · espaço em baixo para o botão do WhatsApp (fixo): com a página
+     deslizada até ao fim, nenhum texto fica por baixo dele. As páginas com
+     barra inferior (app VIP, ministério) sobem o valor com --pc-bottom-clear. */
+  padding-bottom:calc(var(--pc-bottom-clear,96px) + env(safe-area-inset-bottom));
 }
 .mono{font-family:var(--font-plex-mono),'IBM Plex Mono',ui-monospace,monospace}
 button{font-family:inherit;font-size:inherit;cursor:pointer}

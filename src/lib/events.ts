@@ -422,7 +422,7 @@ export async function getCaseEvent(caseId: string, opts: { withCodes?: boolean }
     .select(
       `id, position, ticket_type_id, unit_price, currency, status, code, holder_name, held_until, collected_at,
        type:event_ticket_types(name),
-       event:events(id, slug, name, starts_on, ends_on, doors_time, city, venue_name, venue_address, venue_map_url, currency, pickup)`
+       event:events(id, slug, name, starts_on, ends_on, doors_time, city, venue_name, venue_address, venue_map_url, currency, min_age, pickup)`
     )
     .eq("case_id", caseId)
     .order("position")
@@ -468,6 +468,7 @@ export async function getCaseEvent(caseId: string, opts: { withCodes?: boolean }
     venueAddress: event.venue_address ?? null,
     venueMapUrl: event.venue_map_url ?? null,
     currency: String(event.currency ?? "EUR").trim(),
+    minAge: typeof event.min_age === "number" ? event.min_age : null,
     pickup: normalisePickup(event.pickup),
     tickets,
   }

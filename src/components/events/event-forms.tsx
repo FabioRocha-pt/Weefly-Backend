@@ -67,7 +67,7 @@ interface AirportHit {
   countryName: string
 }
 
-function AirportField({
+export function AirportField({
   id,
   value,
   onChange,

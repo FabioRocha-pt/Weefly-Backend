@@ -298,8 +298,49 @@ export interface CaseEvent {
   venueAddress: string | null
   venueMapUrl: string | null
   currency: string
+  /** AJ-1 · a idade mínima do evento, ou nulo quando não há. */
+  minAge: number | null
   pickup: EventPickup
   tickets: CaseTicket[]
+}
+
+/**
+ * AJ-1 · a idade de alguém numa data: anos completos. Nascido a 20/08/2010,
+ * a 13/08/2027 tem 16 (ainda não fez os 17). `null` sem as duas datas.
+ */
+export function ageOn(birthDate: string | null | undefined, onDate: string | null | undefined): number | null {
+  const b = /^(\d{4})-(\d{2})-(\d{2})/.exec(birthDate ?? "")
+  const d = /^(\d{4})-(\d{2})-(\d{2})/.exec(onDate ?? "")
+  if (!b || !d) return null
+  let age = Number(d[1]) - Number(b[1])
+  if (Number(d[2]) < Number(b[2]) || (Number(d[2]) === Number(b[2]) && Number(d[3]) < Number(b[3]))) age -= 1
+  return age >= 0 ? age : null
+}
+
+export interface AgeWarning {
+  name: string
+  age: number
+  minAge: number
+}
+
+/**
+ * AJ-1 · os passageiros que terão menos do que a idade mínima **no dia de
+ * início do evento**. É um aviso, não um bloqueio: o agente confirma que viu.
+ * Um passageiro sem data de nascimento não entra (não há como calcular).
+ */
+export function underagePassengers(
+  passengers: readonly { first_name: string; last_name: string; birth_date: string | null }[],
+  event: { minAge: number | null; startsOn: string | null } | null | undefined
+): AgeWarning[] {
+  if (!event?.minAge || !event.startsOn) return []
+  const out: AgeWarning[] = []
+  for (const p of passengers) {
+    const age = ageOn(p.birth_date, event.startsOn)
+    if (age !== null && age < event.minAge) {
+      out.push({ name: `${p.first_name} ${p.last_name}`.trim(), age, minAge: event.minAge })
+    }
+  }
+  return out
 }
 
 /** O total das entradas que ainda contam para o preço do pacote. */

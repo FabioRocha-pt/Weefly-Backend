@@ -49,7 +49,7 @@ export default async function VipTripsPage({ params }: { params: { token: string
   const locale = vipLocale(context)
   const t = getTranslator(locale)
   const base = `/pc/${params.token}`
-  const trips = await loadVipTrips(context.vip.id)
+  const trips = await loadVipTrips(context.vip.id, locale)
 
   const date = (iso: string | null) =>
     iso

@@ -201,6 +201,43 @@ export async function buildEventTicketPdfs(input: {
   return files
 }
 
+/**
+ * AJ-3 · "Descarregar entrada (PDF)" e "Descarregar todas", na página do
+ * pedido: um só PDF, com uma página por entrada emitida (a mesma página que
+ * segue no email). Com `ticketId`, só essa entrada. `null` quando não há
+ * nenhuma entrada emitida a mostrar — antes da emissão não existe PDF.
+ */
+export async function buildEventTicketsPdf(input: {
+  event: CaseEvent
+  t: Translator
+  localeTag: string
+  reference?: string | null
+  ticketId?: string | null
+}): Promise<{ fileName: string; bytes: Buffer } | null> {
+  const wanted = input.event.tickets.filter(
+    (ticket) => ticket.code && (!input.ticketId || ticket.id === input.ticketId)
+  )
+  if (wanted.length === 0) return null
+  const doc = await PDFDocument.create()
+  doc.registerFontkit(fontkit)
+  const fonts: Fonts = {
+    sans: await doc.embedFont(SANS_TTF, { subset: false }),
+    bold: await doc.embedFont(SANSBOLD_TTF, { subset: false }),
+    mono: await doc.embedFont(MONO_TTF, { subset: false }),
+  }
+  doc.setTitle(wanted.length === 1 ? `${input.event.name} · ${wanted[0].code}` : input.event.name)
+  for (const ticket of wanted) {
+    await drawTicket(doc, fonts, input.event, ticket, input.t, input.localeTag, input.reference ?? null)
+  }
+  const single = wanted.length === 1 ? wanted[0] : null
+  return {
+    fileName: single
+      ? `${fileSlug(input.event.name)}-${fileSlug(single.holderName || single.typeName)}-${single.code}.pdf`
+      : `${fileSlug(input.event.name)}-${fileSlug(input.reference || "entradas")}.pdf`,
+    bytes: Buffer.from(await doc.save()),
+  }
+}
+
 /** O QR de uma entrada, para o ecrã (data URL). */
 export async function ticketQrDataUrl(code: string): Promise<string> {
   return QRCode.toDataURL(code, { errorCorrectionLevel: "M", margin: 1, width: 360 })

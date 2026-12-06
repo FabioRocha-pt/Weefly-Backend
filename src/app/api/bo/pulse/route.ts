@@ -106,13 +106,33 @@ export async function GET(request: NextRequest) {
     return (data as { created_at?: string } | null)?.created_at ?? ""
   }
 
-  const [lastEvent, lastCase, lastPayment, events, cases, ministry] = await Promise.all([
+  /*
+   * C-02 · `?vip=1` (o menu VIP): a assinatura junta quantos clientes VIP a
+   * sessão vê e quantos estão ativos. Um VIP criado, desativado ou reativado
+   * (por esta pessoa ou por um colega) muda a lista sem recarregar, como os
+   * pedidos. Só quando o ecrã o pede: os outros não pagam a pergunta.
+   */
+  const vipClients = async () => {
+    if (request.nextUrl.searchParams.get("vip") !== "1") return ""
+    const total = async (activeOnly: boolean) => {
+      let query = db.from("vip_clients").select("id", { count: "exact", head: true })
+      if (partnerId) query = query.eq("partner_id", partnerId)
+      if (activeOnly) query = query.eq("active", true)
+      const { count: n } = await query
+      return n ?? 0
+    }
+    const [all, active] = await Promise.all([total(false), total(true)])
+    return `${all}:${active}`
+  }
+
+  const [lastEvent, lastCase, lastPayment, events, cases, ministry, vips] = await Promise.all([
     latest("case_events", "created_at"),
     latest("booking_cases", "updated_at"),
     latest("case_payments", "updated_at"),
     count("case_events"),
     count("booking_cases"),
     lastMinistry(),
+    vipClients(),
   ])
 
   return NextResponse.json(
@@ -120,7 +140,7 @@ export async function GET(request: NextRequest) {
       ok: true,
       /* Uma string só: o cliente compara-a com a anterior e não precisa de
          saber o que está lá dentro. */
-      signature: [lastEvent, lastCase, lastPayment, events, cases, ministry].join("|"),
+      signature: [lastEvent, lastCase, lastPayment, events, cases, ministry, vips].join("|"),
     },
     { headers: { "cache-control": "no-store" } }
   )

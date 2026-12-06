@@ -1,0 +1,101 @@
+{
+  "bo": {
+    "channelRequests": {
+      "nav": "Pedir acesso a Ministérios",
+      "title": "Pedir acesso a Ministérios",
+      "subtitle": "A sua empresa ainda não tem o canal Ministérios. Peça-o à WeeFly: recebe a decisão por email e aqui.",
+      "note": "Nota para a WeeFly (opcional)",
+      "notePlaceholder": "Com que ministérios ou organismos do Estado trabalha?",
+      "submit": "Pedir o canal Ministérios",
+      "pendingNote": "Pedido enviado a {date}. Está à espera da decisão da WeeFly.",
+      "historyTitle": "Pedidos feitos",
+      "status": {
+        "pending": "Pendente",
+        "approved": "Aprovado",
+        "rejected": "Recusado"
+      },
+      "pendingTitle": "Canal Ministérios pedido pelas empresas",
+      "pendingEmpty": "Nenhum pedido de canal à espera.",
+      "approve": "Aprovar",
+      "approveConfirm": "Ligar o canal Ministérios na empresa {partner}?",
+      "reject": "Recusar",
+      "reason": "Motivo da recusa",
+      "notice": {
+        "requested": "Pedido enviado à WeeFly.",
+        "approved": "Canal Ministérios ligado na empresa.",
+        "rejected": "Pedido recusado.",
+        "notified": "A empresa foi avisada por email."
+      },
+      "errors": {
+        "notAllowed": "Sem permissão para pedir o canal.",
+        "alreadyOn": "A empresa já tem o canal Ministérios.",
+        "duplicate": "Já há um pedido à espera de decisão.",
+        "saveFailed": "Não foi possível guardar. Tente de novo.",
+        "unavailable": "Serviço indisponível. Tente de novo daqui a pouco.",
+        "onlyMaster": "Só a WeeFly decide estes pedidos.",
+        "notPending": "Este pedido já foi decidido.",
+        "reasonMissing": "Indique o motivo (pelo menos 3 caracteres)."
+      }
+    },
+    "tutorialPdf": {
+      "nav": "Ajuda (tutorial)",
+      "help": "Ajuda",
+      "title": "Tutorial em PDF",
+      "subtitle": "O PDF que o link Ajuda abre a todas as empresas, na língua de cada utilizador. Carregar um ficheiro novo substitui o anterior, sem nova versão da plataforma.",
+      "rules": "Só PDF, até 8 MB por ficheiro. Sem PDF numa língua, a Ajuda abre o português; sem nenhum, o link Ajuda fica escondido.",
+      "languages": {
+        "pt": "Português",
+        "en": "Inglês",
+        "fr": "Francês"
+      },
+      "open": "Abrir o PDF",
+      "updated": "carregado a {date}",
+      "missing": "Ainda sem PDF nesta língua.",
+      "file": "Ficheiro PDF",
+      "upload": "Carregar",
+      "replace": "Substituir",
+      "uploading": "A carregar…",
+      "remove": "Retirar",
+      "removeConfirm": "Retirar o tutorial desta língua?",
+      "none": "O tutorial ainda não está disponível.",
+      "back": "Voltar",
+      "notice": {
+        "uploaded": "Tutorial carregado. Já está na Ajuda.",
+        "removed": "Tutorial retirado."
+      },
+      "errors": {
+        "notAllowed": "Só o Admin WeeFly carrega o tutorial.",
+        "unavailable": "Serviço indisponível. Tente de novo daqui a pouco.",
+        "locale": "Língua desconhecida.",
+        "fileMissing": "Escolha o ficheiro PDF.",
+        "fileSize": "O ficheiro tem mais de 8 MB.",
+        "fileType": "O ficheiro tem de ser um PDF.",
+        "uploadFailed": "Não foi possível carregar o ficheiro. Tente de novo."
+      }
+    },
+    "events": {
+      "age": {
+        "warning": "{name} terá {age} anos no dia do evento. Idade mínima: {min}.",
+        "confirm": "Vi o aviso e confirmo a emissão.",
+        "confirmFirst": "Confirme que viu o aviso antes de emitir."
+      },
+      "event_age_acknowledged": "Aviso de idade mínima confirmado"
+    },
+    "finance": {
+      "flight": "Voo",
+      "eventTickets": "Entradas",
+      "total": "Total",
+      "toOrganiser": "A entregar ao organizador",
+      "flightNote": "A receita da WeeFly conta só o voo",
+      "margin": "Margem",
+      "marginNote": "Voo menos custo. As entradas ficam de fora",
+      "eventsNote": "Pedidos de evento: o total junta voo e entradas. As entradas são a entregar ao organizador e não entram na receita nem na margem da WeeFly.",
+      "csv": {
+        "flight": "Voo",
+        "eventTickets": "Entradas (a entregar ao organizador)",
+        "charged": "Total cobrado",
+        "margin": "Margem (só voo)"
+      }
+    }
+  }
+}

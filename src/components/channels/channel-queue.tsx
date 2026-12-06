@@ -5,7 +5,7 @@ import { WAIT_FILTER_CSS, waitSince } from "@/lib/queue-wait"
 import { formatMoney } from "@/lib/proposal-math"
 import type { Translator } from "@/i18n/translate"
 import { ClaimButton } from "@/components/channels/claim-button"
-import { EventTag, VipTag, vipClientHref } from "@/components/channels/vip-tag"
+import { DirectTag, EventTag, VipTag, vipClientHref } from "@/components/channels/vip-tag"
 import { WaitBadge, WaitFilter, WaitRow } from "@/components/channels/wait"
 
 /* B2G-11 · a etiqueta da urgência (só quando não é Normal). */
@@ -120,6 +120,11 @@ export function ChannelQueue({
                       <EventTag name={row.eventName} href={showPartner ? null : `/agente/eventos/${row.eventId}`} />
                     </div>
                   )}
+                  {row.directIssueId && (
+                    <div>
+                      <DirectTag />
+                    </div>
+                  )}
                   <div className="text-slate-700">
                     <span className="font-mono text-slate-900">
                       {row.origin} → {row.destination}
@@ -196,6 +201,11 @@ export function ChannelQueue({
                     {row.eventId && (
                       <div className="mt-1">
                         <EventTag name={row.eventName} href={showPartner ? null : `/agente/eventos/${row.eventId}`} />
+                      </div>
+                    )}
+                    {row.directIssueId && (
+                      <div className="mt-1">
+                        <DirectTag />
                       </div>
                     )}
                     {row.channel === "ministerio" && row.urgency > 0 && (

@@ -1,0 +1,101 @@
+{
+  "bo": {
+    "channelRequests": {
+      "nav": "Request Ministries access",
+      "title": "Request Ministries access",
+      "subtitle": "Your company does not have the Ministries channel yet. Request it from WeeFly: you get the decision by email and here.",
+      "note": "Note for WeeFly (optional)",
+      "notePlaceholder": "Which ministries or state bodies do you work with?",
+      "submit": "Request the Ministries channel",
+      "pendingNote": "Request sent on {date}. Waiting for WeeFly's decision.",
+      "historyTitle": "Requests made",
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Declined"
+      },
+      "pendingTitle": "Ministries channel requested by companies",
+      "pendingEmpty": "No channel requests waiting.",
+      "approve": "Approve",
+      "approveConfirm": "Turn on the Ministries channel for {partner}?",
+      "reject": "Decline",
+      "reason": "Reason for declining",
+      "notice": {
+        "requested": "Request sent to WeeFly.",
+        "approved": "Ministries channel turned on for the company.",
+        "rejected": "Request declined.",
+        "notified": "The company was notified by email."
+      },
+      "errors": {
+        "notAllowed": "You are not allowed to request the channel.",
+        "alreadyOn": "The company already has the Ministries channel.",
+        "duplicate": "There is already a request waiting for a decision.",
+        "saveFailed": "Could not save. Try again.",
+        "unavailable": "Service unavailable. Try again shortly.",
+        "onlyMaster": "Only WeeFly decides these requests.",
+        "notPending": "This request has already been decided.",
+        "reasonMissing": "Give the reason (at least 3 characters)."
+      }
+    },
+    "tutorialPdf": {
+      "nav": "Help (tutorial)",
+      "help": "Help",
+      "title": "PDF tutorial",
+      "subtitle": "The PDF the Help link opens for every company, in each user's language. Uploading a new file replaces the previous one, with no new platform release.",
+      "rules": "PDF only, up to 8 MB per file. With no PDF in a language, Help opens the Portuguese one; with none at all, the Help link stays hidden.",
+      "languages": {
+        "pt": "Portuguese",
+        "en": "English",
+        "fr": "French"
+      },
+      "open": "Open the PDF",
+      "updated": "uploaded on {date}",
+      "missing": "No PDF in this language yet.",
+      "file": "PDF file",
+      "upload": "Upload",
+      "replace": "Replace",
+      "uploading": "Uploading…",
+      "remove": "Remove",
+      "removeConfirm": "Remove the tutorial for this language?",
+      "none": "The tutorial is not available yet.",
+      "back": "Back",
+      "notice": {
+        "uploaded": "Tutorial uploaded. It is now in Help.",
+        "removed": "Tutorial removed."
+      },
+      "errors": {
+        "notAllowed": "Only the WeeFly Admin uploads the tutorial.",
+        "unavailable": "Service unavailable. Try again shortly.",
+        "locale": "Unknown language.",
+        "fileMissing": "Choose the PDF file.",
+        "fileSize": "The file is larger than 8 MB.",
+        "fileType": "The file must be a PDF.",
+        "uploadFailed": "Could not upload the file. Try again."
+      }
+    },
+    "events": {
+      "age": {
+        "warning": "{name} will be {age} on the day of the event. Minimum age: {min}.",
+        "confirm": "I have seen the warning and confirm the issuance.",
+        "confirmFirst": "Confirm you have seen the warning before issuing."
+      },
+      "event_age_acknowledged": "Minimum age warning confirmed"
+    },
+    "finance": {
+      "flight": "Flight",
+      "eventTickets": "Event tickets",
+      "total": "Total",
+      "toOrganiser": "To hand over to the organiser",
+      "flightNote": "WeeFly revenue counts the flight only",
+      "margin": "Margin",
+      "marginNote": "Flight minus cost. Event tickets are left out",
+      "eventsNote": "Event requests: the total combines flight and event tickets. Event tickets are handed over to the organiser and are not part of WeeFly revenue or margin.",
+      "csv": {
+        "flight": "Flight",
+        "eventTickets": "Event tickets (to hand over to the organiser)",
+        "charged": "Total charged",
+        "margin": "Margin (flight only)"
+      }
+    }
+  }
+}

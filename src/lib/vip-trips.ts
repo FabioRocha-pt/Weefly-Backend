@@ -23,7 +23,7 @@
 import { cache } from "react"
 
 import { createAdminClient } from "@/utils/supabase/admin"
-import { loadPcState, type PcScreen, type PcState } from "@/lib/pc/state"
+import { loadPcState, localizeCities, type PcScreen, type PcState } from "@/lib/pc/state"
 
 export type VipTripSection = "open" | "booked" | "history"
 
@@ -134,7 +134,7 @@ function tripOf(state: PcState, closedAt: string | null): VipTrip {
  * Os pedidos de um cliente VIP, já arrumados. `cache` porque a moldura da app
  * (o sinal no separador) e a página leem o mesmo no mesmo pedido HTTP.
  */
-export const loadVipTrips = cache(async (vipClientId: string): Promise<VipTrips> => {
+export const loadVipTrips = cache(async (vipClientId: string, locale?: string): Promise<VipTrips> => {
   const admin = createAdminClient()
   if (!admin) return EMPTY
 
@@ -153,7 +153,8 @@ export const loadVipTrips = cache(async (vipClientId: string): Promise<VipTrips>
   const states = await Promise.all(
     rows.map(async (row) => {
       const lookup = await loadPcState(row.token)
-      return lookup.ok ? tripOf(lookup.state, row.closed_at) : null
+      /* C-03 · as cidades na língua da app. */
+      return lookup.ok ? tripOf(locale ? localizeCities(lookup.state, locale) : lookup.state, row.closed_at) : null
     })
   )
   const trips = states.filter((trip): trip is VipTrip => trip !== null)
@@ -171,7 +172,7 @@ export const loadVipTrips = cache(async (vipClientId: string): Promise<VipTrips>
  * mesmo dele. Um token de outro cliente (ou de um pedido público) não existe
  * aqui.
  */
-export async function loadVipCase(vipClientId: string, caseToken: string) {
+export async function loadVipCase(vipClientId: string, caseToken: string, locale?: string) {
   const admin = createAdminClient()
   if (!admin || !/^[A-Za-z0-9_-]{16,64}$/.test(caseToken)) return null
   const { data } = await admin
@@ -182,7 +183,8 @@ export async function loadVipCase(vipClientId: string, caseToken: string) {
     .maybeSingle()
   if (!data) return null
   const lookup = await loadPcState(caseToken)
-  return lookup.ok ? lookup.state : null
+  if (!lookup.ok) return null
+  return locale ? localizeCities(lookup.state, locale) : lookup.state
 }
 
 /**

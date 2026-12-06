@@ -47,7 +47,7 @@ import { ARCHIVE_REASONS } from "@/lib/pc/archive"
 import { BoWhatsappLink } from "@/components/bo/whatsapp-link"
 import { countryName, flagOf } from "@/lib/countries"
 import { useI18n } from "@/i18n/provider"
-import { EventTag, VipTag, vipClientHref } from "@/components/channels/vip-tag"
+import { DirectTag, EventTag, VipTag, vipClientHref } from "@/components/channels/vip-tag"
 import { LOCALE_TAGS } from "@/i18n/config"
 
 export type BoTabId =
@@ -192,6 +192,12 @@ export function BoCaseHeader({
                 <EventTag name={row.eventName} href={`/agente/eventos/${row.eventId}`} />
               </>
             )}
+            {row.directIssueId && (
+              <>
+                {" "}
+                <DirectTag />
+              </>
+            )}
           </h2>
           <div className="case-meta">
             <div className="cm">
@@ -202,7 +208,9 @@ export function BoCaseHeader({
                 ? t("bo.vipTag.channel")
                 : detail.trip.intake === "price_checker"
                   ? t("bo.caseView.header.intakeLink")
-                  : detail.trip.intake}{" "}
+                  : detail.trip.intake === "direta"
+                    ? /* EMD-04 · origem do pedido: "Emissão direta". */ t("bo.finance.origins.direta")
+                    : detail.trip.intake}{" "}
               ·{" "}
               <span className="mono">
                 {row.agentSlug ? `agent=${row.agentSlug}` : t("bo.caseView.header.noAgent")}

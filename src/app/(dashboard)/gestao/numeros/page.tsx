@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 
 import { getBoScope } from "@/lib/bo-scope"
-import { listIssuedTickets, periodRange } from "@/lib/finance"
+import { financeOrigin, listIssuedTickets, periodRange } from "@/lib/finance"
 import { FinanceFilters, FinanceReport, financeQuery } from "@/components/finance/finance-report"
 import { getBoI18n } from "@/i18n/bo-server"
 
@@ -36,7 +36,8 @@ export default async function AdminNumbersPage({
   const wanted = param("partner")
   const partnerId = partners.some((p) => p.id === wanted) ? wanted! : null
 
-  const rows = await listIssuedTickets(scope, { partnerId, range })
+  const origin = financeOrigin(param("origin"))
+  const rows = await listIssuedTickets(scope, { partnerId, range, origin })
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -44,12 +45,12 @@ export default async function AdminNumbersPage({
         <h1 className="text-2xl font-bold text-slate-900">{t("bo.finance.adminTitle")}</h1>
         <p className="text-slate-500 mt-1">{t("bo.finance.adminSubtitle")}</p>
       </div>
-      <FinanceFilters action="/gestao/numeros" range={range} partners={partners} partnerId={partnerId} t={t} />
+      <FinanceFilters action="/gestao/numeros" range={range} partners={partners} partnerId={partnerId} origin={origin} t={t} />
       <FinanceReport
         rows={rows}
         range={range}
         mode="admin"
-        exportHref={`/api/finance/export?${financeQuery(range, { scope: "admin", partner: partnerId })}`}
+        exportHref={`/api/finance/export?${financeQuery(range, { scope: "admin", partner: partnerId, origin })}`}
         t={t}
         locale={locale}
       />

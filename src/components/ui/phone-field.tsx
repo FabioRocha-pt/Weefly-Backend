@@ -39,7 +39,7 @@ export interface PhoneValue {
   national: string
 }
 
-/** "+238 959 23 88" · o número completo, agrupado para se ler. */
+/** "+238 991 23 45" · o número completo, agrupado para se ler. */
 export function formatPhone(dial: string, national: string): string {
   const e164 = toE164(dial, national)
   if (!e164) return ""
@@ -83,7 +83,7 @@ export function PhoneField({
   forceError = false,
   required = false,
   variant = "bo",
-  placeholder = "959 23 88",
+  placeholder = "991 23 45",
   disabled = false,
   localeTag = "en",
 }: {

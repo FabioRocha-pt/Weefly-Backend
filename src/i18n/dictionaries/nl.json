@@ -2467,7 +2467,9 @@
       "cancelled": "Aanvraag geannuleerd: de tickets zijn vrijgegeven.",
       "person": "Persoon {n}",
       "qrAlt": "QR-code van ticket {code}",
-      "collected": "Polsbandje opgehaald"
+      "collected": "Polsbandje opgehaald",
+      "downloadOne": "Ticket downloaden (PDF)",
+      "downloadAll": "Alles downloaden"
     },
     "pickup": {
       "title": "Zo haalt u uw polsbandje op",

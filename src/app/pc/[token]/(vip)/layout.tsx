@@ -81,7 +81,7 @@ export default async function VipAppLayout({ params, children }: Params & { chil
   /* O endereço como foi aberto, e não o do nome atual: um nome corrigido no
      back-office não tira o cliente do âmbito da app que já instalou. */
   const base = `/pc/${params.token}`
-  const trips = await loadVipTrips(context.vip.id)
+  const trips = await loadVipTrips(context.vip.id, locale)
 
   return (
     <I18nProvider
@@ -93,7 +93,7 @@ export default async function VipAppLayout({ params, children }: Params & { chil
         <ToastHost>
           {/* O botão do WhatsApp fica por cima da barra inferior, não atrás; e
               de 360 a 430 px nada desliza para o lado. */}
-          <style>{`.fab{bottom:calc(84px + env(safe-area-inset-bottom))!important}body{overflow-x:clip}`}</style>
+          <style>{`.fab{bottom:calc(84px + env(safe-area-inset-bottom))!important}body{overflow-x:clip;--pc-bottom-clear:164px}html{scroll-padding-bottom:164px}`}</style>
           {children}
           {/* A marca da empresa e o "Powered by WeeFly" (só nos parceiros). */}
           <PcFooter />

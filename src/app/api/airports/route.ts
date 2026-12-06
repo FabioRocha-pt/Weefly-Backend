@@ -7,6 +7,8 @@ import {
   popularAirports,
   searchAirports,
 } from "@/lib/airports"
+import { cityFor } from "@/lib/tickets/places"
+import { isLocale } from "@/i18n/config"
 
 export const runtime = "nodejs"
 
@@ -36,14 +38,24 @@ export async function GET(request: Request) {
     25
   )
 
-  const results = codes
+  const found = codes
     ? codes
         .split(",")
         .map((code) => airportByIata(code))
-        .filter(Boolean)
+        .filter((airport): airport is NonNullable<typeof airport> => Boolean(airport))
     : q.trim()
       ? searchAirports(q, limit)
       : popularAirports().slice(0, limit)
+
+  /*
+   * C-03 · `?lang=pt` devolve a cidade na língua da app ("Lisboa" e não
+   * "Lisbon"). Sem `lang` a resposta é a de sempre (o back-office não muda).
+   * A língua vai no endereço, por isso a cache continua a ser por endereço.
+   */
+  const lang = url.searchParams.get("lang")
+  const results = isLocale(lang)
+    ? found.map((airport) => ({ ...airport, city: cityFor(airport.iata, lang) || airport.city }))
+    : found
 
   return NextResponse.json(
     {

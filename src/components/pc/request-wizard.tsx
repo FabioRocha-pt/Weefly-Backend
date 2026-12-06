@@ -81,7 +81,7 @@ import { PcStepper, PcTopbar } from "@/components/pc/chrome"
 import { CityHero } from "@/components/vip/city-hero"
 import { maskEmail, maskPhone } from "@/lib/vip-address"
 import type { Locale } from "@/i18n/config"
-import { useT } from "@/i18n/provider"
+import { useI18n, useT } from "@/i18n/provider"
 import { ticketLines, type PublicEventForRequest } from "@/lib/events-shared"
 
 /** Um aeroporto como o campo o mostra, depois de escolhido da lista. */
@@ -270,6 +270,38 @@ export function RequestWizard({
   const dialCode = COUNTRY_BY_ISO[country]?.dial ?? "+238"
   const localeTag = lang
 
+  /*
+   * C-03 · "Praia → Lisboa" em português, "Praia → Lisbon" em inglês: ao
+   * trocar de língua, os aeroportos já escolhidos voltam a ganhar nome na
+   * língua nova (o resumo e os campos leem de `places`).
+   */
+  const placesRef = useRef(places)
+  placesRef.current = places
+  const namedIn = useRef(lang)
+  useEffect(() => {
+    if (namedIn.current === lang) return
+    namedIn.current = lang
+    const codes = Object.keys(placesRef.current)
+    if (!codes.length) return
+    let alive = true
+    fetch(`/api/airports?iata=${encodeURIComponent(codes.join(","))}&lang=${lang}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!alive || !json?.results) return
+        setPlaces((current) => {
+          const next = { ...current }
+          for (const place of json.results as Place[]) next[place.iata] = place
+          return next
+        })
+      })
+      .catch(() => {
+        /* ficam os nomes que já lá estavam */
+      })
+    return () => {
+      alive = false
+    }
+  }, [lang])
+
   const remember = useCallback((place: Place) => {
     setPlaces((current) =>
       current[place.iata] ? current : { ...current, [place.iata]: place }
@@ -335,7 +367,7 @@ export function RequestWizard({
 
     /* Os códigos do rascunho voltam a ganhar nome numa só ida ao catálogo. */
     if (codes.length) {
-      fetch(`/api/airports?iata=${encodeURIComponent(codes.join(","))}`)
+      fetch(`/api/airports?iata=${encodeURIComponent(codes.join(","))}&lang=${lang}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((json) => {
           if (!alive || !json?.results) return
@@ -1916,6 +1948,8 @@ export function AirportField({
   onPick: (place: Place | null) => void
 }) {
   const t = useT()
+  /* C-03 · a cidade na língua da app ("Lisboa", não "Lisbon"). */
+  const { locale } = useI18n()
   const [text, setText] = useState(valueLabel)
   const [open, setOpen] = useState(false)
   const [highlight, setHighlight] = useState(-1)
@@ -1935,7 +1969,7 @@ export function AirportField({
     const controller = new AbortController()
     const timer = setTimeout(() => {
       setLoading(true)
-      fetch(`/api/airports?q=${encodeURIComponent(query)}&limit=8`, {
+      fetch(`/api/airports?q=${encodeURIComponent(query)}&limit=8&lang=${locale}`, {
         signal: controller.signal,
       })
         .then((r) => (r.ok ? r.json() : null))

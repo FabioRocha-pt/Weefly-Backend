@@ -182,6 +182,58 @@ export function airportLabel(airport: Airport): string {
   return `${airport.city || airport.name} (${airport.iata})`
 }
 
+/*
+ * DATA-01 · P-04 · os códigos de cidade (área metropolitana) da IATA, de dados
+ * públicos: um código que não é de nenhum aeroporto e serve todos os da cidade.
+ * "PAR" são CDG, ORY e BVA. A ordem é a que se mostra: o principal primeiro.
+ * Os nomes são os que alguém escreve à procura da cidade, em português, inglês
+ * e francês, sem acentos a contar.
+ */
+const METRO: Record<string, { names: string[]; airports: string[] }> = {
+  PAR: { names: ["Paris"], airports: ["CDG", "ORY", "BVA"] },
+  LON: { names: ["London", "Londres"], airports: ["LHR", "LGW", "STN", "LTN", "LCY", "SEN"] },
+  NYC: { names: ["New York", "Nova Iorque", "Nova York"], airports: ["JFK", "EWR", "LGA"] },
+  MIL: { names: ["Milan", "Milão", "Milano"], airports: ["MXP", "LIN", "BGY"] },
+  ROM: { names: ["Rome", "Roma"], airports: ["FCO", "CIA"] },
+  STO: { names: ["Stockholm", "Estocolmo"], airports: ["ARN", "BMA", "NYO", "VST"] },
+  TYO: { names: ["Tokyo", "Tóquio"], airports: ["HND", "NRT"] },
+  BRU: { names: ["Brussels", "Bruxelas", "Bruxelles"], airports: ["BRU", "CRL"] },
+  BER: { names: ["Berlin", "Berlim"], airports: ["BER"] },
+  MOW: { names: ["Moscow", "Moscovo", "Moscou"], airports: ["SVO", "DME", "VKO"] },
+  IST: { names: ["Istanbul", "Istambul"], airports: ["IST", "SAW"] },
+  OSL: { names: ["Oslo"], airports: ["OSL", "TRF"] },
+  BUH: { names: ["Bucharest", "Bucareste"], airports: ["OTP", "BBU"] },
+  REK: { names: ["Reykjavik"], airports: ["KEF", "RKV"] },
+  TCI: { names: ["Tenerife"], airports: ["TFS", "TFN"] },
+  WAS: { names: ["Washington"], airports: ["IAD", "DCA", "BWI"] },
+  CHI: { names: ["Chicago"], airports: ["ORD", "MDW"] },
+  YTO: { names: ["Toronto"], airports: ["YYZ", "YTZ"] },
+  YMQ: { names: ["Montreal", "Montréal"], airports: ["YUL"] },
+  SAO: { names: ["Sao Paulo", "São Paulo"], airports: ["GRU", "CGH", "VCP"] },
+  RIO: { names: ["Rio de Janeiro"], airports: ["GIG", "SDU"] },
+  BUE: { names: ["Buenos Aires"], airports: ["EZE", "AEP"] },
+  BJS: { names: ["Beijing", "Pequim", "Pékin"], airports: ["PEK", "PKX"] },
+  SHA: { names: ["Shanghai", "Xangai"], airports: ["PVG", "SHA"] },
+  SEL: { names: ["Seoul", "Seul"], airports: ["ICN", "GMP"] },
+  OSA: { names: ["Osaka"], airports: ["KIX", "ITM", "UKB"] },
+  BKK: { names: ["Bangkok", "Banguecoque"], airports: ["BKK", "DMK"] },
+  JKT: { names: ["Jakarta", "Jacarta"], airports: ["CGK", "HLP"] },
+}
+
+let metroByQuery: Map<string, string[]> | null = null
+
+/** Os aeroportos da cidade, quando o que se escreveu é o código ou o nome dela. */
+function metroFor(foldedQuery: string): string[] | null {
+  if (!metroByQuery) {
+    metroByQuery = new Map()
+    for (const [code, metro] of Object.entries(METRO)) {
+      metroByQuery.set(fold(code), metro.airports)
+      for (const name of metro.names) metroByQuery.set(fold(name), metro.airports)
+    }
+  }
+  return metroByQuery.get(foldedQuery) ?? null
+}
+
 /**
  * A pesquisa.
  *
@@ -197,7 +249,17 @@ export function searchAirports(query: string, limit = 8): Airport[] {
   const q = fold(query)
   if (!q) return popularAirports().slice(0, limit)
 
-  const { entries } = index()
+  const { entries, byIata } = index()
+
+  /* DATA-01 · P-04 · um código de cidade ("PAR") ou o nome dela ("Paris",
+     "paris") devolve primeiro os aeroportos todos dessa cidade, pela ordem da
+     lista; o resto da pesquisa vem a seguir. */
+  const metro = metroFor(q)
+  const first: Airport[] = metro
+    ? metro.map((code) => byIata.get(code)).filter((e): e is Entry => Boolean(e)).map(strip)
+    : []
+  if (first.length >= limit) return first.slice(0, limit)
+  const taken = new Set(first.map((a) => a.iata))
   const scored: { entry: Entry; score: number }[] = []
 
   for (const entry of entries) {
@@ -224,7 +286,7 @@ export function searchAirports(query: string, limit = 8): Airport[] {
    * mais caro do que isso.
    */
 
-  return scored
+  const rest = scored
     .sort(
       (a, b) =>
         b.score - a.score ||
@@ -235,8 +297,10 @@ export function searchAirports(query: string, limit = 8): Airport[] {
         a.entry.city.localeCompare(b.entry.city) ||
         a.entry.iata.localeCompare(b.entry.iata)
     )
-    .slice(0, limit)
+    .filter((s) => !taken.has(s.entry.iata))
+    .slice(0, limit - first.length)
     .map((s) => strip(s.entry))
+  return first.concat(rest)
 }
 
 /** Verdadeiro quando a consulta começa uma das palavras do texto. */

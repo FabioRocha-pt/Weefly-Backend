@@ -10,6 +10,9 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import type { SidebarModule } from "@/components/dashboard/sidebar"
 import { I18nProvider } from "@/i18n/provider"
 import { getBoI18n } from "@/i18n/bo-server"
+import { tutorialFor } from "@/lib/tutorial"
+import { boIdentity } from "@/lib/bo-access"
+import { mayDirectIssue } from "@/lib/direct-issue"
 import { BO_DEFAULT_TIME_ZONE } from "@/lib/bo-timezone"
 import { getStoredBoTimeZone } from "@/lib/bo-timezone-server"
 import { BoTimeZoneSync } from "@/components/bo/time-zone"
@@ -64,7 +67,9 @@ export default async function DashboardLayout({
         companyName={master ? null : account.partner?.name ?? null}
         companyLogoUrl={!master && account.partner && !account.partner.isOperator ? account.partner.logoUrl : null}
         canManageTeam={account.profile?.manageUsers === "own_partner"}
-        channels={account.partner?.channels ?? []}
+        channels={account.partner ? (account.partner.channels ?? []) : null}
+        directIssue={mayDirectIssue(await boIdentity())}
+        helpAvailable={Boolean(await tutorialFor(i18n.locale))}
         poweredByWeefly={Boolean(account.partner && !account.partner.isOperator && account.partner.poweredByWeefly)}
       >
         {children}

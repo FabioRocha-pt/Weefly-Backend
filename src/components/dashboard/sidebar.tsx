@@ -14,6 +14,7 @@ import {
   FolderSearch,
   Handshake,
   Landmark,
+  LifeBuoy,
   LayoutDashboard,
   UserCog,
   Compass,
@@ -23,6 +24,7 @@ import {
   Lock,
   Plane,
   Receipt,
+  FilePlus2,
   ShieldCheck,
   Sparkles,
   Store,
@@ -111,6 +113,8 @@ const ADMIN_NAV: NavItem[] = [
   /* ADM-03 · a análise consolidada. */
   { labelKey: "pro.adminNumbers", href: "/gestao/numeros", icon: <BarChart3 className="w-5 h-5" /> },
   { labelKey: "pro.adminRevenue", href: "/gestao/receita", icon: <Coins className="w-5 h-5" />, soon: true },
+  /* P-06 (CTY-07) · o tutorial em PDF da Ajuda. */
+  { labelKey: "bo.tutorialPdf.nav", href: "/gestao/ajuda", icon: <LifeBuoy className="w-5 h-5" /> },
 ]
 
 /*
@@ -127,11 +131,25 @@ const CHANNEL_ITEMS: { channel: "B2C" | "VIP" | "B2G" | "EVT"; item: NavItem }[]
   { channel: "EVT", item: { labelKey: "bo.channels.nav.eventos", href: "/agente/eventos", icon: <Ticket className="w-5 h-5" /> } },
 ]
 
+/* P-05 (CTY-04) · "Pedir acesso a Ministérios", só para a empresa sem o canal. */
+const REQUEST_MINISTRIES_ITEM: NavItem = {
+  labelKey: "bo.channelRequests.nav",
+  href: "/agente/pedir-ministerios",
+  icon: <Landmark className="w-5 h-5" />,
+}
+
 /* PAR-08 · o acompanhamento financeiro, para o Admin do parceiro. */
 const FINANCE_ITEM: NavItem = {
   labelKey: "bo.finance.nav",
   href: "/agente/financas",
   icon: <Receipt className="w-5 h-5" />,
+}
+
+/* EMD-01 · só na WeeFly Global, e só para quem tem a permissão "Emissão direta". */
+const DIRECT_ISSUE_ITEM: NavItem = {
+  labelKey: "bo.direct.nav",
+  href: "/agente/emissao-direta",
+  icon: <FilePlus2 className="w-5 h-5" />,
 }
 
 /* ADM-02 · o Admin do parceiro gere a equipa dele a partir do Agente. */
@@ -150,6 +168,8 @@ interface SidebarProps {
   canManageTeam?: boolean
   /** B2G-02 · B2G-21 · os canais ligados da empresa (`partners.channels`). */
   channels?: readonly string[] | null
+  /** EMD-01 · a conta é da WeeFly Global e tem a permissão "Emissão direta". */
+  directIssue?: boolean
   /** When provided, renders as a mobile drawer that can be closed. */
   onClose?: () => void
   /**
@@ -170,6 +190,7 @@ export function Sidebar({
   companyLogoUrl,
   canManageTeam,
   channels,
+  directIssue = false,
   onClose,
   collapsible = false,
 }: SidebarProps) {
@@ -227,11 +248,19 @@ export function Sidebar({
           },
           {
             titleKey: "bo.channels.nav.section",
-            items: CHANNEL_ITEMS.filter(({ channel }) => hasChannel(channels, channel)).map(({ item }) => item),
+            items: [
+              ...CHANNEL_ITEMS.filter(({ channel }) => hasChannel(channels, channel)).map(({ item }) => item),
+              /* P-05 (CTY-04) · sem o canal Ministérios, a empresa pede-o ao master. */
+              ...(channels && !hasChannel(channels, "B2G") ? [REQUEST_MINISTRIES_ITEM] : []),
+            ],
           },
           {
             titleKey: "pro.agentTools",
-            items: [...AGENT_TOOLS, ...(canManageTeam ? [FINANCE_ITEM, TEAM_ITEM] : [])],
+            items: [
+              ...(directIssue ? [DIRECT_ISSUE_ITEM] : []),
+              ...AGENT_TOOLS,
+              ...(canManageTeam ? [FINANCE_ITEM, TEAM_ITEM] : []),
+            ],
           },
         ]
       : mode === "admin"

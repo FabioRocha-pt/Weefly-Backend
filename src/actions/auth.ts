@@ -165,14 +165,15 @@ export type SignInState = AuthActionState & {
  * `/modulo` manda-a para lá.
  */
 export async function signIn(formData: FormData): Promise<SignInState> {
-  const { t } = getI18n()
+  /* C-06 · as falhas voltam como chave, e o ecrã traduz ao mostrar: trocar de
+     língua com o erro à vista passa a mudar também a frase do erro. */
   const email = field(formData, "email")
   const password = field(formData, "password")
   /* PRO-01 · de onde veio, se veio de um link directo. */
   const next = safeNextPath(field(formData, "next"))
 
   if (!email || !password) {
-    return { error: t("errors.fillEmailPassword") }
+    return { error: "errors.fillEmailPassword" }
   }
 
   try {
@@ -186,20 +187,20 @@ export async function signIn(formData: FormData): Promise<SignInState> {
     if (error) {
       const code = error.code ?? ""
       if (code === "email_not_confirmed" || /email not confirmed/i.test(error.message)) {
-        return { error: t("auth.loginUnconfirmed"), unconfirmed: true }
+        return { error: "auth.loginUnconfirmed", unconfirmed: true }
       }
       if (code === "invalid_credentials" || /invalid login credentials/i.test(error.message)) {
-        return { error: t("auth.loginInvalid") }
+        return { error: "auth.loginInvalid" }
       }
       if (code === "over_request_rate_limit" || error.status === 429) {
-        return { error: t("auth.loginRateLimited") }
+        return { error: "auth.loginRateLimited" }
       }
       console.error("[auth/signIn] falhou:", email, code, error.status, error.message)
-      return { error: t("errors.signInUnexpected") }
+      return { error: "errors.signInUnexpected" }
     }
   } catch (err) {
     console.error("[auth/signIn] excepção:", email, err)
-    return { error: t("errors.signInUnexpected") }
+    return { error: "errors.signInUnexpected" }
   }
 
   revalidatePath("/", "layout")

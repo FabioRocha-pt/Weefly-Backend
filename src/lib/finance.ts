@@ -30,8 +30,18 @@ export interface PeriodRange {
   to: string
 }
 
+/** EMD-09 · de onde veio o pedido. */
+export const FINANCE_ORIGINS = ["publico", "vip", "ministerio", "evento", "direta"] as const
+export type FinanceOrigin = (typeof FINANCE_ORIGINS)[number]
+
+export function financeOrigin(value: string | null | undefined): FinanceOrigin | null {
+  return FINANCE_ORIGINS.includes(value as FinanceOrigin) ? (value as FinanceOrigin) : null
+}
+
 export interface IssuedTicket {
   caseId: string
+  /** EMD-09 · Público, VIP, Ministérios, Eventos VIP ou Emissão direta. */
+  origin: FinanceOrigin
   reference: string | null
   partnerId: string
   partnerName: string
@@ -45,9 +55,24 @@ export interface IssuedTicket {
   tickets: number
   currency: string
   cost: number | null
+  /** O total cobrado ao cliente: voo + entradas, num pedido de evento. */
   charged: number | null
+  /**
+   * AJ-2 · num pedido de evento, o valor das entradas: não é receita da
+   * WeeFly, é "a entregar ao organizador". Zero num pedido sem evento.
+   */
+  eventTickets: number
+  /** AJ-2 · só o voo (cobrado − entradas): é sobre ele que se conta a receita e a margem. */
+  flight: number | null
+  /** AJ-2 · o pedido é de um evento. */
+  hasEvent: boolean
   commissionRate: number | null
   commissionAmount: number | null
+}
+
+/** AJ-2 · a margem da WeeFly conta só o voo: voo − custo. */
+export function marginOf(r: Pick<IssuedTicket, "flight" | "cost">): number | null {
+  return r.flight != null && r.cost != null ? r.flight - r.cost : null
 }
 
 export interface MoneyTotals {
@@ -56,6 +81,10 @@ export interface MoneyTotals {
   tickets: number
   cost: number
   charged: number
+  /** AJ-2 · a parte das entradas dentro do cobrado (a entregar ao organizador). */
+  eventTickets: number
+  /** AJ-2 · a parte do voo dentro do cobrado. */
+  flight: number
   commission: number
   /** Casos sem custo real ou sem valor cobrado: os totais ficam curtos deles. */
   missingCost: number
@@ -121,7 +150,13 @@ const PAID = ["COMPLETED", "PARTIALLY_REFUNDED"]
  */
 export async function listIssuedTickets(
   scope: BoScope,
-  options: { partnerId: string | null; organisationId?: string | null; range: PeriodRange }
+  options: {
+    partnerId: string | null
+    organisationId?: string | null
+    range: PeriodRange
+    /** EMD-09 · só uma origem; sem ela, todas. */
+    origin?: FinanceOrigin | null
+  }
 ): Promise<IssuedTicket[]> {
   const { gte, lt } = bounds(options.range)
   const rows: Record<string, any>[] = []
@@ -132,7 +167,8 @@ export async function listIssuedTickets(
     let q = scope.db
       .from("booking_cases")
       .select(
-        `id, partner_id, organisation_id, pnr, issued_at, cost_real, commission_rate, commission_amount,
+        `id, partner_id, organisation_id, channel, pnr, issued_at, cost_real, commission_rate, commission_amount, event_id,
+         event_tickets:event_tickets(unit_price, status),
          trip_request:trip_requests(reference, origin, destination, currency),
          partner:partners(commercial_name),
          organisation:organisations(name),
@@ -171,14 +207,59 @@ export async function listIssuedTickets(
     }
   }
 
-  return rows.map((r) => {
+  /*
+   * EMD-09 · as emissões diretas destes pedidos. Uma leitura à parte: numa
+   * base sem a 0048 falha sozinha e o relatório abre como sempre. Uma emissão
+   * anulada não chega aqui (o pedido dela deixa de ter `issued_at`), e um
+   * rascunho não tem pedido.
+   *
+   * Os valores de uma direta são os do registo dela: o custo, e o preço ao
+   * cliente mais a taxa de serviço, esteja paga ou a receber. É o que faz os
+   * totais baterem com a soma das emissões.
+   */
+  const direct = new Map<string, { cost: number; charged: number; currency: string; issuedBy: string | null }>()
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await scope.db
+      .from("direct_issues")
+      .select("case_id, status, cost, price, service_fee, currency, issued_by_email")
+      .in("case_id", ids.slice(i, i + 200))
+    if (error) break
+    for (const d of (data ?? []) as Record<string, any>[]) {
+      if (d.status !== "issued" || !d.case_id) continue
+      direct.set(String(d.case_id), {
+        cost: Number(d.cost ?? 0),
+        charged: Number(d.price ?? 0) + Number(d.service_fee ?? 0),
+        currency: String(d.currency ?? "EUR").trim(),
+        issuedBy: (d.issued_by_email as string | null) ?? null,
+      })
+    }
+  }
+
+  const all = rows.map((r): IssuedTicket => {
+    const emd = direct.get(String(r.id))
     const trip = one(r.trip_request) as Record<string, any> | null
     const payments = ((r.payments ?? []) as Record<string, any>[])
       .filter((p) => PAID.includes(p.status))
       .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
     const paid = payments[0]
+    const charged = emd ? emd.charged : paid ? Number(paid.received_amount ?? paid.amount) : null
+    /* AJ-2 · as entradas que contam para o preço do pacote (as libertadas e as
+       anuladas não foram cobradas). Nunca mais do que o cobrado. */
+    const sold = ((r.event_tickets ?? []) as { unit_price: number; status: string }[])
+      .filter((x) => x.status !== "released" && x.status !== "annulled")
+      .reduce((s, x) => s + Number(x.unit_price ?? 0), 0)
+    const eventTickets = charged != null ? Math.min(sold, charged) : sold
     return {
       caseId: r.id,
+      origin: emd
+        ? "direta"
+        : r.event_id
+          ? "evento"
+          : r.organisation_id || r.channel === "ministerio"
+            ? "ministerio"
+            : r.channel === "vip"
+              ? "vip"
+              : "publico",
       reference: trip?.reference ?? null,
       partnerId: r.partner_id,
       partnerName: (one(r.partner) as { commercial_name: string } | null)?.commercial_name ?? "—",
@@ -186,16 +267,20 @@ export async function listIssuedTickets(
       organisationName: (one(r.organisation) as { name: string } | null)?.name ?? null,
       route: trip ? `${trip.origin ?? "?"} → ${trip.destination ?? "?"}` : "—",
       issuedAt: r.issued_at,
-      issuedByEmail: issuers.get(r.id) ?? null,
+      issuedByEmail: issuers.get(r.id) ?? emd?.issuedBy ?? null,
       pnr: r.pnr ?? null,
       tickets: Math.max(1, ((r.passengers ?? []) as unknown[]).length),
-      currency: String(paid?.currency ?? trip?.currency ?? "EUR"),
-      cost: r.cost_real != null ? Number(r.cost_real) : null,
-      charged: paid ? Number(paid.received_amount ?? paid.amount) : null,
+      currency: String(emd?.currency ?? paid?.currency ?? trip?.currency ?? "EUR"),
+      cost: emd ? emd.cost : r.cost_real != null ? Number(r.cost_real) : null,
+      charged,
+      eventTickets,
+      flight: charged != null ? charged - eventTickets : null,
+      hasEvent: Boolean(r.event_id),
       commissionRate: r.commission_rate != null ? Number(r.commission_rate) : null,
       commissionAmount: r.commission_amount != null ? Number(r.commission_amount) : null,
     }
   })
+  return options.origin ? all.filter((r) => r.origin === options.origin) : all
 }
 
 // ── As somas ─────────────────────────────────────────────────────────────────
@@ -205,13 +290,16 @@ export function totalsOf(rows: IssuedTicket[]): MoneyTotals[] {
   for (const r of rows) {
     const t =
       by.get(r.currency) ??
-      { currency: r.currency, cases: 0, tickets: 0, cost: 0, charged: 0, commission: 0, missingCost: 0, missingCharged: 0 }
+      { currency: r.currency, cases: 0, tickets: 0, cost: 0, charged: 0, eventTickets: 0, flight: 0, commission: 0, missingCost: 0, missingCharged: 0 }
     t.cases += 1
     t.tickets += r.tickets
     if (r.cost != null) t.cost += r.cost
     else t.missingCost += 1
-    if (r.charged != null) t.charged += r.charged
-    else t.missingCharged += 1
+    if (r.charged != null) {
+      t.charged += r.charged
+      t.eventTickets += r.eventTickets
+      t.flight += r.flight ?? 0
+    } else t.missingCharged += 1
     if (r.commissionAmount != null) t.commission += r.commissionAmount
     by.set(r.currency, t)
   }
@@ -327,7 +415,7 @@ function cell(v: string | number | null | undefined): string {
  * Separado por ponto e vírgula e com BOM: é o que o Excel em português abre
  * direito, com os acentos e as colunas no sítio.
  */
-export function ticketsCsv(rows: IssuedTicket[], headers: string[]): string {
+export function ticketsCsv(rows: IssuedTicket[], headers: string[], originLabel: (o: FinanceOrigin) => string = (o) => o): string {
   const lines = [headers.map(cell).join(";")]
   for (const r of rows) {
     lines.push(
@@ -335,14 +423,18 @@ export function ticketsCsv(rows: IssuedTicket[], headers: string[]): string {
         r.issuedAt.slice(0, 10),
         r.reference,
         r.pnr,
+        originLabel(r.origin),
         r.partnerName,
         r.organisationName,
         r.route,
         r.tickets,
         r.currency,
         money(r.cost),
+        /* AJ-2 · voo, entradas (a entregar ao organizador), total; a margem só do voo. */
+        money(r.flight),
+        r.hasEvent ? money(r.eventTickets) : "",
         money(r.charged),
-        r.cost != null && r.charged != null ? money(r.charged - r.cost) : "",
+        money(marginOf(r)),
         r.commissionRate,
         money(r.commissionAmount),
         r.issuedByEmail,

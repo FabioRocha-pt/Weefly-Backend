@@ -2,9 +2,11 @@ import Link from "next/link"
 
 import { formatAmount } from "@/lib/case-status"
 import {
+  FINANCE_ORIGINS,
   groupBy,
   timeline,
   totalsOf,
+  type FinanceOrigin,
   type IssuedTicket,
   type MinistryFinance,
   type MoneyTotals,
@@ -30,10 +32,13 @@ export function FinanceFilters({
   range,
   partners,
   partnerId,
+  origin,
   t,
 }: {
   action: string
   range: PeriodRange
+  /** EMD-09 · o filtro "Origem". */
+  origin?: FinanceOrigin | null
   /** ADM-03 · o filtro por parceiro, só no Admin. */
   partners?: { id: string; name: string }[]
   partnerId?: string | null
@@ -72,6 +77,17 @@ export function FinanceFilters({
           </select>
         </label>
       )}
+      <label className="flex flex-col gap-1">
+        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">{t("bo.finance.origin")}</span>
+        <select name="origin" defaultValue={origin ?? ""} className="rounded-lg border border-slate-300 px-3 py-2">
+          <option value="">{t("bo.finance.allOrigins")}</option>
+          {FINANCE_ORIGINS.map((o) => (
+            <option key={o} value={o}>
+              {t(`bo.finance.origins.${o}`)}
+            </option>
+          ))}
+        </select>
+      </label>
       <button type="submit" className="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white">
         {t("bo.finance.apply")}
       </button>
@@ -125,6 +141,9 @@ export async function FinanceReport({
   const dt = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { dateStyle: "short", timeZone })
   const missingCost = totals.reduce((s, x) => s + x.missingCost, 0)
   const missingCharged = totals.reduce((s, x) => s + x.missingCharged, 0)
+  /* AJ-2 · com pedidos de evento no período, o cobrado abre-se em três: voo,
+     entradas (a entregar ao organizador) e total. Sem eventos, nada muda. */
+  const withEvents = rows.some((r) => r.hasEvent)
 
   const card = (label: string, value: React.ReactNode, note?: string) => (
     <div className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -145,7 +164,9 @@ export async function FinanceReport({
             <th className="px-4 py-3 text-right">{t("bo.finance.tickets")}</th>
             <th className="px-4 py-3 text-right">{t("bo.finance.cost")}</th>
             <th className="px-4 py-3 text-right">{t("bo.finance.unitCost")}</th>
-            <th className="px-4 py-3 text-right">{t("bo.finance.charged")}</th>
+            {withEvents && <th className="px-4 py-3 text-right">{t("bo.finance.flight")}</th>}
+            {withEvents && <th className="px-4 py-3 text-right">{t("bo.finance.eventTickets")}</th>}
+            <th className="px-4 py-3 text-right">{t(withEvents ? "bo.finance.total" : "bo.finance.charged")}</th>
             <th className="px-4 py-3 text-right">{t("bo.finance.commission")}</th>
           </tr>
         </thead>
@@ -160,6 +181,12 @@ export async function FinanceReport({
               <td className="px-4 py-2 text-right font-mono">
                 <Money totals={g.totals} pick={(x) => (x.tickets ? Math.round(x.cost / x.tickets) : 0)} />
               </td>
+              {withEvents && <td className="px-4 py-2 text-right font-mono"><Money totals={g.totals} pick={(x) => x.flight} /></td>}
+              {withEvents && (
+                <td className="px-4 py-2 text-right font-mono text-slate-500">
+                  {g.totals.some((x) => x.eventTickets) ? <Money totals={g.totals} pick={(x) => x.eventTickets} /> : "—"}
+                </td>
+              )}
               <td className="px-4 py-2 text-right font-mono"><Money totals={g.totals} pick={(x) => x.charged} /></td>
               <td className="px-4 py-2 text-right font-mono text-slate-400">
                 {g.totals.some((x) => x.commission) ? <Money totals={g.totals} pick={(x) => x.commission} /> : "—"}
@@ -177,6 +204,9 @@ export async function FinanceReport({
         {card(t("bo.finance.tickets"), sum(totals, "tickets"), t("bo.finance.casesNote", { count: sum(totals, "cases") }))}
         {card(t("bo.finance.cost"), <Money totals={totals} pick={(x) => x.cost} />, missingCost ? t("bo.finance.missingCost", { count: missingCost }) : undefined)}
         {card(t("bo.finance.charged"), <Money totals={totals} pick={(x) => x.charged} />, missingCharged ? t("bo.finance.missingCharged", { count: missingCharged }) : undefined)}
+        {withEvents && card(t("bo.finance.flight"), <Money totals={totals} pick={(x) => x.flight} />, t("bo.finance.flightNote"))}
+        {withEvents && card(t("bo.finance.eventTickets"), <Money totals={totals} pick={(x) => x.eventTickets} />, t("bo.finance.toOrganiser"))}
+        {withEvents && card(t("bo.finance.margin"), <Money totals={totals} pick={(x) => x.flight - x.cost} />, t("bo.finance.marginNote"))}
         {card(t("bo.finance.commission"), "—", t("bo.finance.commissionPending"))}
       </div>
 
@@ -261,6 +291,7 @@ export async function FinanceReport({
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">{t("bo.finance.perTicket")}</h2>
+        {withEvents && <p className="text-xs text-slate-500">{t("bo.finance.eventsNote")}</p>}
         {rows.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">{t("bo.finance.empty")}</p>
         ) : (
@@ -270,12 +301,15 @@ export async function FinanceReport({
                 <tr>
                   <th className="px-4 py-3">{t("bo.finance.issuedOn")}</th>
                   <th className="px-4 py-3">{t("bo.finance.reference")}</th>
+                  <th className="px-4 py-3">{t("bo.finance.origin")}</th>
                   {mode === "admin" && <th className="px-4 py-3">{t("bo.finance.partner")}</th>}
                   <th className="px-4 py-3">{t("bo.finance.ministry")}</th>
                   <th className="px-4 py-3">{t("bo.finance.route")}</th>
                   <th className="px-4 py-3 text-right">{t("bo.finance.tickets")}</th>
                   <th className="px-4 py-3 text-right">{t("bo.finance.cost")}</th>
-                  <th className="px-4 py-3 text-right">{t("bo.finance.charged")}</th>
+                  {withEvents && <th className="px-4 py-3 text-right">{t("bo.finance.flight")}</th>}
+                  {withEvents && <th className="px-4 py-3 text-right">{t("bo.finance.eventTickets")}</th>}
+                  <th className="px-4 py-3 text-right">{t(withEvents ? "bo.finance.total" : "bo.finance.charged")}</th>
                   <th className="px-4 py-3 text-right">{t("bo.finance.commission")}</th>
                   <th className="px-4 py-3">{t("bo.finance.issuedBy")}</th>
                 </tr>
@@ -292,11 +326,28 @@ export async function FinanceReport({
                         {r.reference ?? r.caseId.slice(0, 8)}
                       </Link>
                     </td>
+                    <td className="px-4 py-2 whitespace-nowrap">
+                      {r.origin === "direta" ? (
+                        <span className="rounded bg-slate-900 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white">
+                          {t("bo.finance.origins.direta")}
+                        </span>
+                      ) : (
+                        t(`bo.finance.origins.${r.origin}`)
+                      )}
+                    </td>
                     {mode === "admin" && <td className="px-4 py-2">{r.partnerName}</td>}
                     <td className="px-4 py-2">{r.organisationName ?? "—"}</td>
                     <td className="px-4 py-2">{r.route}</td>
                     <td className="px-4 py-2 text-right">{r.tickets}</td>
                     <td className="px-4 py-2 text-right font-mono">{r.cost != null ? formatAmount(r.cost, r.currency) : "—"}</td>
+                    {withEvents && (
+                      <td className="px-4 py-2 text-right font-mono">{r.flight != null ? formatAmount(r.flight, r.currency) : "—"}</td>
+                    )}
+                    {withEvents && (
+                      <td className="px-4 py-2 text-right font-mono text-slate-500" title={r.hasEvent ? t("bo.finance.toOrganiser") : undefined}>
+                        {r.hasEvent ? formatAmount(r.eventTickets, r.currency) : "—"}
+                      </td>
+                    )}
                     <td className="px-4 py-2 text-right font-mono">{r.charged != null ? formatAmount(r.charged, r.currency) : "—"}</td>
                     <td className="px-4 py-2 text-right font-mono text-slate-400">
                       {r.commissionAmount != null ? formatAmount(r.commissionAmount, r.currency) : "—"}

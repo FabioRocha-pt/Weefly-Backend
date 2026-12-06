@@ -20,7 +20,7 @@ import { caseClientLink } from "@/lib/case-partner"
 import { CARRIERS } from "@/lib/pc/catalog"
 import { airlineName } from "@/lib/airlines-catalog"
 import { loadAirlines } from "@/lib/airlines-server"
-import { clientBrandForCase } from "@/lib/brand"
+import { clientBrandForCase, type Brand } from "@/lib/brand"
 import { loadBrandAsset } from "@/lib/brand-asset-load"
 import { whatsappTeamNumber } from "@/lib/whatsapp"
 import { normalizeBaggage, type OfferDirection } from "@/lib/proposal-math"
@@ -472,7 +472,15 @@ function imageType(bytes: Uint8Array): "png" | "jpg" | null {
  * O logótipo da WeeFly é desenhado em vector pelo PDF (sem bytes aqui).
  */
 async function ticketBrand(caseId: string, link: string): Promise<TicketBrand> {
-  const brand = await clientBrandForCase(caseId)
+  return ticketBrandFrom(await clientBrandForCase(caseId), link)
+}
+
+/**
+ * EMD-03 · a marca do bilhete a partir da marca do cliente. Separada do caso
+ * para a pré-visualização da emissão direta (que ainda não tem caso) usar
+ * exatamente a mesma: logótipo, contactos, rodapé e "Powered by WeeFly".
+ */
+export async function ticketBrandFrom(brand: Brand, link: string): Promise<TicketBrand> {
   let site: string | null = null
   try {
     site = new URL(link).host

@@ -2467,7 +2467,9 @@
       "cancelled": "Demande annulée : les entrées ont été libérées.",
       "person": "Personne {n}",
       "qrAlt": "Code QR de l'entrée {code}",
-      "collected": "Bracelet retiré"
+      "collected": "Bracelet retiré",
+      "downloadOne": "Télécharger l'entrée (PDF)",
+      "downloadAll": "Tout télécharger"
     },
     "pickup": {
       "title": "Comment retirer votre bracelet",

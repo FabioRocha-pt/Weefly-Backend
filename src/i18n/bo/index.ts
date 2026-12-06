@@ -78,6 +78,12 @@ import cityImagesFr from "./parts/cityImages.fr.json"
 import rolesPt from "./parts/roles.pt.json"
 import rolesEn from "./parts/roles.en.json"
 import rolesFr from "./parts/roles.fr.json"
+import deliveryPt from "./parts/delivery.pt.json"
+import deliveryEn from "./parts/delivery.en.json"
+import deliveryFr from "./parts/delivery.fr.json"
+import directPt from "./parts/direct.pt.json"
+import directEn from "./parts/direct.en.json"
+import directFr from "./parts/direct.fr.json"
 
 export const BO_LOCALES = ["pt", "en", "fr"] as const
 export type BoLocale = (typeof BO_LOCALES)[number]
@@ -103,9 +109,9 @@ function merge(target: Record<string, unknown>, source: Record<string, unknown>)
 }
 
 const PARTS: Record<BoLocale, Dictionary[]> = {
-  pt: [shellPt, queuePt, caseViewPt, paymentsPt, issuancePt, composerPt, proPt, actionsPt, b2gPt, financePt, adminCasesPt, travellersPt, vipPt, ministriesPt, queuesPt, offersPt, activityPt, airlinesPt, cityImagesPt, rolesPt, eventsPt],
-  en: [shellEn, queueEn, caseViewEn, paymentsEn, issuanceEn, composerEn, proEn, actionsEn, b2gEn, financeEn, adminCasesEn, travellersEn, vipEn, ministriesEn, queuesEn, offersEn, activityEn, airlinesEn, cityImagesEn, rolesEn, eventsEn],
-  fr: [shellFr, queueFr, caseViewFr, paymentsFr, issuanceFr, composerFr, proFr, actionsFr, b2gFr, financeFr, adminCasesFr, travellersFr, vipFr, ministriesFr, queuesFr, offersFr, activityFr, airlinesFr, cityImagesFr, rolesFr, eventsFr],
+  pt: [shellPt, queuePt, caseViewPt, paymentsPt, issuancePt, composerPt, proPt, actionsPt, b2gPt, financePt, adminCasesPt, travellersPt, vipPt, ministriesPt, queuesPt, offersPt, activityPt, airlinesPt, cityImagesPt, rolesPt, eventsPt, deliveryPt, directPt],
+  en: [shellEn, queueEn, caseViewEn, paymentsEn, issuanceEn, composerEn, proEn, actionsEn, b2gEn, financeEn, adminCasesEn, travellersEn, vipEn, ministriesEn, queuesEn, offersEn, activityEn, airlinesEn, cityImagesEn, rolesEn, eventsEn, deliveryEn, directEn],
+  fr: [shellFr, queueFr, caseViewFr, paymentsFr, issuanceFr, composerFr, proFr, actionsFr, b2gFr, financeFr, adminCasesFr, travellersFr, vipFr, ministriesFr, queuesFr, offersFr, activityFr, airlinesFr, cityImagesFr, rolesFr, eventsFr, deliveryFr, directFr],
 }
 
 const BO_DICTIONARIES: Record<BoLocale, Dictionary> = {

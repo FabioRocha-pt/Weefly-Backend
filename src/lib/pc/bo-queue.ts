@@ -183,6 +183,8 @@ export interface BoQueueRow {
   /** EVT-06 · o evento do pedido (a etiqueta EVENTO). Nulos fora de um evento e sem a 0045. */
   eventId: string | null
   eventName: string | null
+  /** EMD-04 · o pedido nasceu de uma emissão direta (a etiqueta DIRETA). Nulo nos outros e sem a 0048. */
+  directIssueId: string | null
   /** B2G-09 · D-6 · 0 Normal, 1 Urgente, 2 Muito urgente. 0 numa base sem a 0035. */
   urgency: 0 | 1 | 2
   /** C-05 · o estado de cada link, derivado do caso. Ver `deriveLinkState`. */
@@ -440,6 +442,30 @@ export async function loadBoQueue(
     }
   }
 
+  /*
+   * EMD-04 · os pedidos que nasceram de uma emissão direta, para a etiqueta
+   * DIRETA. À parte pela mesma razão dos eventos: sem a 0048 falha sozinha.
+   * Nascem já emitidos e arquivados, por isso só aparecem em "Fechados" e
+   * nunca nas filas de trabalho.
+   */
+  const directOf = new Map<string, string>()
+  {
+    let directQuery = scope.db
+      .from("direct_issues")
+      .select("id, case_id")
+      .not("case_id", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(500)
+    if (scope.partnerId) directQuery = directQuery.eq("partner_id", scope.partnerId)
+    if (filters.caseId) directQuery = directQuery.eq("case_id", filters.caseId)
+    const { data: directRows, error: directError } = await directQuery
+    if (!directError) {
+      for (const row of (directRows ?? []) as { id: string; case_id: string }[]) {
+        directOf.set(String(row.case_id), String(row.id))
+      }
+    }
+  }
+
   const rows: BoQueueRow[] = []
 
   for (const raw of (data ?? []) as Record<string, any>[]) {
@@ -553,6 +579,7 @@ export async function loadBoQueue(
       vipName: (unwrap(raw.vip)?.name as string | undefined) ?? null,
       eventId: eventOf.get(String(raw.id))?.id ?? null,
       eventName: eventOf.get(String(raw.id))?.name ?? null,
+      directIssueId: directOf.get(String(raw.id)) ?? null,
       urgency: ([0, 1, 2].includes(Number(raw.urgency)) ? Number(raw.urgency) : 0) as 0 | 1 | 2,
       /*
        * C-05 · o estado do link, calculado a partir do caso.

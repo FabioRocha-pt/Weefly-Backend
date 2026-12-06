@@ -72,6 +72,12 @@ export interface BoIdentity {
   organisationId: string | null
   /** PRO-04 · os menus do Agente desta pessoa; nulo, os da empresa. */
   agentMenus: string[] | null
+  /**
+   * EMD-01 · a permissão "Emissão direta" (`bo_allowlist.direct_issue`, 0048).
+   * Só é verdadeira numa conta da empresa operadora (WeeFly Global): noutra
+   * empresa nem com a coluna ligada.
+   */
+  directIssue?: boolean
 }
 
 export type BoAccess =
@@ -145,6 +151,7 @@ export const getBoAccess = cache(async (): Promise<BoAccess> => {
           profile: data.profile,
           organisationId: data.organisationId,
           agentMenus: data.agentMenus,
+          directIssue: tenant?.isOperator ? await readDirectIssue(admin, email) : false,
         },
       }
     }
@@ -240,6 +247,24 @@ async function readAllowlistRow(
  * Numa base sem a 0026: o perfil que a 0026 lhe daria. Sem parceiro (base sem
  * a 0020), nenhum — e o código segue o `role` antigo.
  */
+/**
+ * EMD-01 · lida à parte e só para contas da empresa operadora: numa base sem a
+ * 0048 a coluna não existe, a leitura falha sozinha e a permissão fica
+ * desligada, sem tocar na leitura de cima.
+ */
+async function readDirectIssue(
+  admin: NonNullable<ReturnType<typeof createAdminClient>>,
+  email: string
+): Promise<boolean> {
+  const { data, error } = await admin
+    .from("bo_allowlist")
+    .select("direct_issue")
+    .ilike("email", email)
+    .maybeSingle()
+  if (error) return false
+  return (data as { direct_issue?: boolean } | null)?.direct_issue === true
+}
+
 function legacyProfile(tenant: Tenant | null): AccessProfile | null {
   if (!tenant) return null
   const base = {

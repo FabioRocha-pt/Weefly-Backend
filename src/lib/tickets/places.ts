@@ -320,6 +320,22 @@ export function cityFor(iata: string | null | undefined, locale: string | null |
   return names[en] ?? en
 }
 
+/**
+ * C-03 · o mapa código → cidade que a app do cliente leva (`PcRequestView.cities`),
+ * na língua de quem está a ver: "Praia → Lisboa" em português, "Praia → Lisbon"
+ * em inglês. Um código sem cidade com forma própria fica com o nome do
+ * catálogo; um código que o catálogo não tem fica de fora, como no `cityNames`.
+ */
+export function cityNamesFor(
+  codes: (string | null | undefined)[],
+  locale: string | null | undefined
+): Record<string, string> {
+  const base = cityNames(codes)
+  const out: Record<string, string> = {}
+  for (const code of Object.keys(base)) out[code] = cityFor(code, locale ?? "pt") || base[code]
+  return out
+}
+
 /** O fuso IANA do aeroporto, ou nulo quando não o sabemos dizer. */
 export function airportTimeZone(iata: string | null | undefined): string | null {
   const code = (iata ?? "").trim().toUpperCase()

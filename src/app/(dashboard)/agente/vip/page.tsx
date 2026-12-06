@@ -46,7 +46,7 @@ export default async function VipPage() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {/* E5 · um pedido novo aparece na fila sem recarregar, em menos de 5 s. */}
-          <QueueLive label={t("bo.masterConcierge.live")} />
+          <QueueLive label={t("bo.masterConcierge.live")} vip />
           <NewVipClient />
         </div>
       </div>

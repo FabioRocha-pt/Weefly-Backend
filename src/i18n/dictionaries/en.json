@@ -2467,7 +2467,9 @@
       "cancelled": "Request cancelled: the tickets were released.",
       "person": "Person {n}",
       "qrAlt": "QR code for ticket {code}",
-      "collected": "Wristband collected"
+      "collected": "Wristband collected",
+      "downloadOne": "Download ticket (PDF)",
+      "downloadAll": "Download all"
     },
     "pickup": {
       "title": "How to collect your wristband",

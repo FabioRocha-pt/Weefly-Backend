@@ -138,3 +138,32 @@ export function EventTag({ name, href, title }: { name?: string | null; href?: s
     </span>
   )
 }
+
+/**
+ * EMD-04 · a etiqueta DIRETA: o pedido nasceu de uma emissão direta, não do
+ * fluxo do Concierge. Leva à ficha da emissão quando há link.
+ */
+export function DirectTag({ href }: { href?: string | null }) {
+  const style = {
+    display: "inline-flex",
+    alignItems: "center",
+    padding: "1px 8px",
+    borderRadius: 999,
+    fontSize: 11,
+    lineHeight: "18px",
+    fontWeight: 700,
+    letterSpacing: "0.06em",
+    textDecoration: "none",
+    whiteSpace: "nowrap",
+    background: "#0f172a",
+    color: "#ffffff",
+    border: "1px solid #0f172a",
+  } as const
+  return href ? (
+    <a href={href} style={style}>
+      DIRETA
+    </a>
+  ) : (
+    <span style={style}>DIRETA</span>
+  )
+}

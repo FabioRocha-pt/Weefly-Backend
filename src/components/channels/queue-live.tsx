@@ -17,7 +17,16 @@ import { useRouter } from "next/navigation"
 
 const PULSE_MS = 4_000
 
-export function QueueLive({ workspace = "own", label }: { workspace?: "own" | "all"; label?: string }) {
+export function QueueLive({
+  workspace = "own",
+  label,
+  vip = false,
+}: {
+  workspace?: "own" | "all"
+  label?: string
+  /** C-02 · o menu VIP: a lista de clientes VIP também conta para o batimento. */
+  vip?: boolean
+}) {
   const router = useRouter()
   const signature = useRef<string | null>(null)
   const pending = useRef(false)
@@ -43,7 +52,8 @@ export function QueueLive({ workspace = "own", label }: { workspace?: "own" | "a
     const beat = async () => {
       if (document.hidden) return
       try {
-        const url = workspace === "all" ? "/api/bo/pulse?workspace=all" : "/api/bo/pulse"
+        const query = [workspace === "all" ? "workspace=all" : "", vip ? "vip=1" : ""].filter(Boolean).join("&")
+        const url = query ? `/api/bo/pulse?${query}` : "/api/bo/pulse"
         const response = await fetch(url, { cache: "no-store" })
         if (!response.ok || stopped) return
         const body = (await response.json()) as { signature?: string }
@@ -74,7 +84,7 @@ export function QueueLive({ workspace = "own", label }: { workspace?: "own" | "a
       document.removeEventListener("visibilitychange", onVisible)
       document.removeEventListener("focusout", onBlur)
     }
-  }, [router, workspace])
+  }, [router, workspace, vip])
 
   return label ? (
     <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">

@@ -48,6 +48,7 @@ import { AirlinePicker } from "@/components/bo/airline-picker"
 import { useI18n, useT } from "@/i18n/provider"
 import { LOCALE_TAGS } from "@/i18n/config"
 import type { Translator } from "@/i18n/translate"
+import type { AgeWarning } from "@/lib/events-shared"
 
 interface TicketRow {
   passengerId: string
@@ -309,8 +310,11 @@ export function BoIssuancePanel({
   currency,
   hasDocument,
   ministry = null,
+  ageWarnings = [],
 }: {
   caseId: string
+  /** AJ-1 · passageiros abaixo da idade mínima do evento no dia de início. */
+  ageWarnings?: AgeWarning[]
   /**
    * B2G-17 · B2G-18 · um caso de ministério: pronto a emitir dispensa o
    * pagamento (decisão 1), e só o operador emite (D-3). Nulo fora do canal.
@@ -488,6 +492,8 @@ export function BoIssuancePanel({
     }))
 
   const [error, setError] = useState<string | null>(null)
+  /* AJ-1 · quem emite confirma que viu o aviso da idade mínima. */
+  const [ageSeen, setAgeSeen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
 
   /** O prefixo da companhia escolhida, para pré-preencher os treze dígitos. */
@@ -1463,16 +1469,31 @@ export function BoIssuancePanel({
             {error && <div className="note bad">{error}</div>}
             {notice && <div className="note ok">{notice}</div>}
 
+            {/* AJ-1 · o aviso da idade mínima: não bloqueia, mas quem emite
+                confirma que o viu (fica registado quem e quando). */}
+            {!issued && mayIssue && ageWarnings.length > 0 && (
+              <div className="note warn" role="alert">
+                {ageWarnings.map((w) => (
+                  <div key={w.name}>{t("bo.events.age.warning", { name: w.name, age: w.age, min: w.minAge })}</div>
+                ))}
+                <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8, fontWeight: 600 }}>
+                  <input type="checkbox" checked={ageSeen} onChange={(e) => setAgeSeen(e.target.checked)} />
+                  {t("bo.events.age.confirm")}
+                </label>
+              </div>
+            )}
+
             {!issued && mayIssue && (
               <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
                 <button
                   className="btn btn-primary"
                   type="button"
-                  disabled={!ready || pending}
+                  disabled={!ready || pending || (ageWarnings.length > 0 && !ageSeen)}
                   onClick={() =>
                     run(() =>
                       boIssueTickets({
                         caseId,
+                        ageAcknowledged: ageSeen,
                         pnr,
                         issuingCarrier: carrier,
                         consolidator,

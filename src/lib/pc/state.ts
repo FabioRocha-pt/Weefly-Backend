@@ -29,7 +29,7 @@ import {
   type CabinKind,
   type TripKind,
 } from "@/lib/pc/catalog"
-import { cityNames } from "@/lib/airports"
+import { cityNamesFor } from "@/lib/tickets/places"
 import { withPassengerContacts } from "@/lib/pc/passenger-contacts"
 import { countryForLocale, countryOfDial } from "@/lib/countries"
 import {
@@ -376,12 +376,14 @@ export async function loadPcState(
 
   const offers = published?.offers ?? []
 
-  request.cities = cityNames([
+  /* C-03 · as cidades saem na língua guardada no pedido; a página que sabe
+     a língua de quem está a ver troca-as com `localizeCities`. */
+  request.cities = cityNamesFor([
     request.origin,
     request.destination,
     ...request.legs.flatMap((l) => [l.origin, l.destination]),
     ...offers.flatMap((o) => o.segments.flatMap((sg) => [sg.origin, sg.destination])),
-  ])
+  ], String(lead?.locale ?? "en"))
 
   const pax: PaxCounts = {
     adults: request.adults,
@@ -521,6 +523,15 @@ export async function loadPcState(
  * expirado ganha a "escolhe uma opção", e por aí. Cada `if` mais abaixo só é
  * alcançado porque nenhum dos de cima se aplicou.
  */
+/**
+ * C-03 · as cidades do pedido na língua da app ("Praia → Lisboa" em português,
+ * "Praia → Lisbon" em inglês). Devolve o mesmo estado, com o mapa trocado.
+ */
+export function localizeCities(state: PcState, locale: string): PcState {
+  state.request.cities = cityNamesFor(Object.keys(state.request.cities), locale)
+  return state
+}
+
 export function screenFor(state: PcState): PcScreen {
   if (state.stage === "emitido" || state.issued.pnr) return "p9"
 

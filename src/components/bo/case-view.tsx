@@ -25,6 +25,7 @@ import { fareAgeChange } from "@/lib/validations"
 import { formatMoney, offerTotal } from "@/lib/proposal-math"
 import { BoPaymentPanel } from "@/components/bo/payment-panel"
 import { BoIssuancePanel } from "@/components/bo/issuance-panel"
+import type { AgeWarning } from "@/lib/events-shared"
 import { BoTicketBuilder } from "@/components/bo/ticket-builder"
 import { BoNoteForm } from "@/components/bo/note-form"
 import { BoDatesPanel } from "@/components/bo/dates-panel"
@@ -141,7 +142,10 @@ export function BoCaseView({
   hasTicketDocument,
   initialTab,
   viewer,
+  ageWarnings = [],
 }: {
+  /** AJ-1 · passageiros abaixo da idade mínima do evento do pedido. */
+  ageWarnings?: AgeWarning[]
   detail: BoCaseDetail
   payment: PcPayment | null
   proofs: PaymentProof[]
@@ -627,6 +631,7 @@ export function BoCaseView({
             currency={row.currency}
             hasDocument={hasTicketDocument}
             ministry={detail.ministry}
+            ageWarnings={ageWarnings}
           />
           {/* PC-B · a outra metade do compositor. O construtor de bilhete
               completo continua alcançável — está aqui, no momento em que os

@@ -36,6 +36,8 @@ const TITLE_KEYS: Record<string, string> = {
   "/gestao/receita": "pro.adminRevenue",
   "/agente/equipa": "nav.team",
   "/agente/ministerios": "bo.b2g.list.title",
+  "/agente/pedir-ministerios": "bo.channelRequests.nav",
+  "/gestao/ajuda": "bo.tutorialPdf.title",
   "/conta": "profile.title",
 }
 
@@ -48,6 +50,8 @@ export function DashboardShell({
   canManageTeam,
   poweredByWeefly,
   channels,
+  directIssue = false,
+  helpAvailable = false,
   children,
 }: {
   user: UserMenuData | null
@@ -60,9 +64,13 @@ export function DashboardShell({
   /** TEN-05 · o parceiro da conta tem o interruptor ligado. */
   poweredByWeefly?: boolean
   channels?: readonly string[] | null
+  /** EMD-01 · mostra "Emissão direta" no menu. */
+  directIssue?: boolean
+  /** P-06 (CTY-07) · há tutorial em PDF: o link Ajuda aparece. */
+  helpAvailable?: boolean
   children: React.ReactNode
 }) {
-  const nav = { modules, agentMenus, companyName, companyLogoUrl, canManageTeam, channels }
+  const nav = { modules, agentMenus, companyName, companyLogoUrl, canManageTeam, channels, directIssue }
   const t = useT()
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -111,6 +119,17 @@ export function DashboardShell({
             {/* I18N-01 · a língua escolhe-se nas Definições (o perfil), não
                 aqui: "não no ecrã principal". */}
             {/* OCT-23 · o tutorial do ecrã actual. */}
+            {/* P-06 (CTY-07) · a Ajuda abre o tutorial em PDF, na língua de quem vê. */}
+            {helpAvailable && (
+              <a
+                href="/ajuda"
+                target="_blank"
+                rel="noopener"
+                className="text-sm font-medium text-slate-600 hover:text-orange-600"
+              >
+                {t("bo.tutorialPdf.help")}
+              </a>
+            )}
             <TutorialButton />
             <UserMenu user={user} />
           </div>

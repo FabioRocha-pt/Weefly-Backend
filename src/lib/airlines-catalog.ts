@@ -135,6 +135,7 @@ const TICKET_PREFIX: Record<string, string> = {
   EK: "176",
   ET: "071",
   G3: "127",
+  HC: "490",
   IB: "075",
   KL: "074",
   KQ: "706",

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 
 import { getBoScope } from "@/lib/bo-scope"
-import { listIssuedTickets, periodRange, ticketsCsv } from "@/lib/finance"
+import { financeOrigin, listIssuedTickets, periodRange, ticketsCsv } from "@/lib/finance"
 import { getBoI18n } from "@/i18n/bo-server"
 
 /**
@@ -33,19 +33,22 @@ export async function GET(request: NextRequest) {
   }
 
   const range = periodRange({ period: q.get("period"), from: q.get("from"), to: q.get("to") })
-  const rows = await listIssuedTickets(scope, { partnerId, range })
+  const rows = await listIssuedTickets(scope, { partnerId, range, origin: financeOrigin(q.get("origin")) })
 
   const { t } = await getBoI18n()
   const headers = [
     "issuedOn",
     "reference",
     "pnr",
+    "origin",
     "partner",
     "ministry",
     "route",
     "tickets",
     "currency",
     "cost",
+    "flight",
+    "eventTickets",
     "charged",
     "margin",
     "commissionRate",
@@ -54,7 +57,7 @@ export async function GET(request: NextRequest) {
   ].map((k) => t(`bo.finance.csv.${k}`))
 
   const name = `weefly-${q.get("scope") === "admin" ? "numeros" : "financas"}-${range.from}_${range.to}.csv`
-  return new NextResponse(ticketsCsv(rows, headers), {
+  return new NextResponse(ticketsCsv(rows, headers, (o) => t(`bo.finance.origins.${o}`)), {
     headers: {
       "content-type": "text/csv; charset=utf-8",
       "content-disposition": `attachment; filename="${name}"`,

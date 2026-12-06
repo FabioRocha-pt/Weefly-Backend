@@ -2,7 +2,7 @@ import { notFound } from "next/navigation"
 
 import { getBoScope } from "@/lib/bo-scope"
 import { partnerHasChannel } from "@/lib/channel-gate"
-import { listIssuedTickets, ministryFinance, periodRange } from "@/lib/finance"
+import { financeOrigin, listIssuedTickets, ministryFinance, periodRange } from "@/lib/finance"
 import { FinanceFilters, FinanceReport, financeQuery } from "@/components/finance/finance-report"
 import { getBoI18n } from "@/i18n/bo-server"
 
@@ -33,7 +33,8 @@ export default async function PartnerFinancePage({
     return Array.isArray(v) ? v[0] : v
   }
   const range = periodRange({ period: param("period"), from: param("from"), to: param("to") })
-  const rows = await listIssuedTickets(scope, { partnerId: scope.partnerId, range })
+  const origin = financeOrigin(param("origin"))
+  const rows = await listIssuedTickets(scope, { partnerId: scope.partnerId, range, origin })
   /* B2G-02 · o quadro por ministério só com o canal Ministérios ligado. */
   const ministries = (await partnerHasChannel(scope.partnerId, "B2G"))
     ? await ministryFinance(scope, scope.partnerId, rows, range)
@@ -45,13 +46,13 @@ export default async function PartnerFinancePage({
         <h1 className="text-2xl font-bold text-slate-900">{t("bo.finance.partnerTitle")}</h1>
         <p className="text-slate-500 mt-1">{t("bo.finance.partnerSubtitle")}</p>
       </div>
-      <FinanceFilters action="/agente/financas" range={range} t={t} />
+      <FinanceFilters action="/agente/financas" range={range} origin={origin} t={t} />
       <FinanceReport
         rows={rows}
         range={range}
         mode="partner"
         ministries={ministries}
-        exportHref={`/api/finance/export?${financeQuery(range, { scope: "partner" })}`}
+        exportHref={`/api/finance/export?${financeQuery(range, { scope: "partner", origin })}`}
         t={t}
         locale={locale}
       />

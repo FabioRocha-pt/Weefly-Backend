@@ -2467,7 +2467,9 @@
       "cancelled": "Pedido cancelado: as entradas foram libertadas.",
       "person": "Pessoa {n}",
       "qrAlt": "Código QR da entrada {code}",
-      "collected": "Pulseira levantada"
+      "collected": "Pulseira levantada",
+      "downloadOne": "Descarregar entrada (PDF)",
+      "downloadAll": "Descarregar todas"
     },
     "pickup": {
       "title": "Como levantar a pulseira",

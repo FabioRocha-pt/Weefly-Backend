@@ -67,7 +67,7 @@ export default async function MinistryLayout({ params, children }: Params & { ch
       <PcBrandProvider brand={toClientBrand(brand)} cssVars={brandCssVars(brand)}>
         <ToastHost>
           {/* O botão do WhatsApp fica por cima da barra inferior, não atrás. */}
-          <style>{".fab{bottom:calc(88px + env(safe-area-inset-bottom))!important}"}</style>
+          <style>{".fab{bottom:calc(88px + env(safe-area-inset-bottom))!important}body{--pc-bottom-clear:168px}"}</style>
           {signedIn ? (
             <>
               {children}

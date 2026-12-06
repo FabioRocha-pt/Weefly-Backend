@@ -1120,6 +1120,8 @@ const issueSchema = z.object({
       })
     )
     .default([]),
+  /** AJ-1 · quem emite viu o aviso da idade mínima do evento. */
+  ageAcknowledged: z.boolean().optional().default(false),
   /** T-04 · a bagagem de cada passageiro em cada voo. */
   baggage: z
     .array(
@@ -1245,6 +1247,37 @@ export async function boIssueTickets(
     }
   }
 
+  /*
+   * AJ-1 · a idade mínima do evento, pela data de nascimento de cada
+   * passageiro no dia de início do evento. É um aviso, não um bloqueio: sem a
+   * confirmação de quem emite, a emissão não avança e devolve o aviso; com
+   * ela, fica registado quem confirmou e quando.
+   */
+  const { getCaseEvent } = await import("@/lib/events")
+  const { underagePassengers } = await import("@/lib/events-shared")
+  const caseEvent = await getCaseEvent(v.caseId)
+  let ageWarnings: ReturnType<typeof underagePassengers> = []
+  if (caseEvent?.minAge) {
+    const { data: paxRows } = await admin
+      .from("case_passengers")
+      .select("first_name, last_name, birth_date")
+      .eq("case_id", v.caseId)
+      .order("position")
+    ageWarnings = underagePassengers(
+      (paxRows ?? []) as { first_name: string; last_name: string; birth_date: string | null }[],
+      caseEvent
+    )
+    if (ageWarnings.length > 0 && !v.ageAcknowledged) {
+      return {
+        ok: false,
+        error: [
+          ...ageWarnings.map((w) => t("bo.events.age.warning", { name: w.name, age: w.age, min: w.minAge })),
+          t("bo.events.age.confirmFirst"),
+        ].join(" "),
+      }
+    }
+  }
+
   const now = new Date().toISOString()
 
   /* As colunas antigas de `booking_cases` guardam o primeiro voo. Continuam a
@@ -1319,6 +1352,19 @@ export async function boIssueTickets(
     v.caseId,
     v.baggage.filter((x) => passengerIds.has(x.passengerId) && segmentIds.has(x.segmentId))
   )
+
+  if (ageWarnings.length > 0) {
+    await logCaseEvent({
+      caseId: v.caseId,
+      kind: "event_age_acknowledged",
+      title: "Aviso de idade mínima confirmado",
+      detail: `${ageWarnings.map((w) => `${w.name}: ${w.age} anos`).join(" · ")} · mínimo ${ageWarnings[0].minAge} · por ${identity.email}`,
+      actorId: identity.userId,
+      actorEmail: identity.email,
+      actorKind: "staff",
+      payload: { warnings: ageWarnings, eventId: caseEvent?.eventId ?? null, confirmedAt: now },
+    })
+  }
 
   await logCaseEvent({
     caseId: v.caseId,

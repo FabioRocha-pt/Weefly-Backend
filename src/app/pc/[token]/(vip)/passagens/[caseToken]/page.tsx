@@ -40,10 +40,10 @@ export default async function VipCasePage({
   if (!lookup.ok) notFound()
   const context = lookup.context
 
-  const loaded = await loadVipCase(context.vip.id, params.caseToken)
+  const locale = vipLocale(context)
+  const loaded = await loadVipCase(context.vip.id, params.caseToken, locale)
   if (!loaded) notFound()
 
-  const locale = vipLocale(context)
   const t = getTranslator(locale)
   const base = `/pc/${params.token}`
   const profile = context.vip.profile

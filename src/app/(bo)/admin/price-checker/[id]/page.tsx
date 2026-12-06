@@ -20,6 +20,7 @@ import { listTicketDocuments } from "@/lib/tickets/store"
 import { createAdminClient } from "@/utils/supabase/admin"
 import { BoCaseView } from "@/components/bo/case-view"
 import { EventCasePanel } from "@/components/events/case-panel"
+import { underagePassengers } from "@/lib/events-shared"
 import { getCaseEvent } from "@/lib/events"
 import { getBoI18n } from "@/i18n/bo-server"
 import { InterventionBanner } from "@/components/admin/intervention"
@@ -157,6 +158,7 @@ export default async function BoCasePage({
       hasTicketDocument={documents.some((d) => d.passenger_id === null)}
       initialTab={requestedTab}
       viewer={{ label: access.identity.label, email: access.identity.email }}
+      ageWarnings={underagePassengers(passengers, caseEvent)}
     />
     </>
   )

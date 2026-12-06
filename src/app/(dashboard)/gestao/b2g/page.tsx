@@ -4,6 +4,8 @@ import { notFound } from "next/navigation"
 import { getBoScope } from "@/lib/bo-scope"
 import { listOrganisationRequests, listOrganisations } from "@/lib/b2g"
 import { PendingRequestRow } from "@/components/b2g/ministry-requests"
+import { listChannelRequests } from "@/lib/channel-requests"
+import { PendingChannelRequestRow } from "@/components/channels/channel-requests"
 import { formatAmount } from "@/lib/case-status"
 import { getBoI18n } from "@/i18n/bo-server"
 
@@ -28,6 +30,8 @@ export default async function B2gPage() {
     .contains("channels", ["B2G"])
     .order("commercial_name")
   const pending = await listOrganisationRequests(scope, { status: "pending" })
+  /* P-05 (CTY-04) · o canal Ministérios pedido por empresas que não o têm. */
+  const channelRequests = await listChannelRequests(scope, { status: "pending" })
   const partners = (data ?? []) as { id: string; slug: string; commercial_name: string; status: string }[]
 
   const rows = await Promise.all(
@@ -64,6 +68,20 @@ export default async function B2gPage() {
           {t("bo.activity.title")}
         </Link>
       </div>
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
+          {t("bo.channelRequests.pendingTitle")} · {channelRequests.length}
+        </h2>
+        {channelRequests.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("bo.channelRequests.pendingEmpty")}</p>
+        ) : (
+          <ul className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">
+            {channelRequests.map((r) => (
+              <PendingChannelRequestRow key={r.id} request={r} />
+            ))}
+          </ul>
+        )}
+      </section>
       <section className="space-y-2">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
           {t("bo.ministryRequests.pendingTitle")} · {pending.length}

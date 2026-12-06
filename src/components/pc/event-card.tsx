@@ -121,6 +121,15 @@ export function EventCard({ state, locale }: { state: PcState; locale: Locale })
                 <div className="mono" style={{ fontSize: 18, fontWeight: 600, letterSpacing: ".06em" }}>
                   {ticket.code}
                 </div>
+                {/* AJ-3 · o PDF desta entrada, ao lado do QR. */}
+                <a
+                  className="btn btn-ghost"
+                  href={`/api/pc/${state.token}/entrada?ticket=${ticket.id}&lang=${locale}`}
+                  download
+                  style={{ display: "inline-flex", marginTop: 10, textDecoration: "none" }}
+                >
+                  {t("events.card.downloadOne")}
+                </a>
                 {ticket.status === "collected" && (
                   <div style={{ marginTop: 6, fontSize: 13, fontWeight: 700, color: "var(--ok, #15803D)" }}>
                     {t("events.card.collected")}
@@ -129,6 +138,18 @@ export function EventCard({ state, locale }: { state: PcState; locale: Locale })
               </div>
             ))}
           </div>
+
+          {/* AJ-3 · com mais de uma pessoa, todas as entradas num só PDF. */}
+          {issued.length > 1 && (
+            <a
+              className="btn btn-primary"
+              href={`/api/pc/${state.token}/entrada?lang=${locale}`}
+              download
+              style={{ display: "flex", justifyContent: "center", marginTop: 14, textDecoration: "none" }}
+            >
+              {t("events.card.downloadAll")}
+            </a>
+          )}
 
           <div style={{ marginTop: 16 }}>
             <div className="sechead" style={{ marginBottom: 6 }}>
