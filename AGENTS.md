@@ -1,3 +1,211 @@
+# WeeFly Pro (Weefly-Backend)
+
+Atualizado a 7 de dezembro de 2026. Escrito para outro assistente que pegue neste projeto no Legion.
+
+## Onde está
+
+- **Repositório (raiz deste ficheiro):** `C:\Users\fapir\Documents\Backup-Completo-FINAL\Backup-Windows-antigo\Projects\Projects\weefly\Weefly-Backend`
+- **Ambiente de testes local (fora do repositório):** `C:\Users\fapir\Documents\Backup-Completo-FINAL\Backup-Windows-antigo\Projects\Projects\weefly\teste-local`
+- **Cópias de segurança da base de dados:** `C:\Users\fapir\Documents\Backup-Completo-FINAL\Backup-Windows-antigo\Projects\Projects\weefly\backups`
+- **Ramo de trabalho:** `update/2026-12-06-entrega`. O `main` é igual ao que está em produção (commit `6ae21c4`).
+
+## O que o projeto faz
+
+Plataforma da WeeFly (agência de viagens, Cabo Verde e outros países africanos), em `pro.weefly.africa`:
+
+- **Concierge / price checker:** pedidos de passagens, propostas, pagamento e emissão de bilhetes.
+- **Backoffice de agente** para a WeeFly Global (o operador) e para empresas parceiras, cada uma com o seu endereço `<empresa>.weefly.africa`.
+- **Canais:** público, VIP, ministérios (B2G), Eventos VIP, Emissão direta.
+- **Carros (Fase 1):** empresas locais de aluguer com frota, lojas e montra pública; contacto por WhatsApp, sem reservas nem pagamentos.
+
+Técnica: Next.js 14 (App Router, server actions), Supabase (Postgres com RLS, Auth, Storage), Tailwind, Resend para email. Em produção corre num servidor EC2 com PM2. Textos em PT, EN e FR em `src/i18n`.
+
+## Regras que não se podem quebrar
+
+1. **O `.env.local` deste repositório aponta para a base de dados de PRODUÇÃO.** Não corras `npm run dev`, scripts de `scripts/` nem migrações a partir desta pasta. Não leias nem copies valores de `.env*` para lado nenhum.
+2. **Nada se testa em produção** (decisão de 7 de dezembro). Testa-se no ambiente local descrito abaixo.
+3. **Nada do que já está em produção muda sem decisão do Fábio ou do Ivandro.** O que toca no existente é assinalado no relatório.
+4. **Commit, push e publicação só quando o Fábio pedir.** As migrações aplicam-se à mão em produção, depois de uma cópia de segurança.
+5. Não arquivar nem apagar os registos de teste em produção (TESTE VIP 2, WF-2612-0100, tipo de bilhete "Teste esgotado") até o Ivandro dizer.
+
+## Como verificar sem arrancar nada
+
+Na raiz do repositório:
+
+- Tipos: `npx tsc --noEmit -p .` (se aparecerem erros em `.next/types`, apagar `.next/types` e repetir).
+- Compilação de produção: `npx next build` com a variável `RESEND_API_KEY` vazia nesse comando.
+- Textos: `npm run i18n:check`.
+- `npm run lint` dá erros de configuração em todos os ficheiros (regra `@typescript-eslint/no-unused-vars` não encontrada). Já era assim; não é sinal de defeito novo.
+
+## Como arrancar e testar (ambiente local)
+
+Tudo em `teste-local`, que não tem acesso a produção:
+
+1. Abrir o Docker Desktop.
+2. Em `teste-local`: `npx supabase start -x logflare,vector,imgproxy,edge-runtime,realtime,supavisor` (API na porta 54321, base de dados na 54322).
+3. Depois de mexer no repositório: `sh teste-local/sync.sh` copia `src`, `supabase`, `scripts` e `public` para `teste-local/app`.
+4. Em `teste-local/app`: `npx next dev -p 3100`.
+5. Endereços: `http://pro.weefly.localhost:3100` (Pro) e `http://<empresa>.weefly.localhost:3100` (endereço de uma empresa, por exemplo `carros-exemplo-cv`).
+6. Uma migração nova aplica-se com `psql -f` na base local (porta 54322).
+
+Notas:
+
+- `teste-local/app` tem o seu próprio `.env.local`, só com endereços locais. Nunca trocar ficheiros `.env*` entre as duas pastas.
+- Contas de teste locais (a password é a mesma para todas e está com o Fábio; não fica escrita aqui):
+  - `admin@teste.weefly`: Admin WeeFly (WeeFly Global), com Emissão direta ligada.
+  - `parceiro@teste.weefly`: agente de país, empresa `cv-teste` (Cabo Verde, só Passagens).
+  - `ivandro.carros@teste.weefly`: responsável da empresa de carros `carros-exemplo-cv`, marcada como empresa de teste.
+- Uma conta criada por convite não tem password. No ambiente local define-se por SQL em `auth.users` (`encrypted_password` com `extensions.crypt` e `email_confirmed_at`).
+- Ligação à base local: utilizador `supabase_admin`, em `127.0.0.1:54322`, base `postgres`. As chaves locais do Supabase estão em `teste-local/keys.json`.
+- Estado atual da base local: empresa `carros-exemplo-cv` com 2 lojas, 5 carros (Toyota Yaris, Suzuki Jimny, Hyundai i10, Kia Sportage, Dacia Duster, cada um a ilustrar uma regra) e montra ligada; um pedido aprovado e um recusado ("Rent Sal").
+- O ambiente local não envia email.
+- Testes no browser: `teste-local/shots` (playwright-core a conduzir o Edge). Os guiões `f1a.mjs` a `f1g.mjs` são os testes de fecho do Carros; `emd.mjs` e `evt1.mjs` a `evt4.mjs` são os da Emissão direta e dos Eventos VIP. `tutorial.mjs` monta um PDF a partir de um JSON com passos e imagens.
+- Testes de base de dados: `supabase/tests/*.sql`, cada um numa transação que acaba em rollback. Na base local só o `test_cars_fase1.sql` corre tal como está; os outros falham ao criar utilizadores de teste (o perfil exige nome).
+- Neste Windows, um heredoc no Git Bash corta as barras invertidas ao meio. Guiões com expressões regulares escrevem-se num ficheiro, não num heredoc.
+
+## O que já foi alterado
+
+Por ordem, no ramo `update/2026-12-06-entrega`:
+
+| Commit | Conteúdo | Estado |
+|---|---|---|
+| `6ae21c4` | Entrega de 6 de dezembro: correções, Eventos VIP, Emissão direta | Em produção, no `main` |
+| `3ed003e` | Emissão direta: telefone do cliente obrigatório e "PRÉVIA" | No GitHub, por publicar |
+| `93350b1` | Carros, Fase A (parte 1) | No GitHub; substituído pelo commit seguinte |
+| `a9ac331` | Carros, Fase 1 simplificada (CAR1-00 a CAR1-07) | Só local: sem push, por publicar |
+
+O que o `a9ac331` trouxe:
+
+- **Migração** `supabase/migrations/0049_cars_fase1.sql`: tabelas `local_partner_requests`, `local_partner_documents`, `local_partner_log`, `car_shops`, `car_vehicles`, `car_vehicle_photos`, `car_vehicle_documents`, `car_storefronts`; vista `car_public`; dois buckets; campo `partners.is_test`. Aplicada só na base local.
+- **Código novo:** `src/lib/cars/`, `src/actions/cars.ts`, `src/actions/local-partners.ts`, `src/components/cars/`, `src/lib/emails/local-partners.ts`, páginas em `src/app/(dashboard)/agente/carros`, `src/app/(dashboard)/agente/parceiros-locais`, `src/app/(dashboard)/gestao/parceiros-locais`, `src/app/montra`, `src/app/carros`, e a rota `src/app/api/cron/local-partners`.
+- **Ficheiros existentes alterados:** `src/middleware.ts`, `src/lib/pro-account.ts`, `src/components/dashboard/sidebar.tsx`, `src/components/dashboard/dashboard-shell.tsx`, `src/app/(dashboard)/layout.tsx`, `src/app/layout.tsx`, `src/app/(bo)/admin/price-checker/layout.tsx`, `scripts/check-migrations.mjs`, `src/i18n/bo/parts/cars.{pt,en,fr}.json`.
+- **Retirado:** todo o código da Fase A (`src/app/backoffice`, as migrações `0049_cars_companies.sql` e `0050_cars_fleet.sql`, e os ficheiros antigos de `src/lib/cars`, `src/actions` e `src/components/cars`).
+- **Teste:** `supabase/tests/test_cars_fase1.sql` (25 verificações, a passar na base local).
+
+Como funciona o Carros, em resumo: uma empresa de carros é uma linha em `partners` com `cars` em `agent_menus`. O agente de país cria um pedido de parceiro local; o Admin WeeFly aprova, recusa ou pede mais dados. Um carro só é público com 3 fotos, preço por dia, seguro e inspeção válidos e estado Disponível (regra na vista `car_public`). Na WeeFly Global o menu Carros fica sempre em "Brevemente".
+
+Documentos fora do repositório, em `C:\Users\fapir\Downloads`: `WeeFly_Relatorio_Cars_Fase1_7Dez2026.md` (uma linha por ID e os testes de fecho) e três tutoriais em PDF (Eventos VIP, Emissão direta, Carros Fase 1).
+
+## O que falta
+
+À espera de decisão do Fábio ou do Ivandro:
+
+- Push do `a9ac331`.
+- Publicar a correção da Emissão direta (`3ed003e`) e, mais tarde, o Carros (cópia de segurança, migração 0049 à mão, código, tarefa diária).
+- Cinco pontos do Carros por confirmar (lista no relatório): Concierge 404 para empresas sem Passagens, Carros em "Brevemente" na WeeFly Global, quem pode criar parceiros locais, endereço da montra, menus da empresa de carros.
+- O ficheiro apagado `src/app/(onboarding)/criar-empresa/layout.tsx`: apagar de vez ou repor.
+
+Trabalho por fazer:
+
+- Repetir os testes de fecho na base de dados de testes online, quando houver acesso a esse projeto Supabase.
+- Tarefa diária no servidor a chamar `/api/cron/local-partners` (lembrete dos 7 dias).
+- Confirmar os emails do Carros (convite, decisões, lembrete): não foram verificados porque o ambiente local não envia email.
+- Domínio próprio da montra: existe só o campo `car_storefronts.custom_domain`.
+- Criar a empresa de demonstração "Carros Exemplo CV" em produção, depois de publicar.
+- Os ecrãs do Concierge para Eventos VIP (proposta, pagamento, emissão) não foram testados no browser.
+- Dois defeitos antigos por investigar: aviso de hidratação no componente `PhoneField`, e "Origem do contacto —" na página de resultado da Emissão direta.
+
+## Ficheiros ainda em aberto
+
+- `src/app/(onboarding)/criar-empresa/layout.tsx`: aparece como apagado e não entrou em nenhum commit. Não lhe tocar até haver decisão.
+- `AGENTS.md` (este ficheiro): alterado e sem commit.
+- Os ficheiros do Carros listados acima podem voltar a mudar com as respostas do Ivandro, sobretudo `src/lib/pro-account.ts`, `src/middleware.ts`, `src/lib/cars/access.ts` e `src/components/dashboard/sidebar.tsx`. Antes de mexer neles, confirmar com o Fábio para não haver duas pessoas no mesmo ficheiro.
+
+Não há mais nada a meio: fora os dois primeiros pontos, a árvore de trabalho está limpa.
+
+## Pessoas e como se decide
+
+- **Fábio:** programador, dono deste repositório. É quem pede commit, push e publicação.
+- **Ivandro:** dono do produto. Escreve as especificações (um ID por requisito, por exemplo `CAR1-04`, `EMD-03`, `C-05`) e os testes de fecho. Quer um relatório com **uma linha por ID** em cada entrega.
+- **Dominik:** o Admin WeeFly (WeeFly Global). É quem aprova parceiros e contas.
+- Fala-se em português de Portugal. Os relatórios para o Ivandro são diretos, com o que passou, o que não foi verificado e as decisões por confirmar.
+
+## Modelo de acesso (o essencial)
+
+- `partners`: uma linha por empresa. Campos que importam: `is_operator` (a WeeFly Global), `sell_enabled`, `sell_mode`, `channels`, `agent_menus` (produtos: `flights`, `cars`, `houses`, `experiences`, `food`), `country`, `status`, `is_test`.
+- `bo_allowlist`: quem entra no backoffice (`role_id`, `partner_id`, `cross_partner`, `agent_menus` por pessoa, `direct_issue`). Papéis em `access_roles` (por exemplo `weefly_admin`, `partner_admin`, `partner_agent`, `secretary`).
+- `pro_accounts`: o estado de cada conta (pendente, aprovada).
+- Funções na base de dados: `is_bo_allowed()`, `current_partner_id()`, `is_cross_partner()`, `car_can_manage(partner)`.
+- No código, em `src/lib/pro-account.ts`: `getProAccount()`, `agentMenuState()` (escondido, "Brevemente" ou aberto), `visibleAgentMenus()`, `moduleState()`. Um parceiro precisa de `sell_enabled` para abrir a área de agente; sem isso é enviado para `/modulo`.
+- **Padrão de segurança:** as sessões só leem (RLS só com `select`). Todas as escritas passam por server actions com o cliente de service role, depois de verificar quem é a pessoa. Os testes SQL confirmam que uma sessão não escreve.
+- Em produção (consulta só de leitura, 7 de dezembro): `weefly` (operador, os cinco menus, Cabo Verde), `empresateste1`, `alo` (Cabo Verde) e `mz` (Moçambique), estes três só com Passagens.
+
+## Decisões de desenho do Carros (Fase 1)
+
+- Uma empresa de carros não tem tabela própria: é uma linha em `partners` com `cars` em `agent_menus`. Regra D-4 da especificação: só tabelas novas e um campo novo por empresa (`is_test`).
+- "Agente de país" = empresa que vende, não é o operador e não é ela própria um parceiro local (`localPartnerRegistrar()` em `src/lib/cars/access.ts`).
+- Aprovar um pedido chama o `createPartner()` que já existia, com `sellEnabled` ligado, `sellMode` `reseller`, sem canais, os produtos escolhidos e o responsável como primeiro administrador (convite pelo mecanismo existente).
+- A vista `car_public` compara a validade dos documentos com a data do dia, por isso um carro com seguro ou inspeção caducados sai das montras sem nenhuma tarefa a correr. Só a service role lê a vista.
+- Endereços: num endereço de empresa, `/carros` e `/carros/<id>` são reescritos pelo middleware para `/montra…`; numa empresa só de carros, `/` também. `/montra` aberto diretamente responde 404. No endereço Pro, `/carros` é a lista de todas as empresas (carros "Na WeeFly", sem empresas de teste).
+- Língua das páginas públicas: `?lang=xx` grava o cookie e redireciona para o mesmo endereço sem o parâmetro.
+- WhatsApp da montra: guardado com indicativo do país (formato `+` e 8 a 15 algarismos); o link é `wa.me/<número>`. No `/carros` a mensagem leva a referência do carro (`WFC-` e seis caracteres do identificador).
+- Todas as páginas continuam com `noindex` (regra SEO-03 do site).
+- Os textos do Carros estão em `src/i18n/bo/parts/cars.{pt,en,fr}.json`, com as chaves `bo.cars.*` e `bo.localPartners.*`. As três línguas têm de ter as mesmas chaves.
+
+## Publicação (só com ordem do Fábio)
+
+O servidor e o processo estão descritos em `docs/deploy-ec2.md` e `WeeFly_Migracao_AWS_Runbook.md`, neste repositório. Em resumo:
+
+1. Cópia de segurança: `pg_dump -Fc -n public` para a pasta `backups` (ao lado do repositório).
+2. Migrações: SQL simples em `supabase/migrations/NNNN_*.sql`, aplicadas à mão com `psql -f`, **antes** de publicar o código. Texto com acentos passa-se por ficheiro UTF-8, não em linha.
+3. No servidor (EC2, utilizador `ubuntu`, aplicação em `/var/www/concierge`, processo PM2 `weefly-concierge`, nunca com `sudo pm2`): `git fetch` e checkout, `npm run build`, `pm2 reload weefly-concierge --update-env`, `pm2 save`.
+4. Verificações com `curl` no servidor precisam do cabeçalho `Host: pro.weefly.africa`.
+
+5. **Subdomínio novo de uma empresa** (nota de outubro de 2026, a confirmar no servidor): o certificado não é wildcard. Cada `<empresa>.weefly.africa` novo obriga a reemitir o certificado `weefly-pro` com o `certbot`, listando **todos** os nomes já existentes mais o novo. Sem isso, a montra de uma empresa de carros nova não abre em HTTPS. A configuração do NGINX em uso é `/etc/nginx/sites-available/weefly-pro.conf`, não a de `deploy/nginx` do repositório. O DNS de `weefly.africa` está na GoDaddy, gerido por terceiros; o domínio raiz está noutro servidor.
+
+A chave SSH e as credenciais ficam com o Fábio. Consultas a produção, quando forem mesmo precisas, só de leitura (transação com `default_transaction_read_only=on`).
+
+## Git neste computador
+
+- Não há identidade global do git: os commits levam `-c user.name` e `-c user.email` iguais aos do commit anterior.
+- Mensagens de commit em português, com os IDs dos requisitos.
+- O git avisa "LF will be replaced by CRLF" em quase todos os ficheiros; é ruído.
+
+## Documentos de referência
+
+Em `C:\Users\fapir\Downloads`:
+
+- Especificações do Ivandro: `WeeFly_Entrega_Fabio_6Dez2026.md` (entrega de 6 de dezembro), `WeeFly_Eventos_VIP_Fabio.md`, `WeeFly_Updates_Correcoes_Fabio.md`, `WeeFly_VIP_Fechar_Fabio.md`, `WeeFly_Para_Fazer_Agora_Fabio.md`, `WeeFly_Pro_Cars_Briefing_v1.md` (o briefing antigo do Carros).
+- A especificação "WeeFly Pro Cars · Fase 1 simplificada", que substitui a Fase A, está em `C:\Users\fapir\.claude\uploads\6fe7f512-515d-45db-a82f-d7622baf1e07\20972088-WeeFly_Pro_Cars_Fase1_Simplificada_Fabio.md`.
+- Relatórios: `WeeFly_Relatorio_Entrega_6Dez2026.md` (uma linha por ID da entrega de 6 de dezembro), `WeeFly_Relatorio_7Dez2026.md`, `WeeFly_Relatorio_Cars_Fase1_7Dez2026.md`.
+- Tutoriais: `WeeFly_Tutorial_Eventos_VIP.pdf`, `WeeFly_Tutorial_Emissao_Direta.pdf`, `WeeFly_Tutorial_Carros_Fase1.pdf`. O `WeeFly_Tutorial_Carros.pdf` descreve a Fase A e já não vale.
+
+No repositório: `docs/` (estado e publicações anteriores), `IMPLEMENTACAO.md`, `README.md`.
+
+No ambiente de testes:
+
+- `teste-local/shots/out/f1`: as capturas dos testes do Carros; `out/emd` e `out/evt`: as da Emissão direta e dos Eventos VIP.
+- `teste-local/shots/tutorial-*.json`: o texto de cada tutorial. Para refazer um PDF: `node tutorial.mjs <ficheiro.json> <saida.pdf>`.
+- `teste-local/shots/look.mjs`: abre um endereço (com ou sem login) e lista botões, links e campos; serve para aprender um ecrã antes de escrever um guião.
+- `teste-local/cars-fase-a-antigo`: cópia do código da Fase A, só para consulta.
+- `teste-local/public-schema.sql`, `auth-triggers.sql`, `storage.sql`, `access-roles.sql`, `seed-users.sql`: o que foi carregado para montar a base local (não foi construída pela cadeia de migrações).
+
+## O que foi verificado e o que não foi
+
+- **Emissão direta:** testada no browser local. Sem permissão não há menu e o endereço dá 404; formulário vazio lista os problemas; pré-visualização com "PRÉVIA"; emissão cria o pedido e o bilhete em PDF.
+- **Eventos VIP:** criar, publicar, página pública, pedido do cliente, entrada com QR e balcão de levantamento testados no browser. A passagem do caso a pago e a emitido foi feita por SQL na base local, não pelos ecrãs do Concierge.
+- **Carros Fase 1:** testes de fecho 0a a 0e e 1 a 11 no browser, mais o teste SQL. Emails por confirmar.
+- Em páginas públicas aparece, só em modo de desenvolvimento, um aviso de hidratação que vem do componente de telefone (`src/components/ui/phone-field.tsx`). Já existia.
+
+## Armadilhas conhecidas
+
+- Depois de apagar páginas, `npx tsc` queixa-se de ficheiros em `.next/types`: apagar essa pasta.
+- O Node não resolve `*.localhost`: num guião de browser, descarregar ficheiros faz-se dentro da página (`page.evaluate` com `fetch`), não com pedidos feitos pelo Node.
+- O Playwright `setChecked` falha em caixas cujo estado só muda depois de uma server action: usar `click` e esperar.
+- Antes de uma captura, esperar cerca de 2,6 segundos: o ecrã de carregamento cobre a página.
+- Em `booking_cases` a coluna do estado chama-se `stage`.
+- O teste `supabase/tests/run.sh` do projeto precisa de Docker; os passos dele são SQL simples.
+
+## Relatório diário
+
+O Fábio tem reunião todos os dias às 11h e o Pixel resume-lhe o que foi feito na véspera. Para isso, quem trabalhar neste projeto deixa um relato no fim de cada bloco de trabalho:
+
+- Ficheiro: `C:\Users\fapir\Documents\Backup-Completo-FINAL\Backup-Windows-antigo\Projects\Projects\_relatorios\<AAAA-MM-DD>\notas\weefly.md` (acrescentar ao fim, nunca apagar).
+- Formato e regras: `C:\Users\fapir\Documents\Backup-Completo-FINAL\Backup-Windows-antigo\Projects\Projects\_relatorios\LEIA-ME.md`.
+- Sem passwords, tokens nem valores de `.env`.
+
+Se o trabalho do dia deixar este `AGENTS.md` desatualizado, atualizá-lo também.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
