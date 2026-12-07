@@ -138,6 +138,9 @@ export default async function BoPriceCheckerLayout({
      mão. Só para contas aprovadas do WeeFly Pro; sem conta, a barra de topo
      chega. */
   const account = access.ok ? await getProAccount() : null
+  /* CAR1-01 · "cada produto vende-se isolado": uma empresa sem o produto
+     Passagens (por exemplo, só Carros) não tem Concierge, nem pelo endereço. */
+  if (account?.partner && !account.partner.agentMenus.includes("flights")) notFound()
   const sidebar =
     account && account.status === "approved"
       ? {

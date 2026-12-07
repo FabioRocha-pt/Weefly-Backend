@@ -51,7 +51,7 @@ export function DashboardShell({
   poweredByWeefly,
   channels,
   directIssue = false,
-  carsRegistrar = false,
+  localPartners = false,
   helpAvailable = false,
   children,
 }: {
@@ -67,12 +67,12 @@ export function DashboardShell({
   channels?: readonly string[] | null
   /** EMD-01 · mostra "Emissão direta" no menu. */
   directIssue?: boolean
-  carsRegistrar?: boolean
+  localPartners?: boolean
   /** P-06 (CTY-07) · há tutorial em PDF: o link Ajuda aparece. */
   helpAvailable?: boolean
   children: React.ReactNode
 }) {
-  const nav = { modules, agentMenus, companyName, companyLogoUrl, canManageTeam, channels, directIssue, carsRegistrar }
+  const nav = { modules, agentMenus, companyName, companyLogoUrl, canManageTeam, channels, directIssue, localPartners }
   const t = useT()
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)

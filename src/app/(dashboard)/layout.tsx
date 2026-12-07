@@ -13,7 +13,7 @@ import { getBoI18n } from "@/i18n/bo-server"
 import { tutorialFor } from "@/lib/tutorial"
 import { boIdentity } from "@/lib/bo-access"
 import { mayDirectIssue } from "@/lib/direct-issue"
-import { partnerMayRegisterCars } from "@/lib/cars/requests"
+import { localPartnerRegistrar } from "@/lib/cars/access"
 import { BO_DEFAULT_TIME_ZONE } from "@/lib/bo-timezone"
 import { getStoredBoTimeZone } from "@/lib/bo-timezone-server"
 import { BoTimeZoneSync } from "@/components/bo/time-zone"
@@ -70,7 +70,7 @@ export default async function DashboardLayout({
         canManageTeam={account.profile?.manageUsers === "own_partner"}
         channels={account.partner ? (account.partner.channels ?? []) : null}
         directIssue={mayDirectIssue(await boIdentity())}
-        carsRegistrar={await partnerMayRegisterCars(await boIdentity())}
+        localPartners={await localPartnerRegistrar(account)}
         helpAvailable={Boolean(await tutorialFor(i18n.locale))}
         poweredByWeefly={Boolean(account.partner && !account.partner.isOperator && account.partner.poweredByWeefly)}
       >

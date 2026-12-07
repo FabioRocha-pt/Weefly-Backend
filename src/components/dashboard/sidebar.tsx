@@ -113,8 +113,8 @@ const ADMIN_NAV: NavItem[] = [
   /* ADM-03 · a análise consolidada. */
   { labelKey: "pro.adminNumbers", href: "/gestao/numeros", icon: <BarChart3 className="w-5 h-5" /> },
   { labelKey: "pro.adminRevenue", href: "/gestao/receita", icon: <Coins className="w-5 h-5" />, soon: true },
-  /* Cars A1/A2/A13 · as empresas de aluguer de carros. */
-  { labelKey: "bo.cars.adminNav", href: "/gestao/carros", icon: <Car className="w-5 h-5" /> },
+  /* CAR1-00, CAR1-01 · os parceiros locais: pedidos por aprovar, empresas por país e produtos. */
+  { labelKey: "bo.localPartners.nav", href: "/gestao/parceiros-locais", icon: <Handshake className="w-5 h-5" /> },
   /* P-06 (CTY-07) · o tutorial em PDF da Ajuda. */
   { labelKey: "bo.tutorialPdf.nav", href: "/gestao/ajuda", icon: <LifeBuoy className="w-5 h-5" /> },
 ]
@@ -154,11 +154,11 @@ const DIRECT_ISSUE_ITEM: NavItem = {
   icon: <FilePlus2 className="w-5 h-5" />,
 }
 
-/* Cars A1 · só para o parceiro de país a quem o Admin WeeFly ligou a permissão. */
-const CAR_COMPANIES_ITEM: NavItem = {
-  labelKey: "bo.cars.partnerNav",
-  href: "/agente/empresas-carros",
-  icon: <Car className="w-5 h-5" />,
+/* CAR1-00 · "Parceiros locais", para o agente de país. */
+const LOCAL_PARTNERS_ITEM: NavItem = {
+  labelKey: "bo.localPartners.nav",
+  href: "/agente/parceiros-locais",
+  icon: <Handshake className="w-5 h-5" />,
 }
 
 /* ADM-02 · o Admin do parceiro gere a equipa dele a partir do Agente. */
@@ -179,8 +179,8 @@ interface SidebarProps {
   channels?: readonly string[] | null
   /** EMD-01 · a conta é da WeeFly Global e tem a permissão "Emissão direta". */
   directIssue?: boolean
-  /** Cars A1 · o parceiro pode registar empresas de carros. */
-  carsRegistrar?: boolean
+  /** CAR1-00 · a empresa é um agente de país: pode pedir parceiros locais. */
+  localPartners?: boolean
   /** When provided, renders as a mobile drawer that can be closed. */
   onClose?: () => void
   /**
@@ -202,7 +202,7 @@ export function Sidebar({
   canManageTeam,
   channels,
   directIssue = false,
-  carsRegistrar = false,
+  localPartners = false,
   onClose,
   collapsible = false,
 }: SidebarProps) {
@@ -270,7 +270,7 @@ export function Sidebar({
             titleKey: "pro.agentTools",
             items: [
               ...(directIssue ? [DIRECT_ISSUE_ITEM] : []),
-              ...(carsRegistrar ? [CAR_COMPANIES_ITEM] : []),
+              ...(localPartners ? [LOCAL_PARTNERS_ITEM] : []),
               ...AGENT_TOOLS,
               ...(canManageTeam ? [FINANCE_ITEM, TEAM_ITEM] : []),
             ],

@@ -1,282 +1,436 @@
 /**
- * WeeFly Pro Cars · Fase A · o que os ecrãs e o servidor partilham.
+ * WeeFly Pro Cars · Fase 1 · o que o servidor e o browser partilham.
  *
- * Tipos, as quatro funções da equipa (A5) e o que cada uma pode, as regras do
- * registo (A1) e o contraste das cores da marca (A3). A autoridade é a base de
- * dados (0049) e as server actions; isto serve para o ecrã não oferecer o que
- * o servidor vai recusar.
- *
- * Sem imports de servidor.
+ * Tipos, listas fixas e as regras de um carro: o que é obrigatório, quando
+ * pode ficar público e o estado dos documentos. Sem imports de servidor.
  */
 
-export type CarRole = "admin" | "fleet" | "desk" | "reader"
-export const CAR_ROLES: readonly CarRole[] = ["admin", "fleet", "desk", "reader"]
+export const CAR_CATEGORIES = ["economy", "compact", "suv", "4x4", "van", "luxury"] as const
+export type CarCategory = (typeof CAR_CATEGORIES)[number]
+export const CAR_TRANSMISSIONS = ["manual", "automatic"] as const
+export type CarTransmission = (typeof CAR_TRANSMISSIONS)[number]
+export const CAR_FUELS = ["petrol", "diesel", "hybrid", "electric"] as const
+export type CarFuel = (typeof CAR_FUELS)[number]
+export const CAR_STATUSES = ["available", "hidden", "maintenance"] as const
+export type CarStatus = (typeof CAR_STATUSES)[number]
+export const CAR_CURRENCIES = ["CVE", "EUR", "USD"] as const
+export type CarCurrency = (typeof CAR_CURRENCIES)[number]
+export const CAR_DOC_KINDS = ["insurance", "inspection"] as const
+export type CarDocKind = (typeof CAR_DOC_KINDS)[number]
 
-export function isCarRole(value: unknown): value is CarRole {
-  return typeof value === "string" && (CAR_ROLES as readonly string[]).includes(value)
-}
-
-/** As áreas do backoffice da empresa (o menu da Fase A). */
-export type CarArea = "fleet" | "shops" | "team" | "customers" | "brand" | "company"
-export const CAR_AREAS: readonly CarArea[] = ["fleet", "shops", "team", "customers", "brand", "company"]
-
-/**
- * A5 · quem edita o quê.
- *
- *   Administrador    tudo
- *   Gestor de frota  frota e lojas
- *   Balcão           clientes
- *   Leitura          vê tudo, não edita
- */
-const EDITS: Record<CarRole, readonly CarArea[]> = {
-  admin: CAR_AREAS,
-  fleet: ["fleet", "shops"],
-  desk: ["customers"],
-  reader: [],
-}
-
-export function carCanEdit(role: CarRole, area: CarArea): boolean {
-  return EDITS[role].includes(area)
-}
-
-/** Ver: o Administrador e a Leitura veem tudo; os outros, o que editam. */
-export function carCanView(role: CarRole, area: CarArea): boolean {
-  return role === "admin" || role === "reader" || EDITS[role].includes(area)
-}
-
-export const CAR_AREA_PATH: Record<CarArea, string> = {
-  fleet: "/backoffice/frota",
-  shops: "/backoffice/lojas",
-  team: "/backoffice/equipa",
-  customers: "/backoffice/clientes",
-  brand: "/backoffice/marca",
-  company: "/backoffice/empresa",
-}
-
-/** A primeira área que a função vê: é para onde o login leva. */
-export function carHomePath(role: CarRole): string {
-  const first = CAR_AREAS.find((area) => carCanView(role, area)) ?? "fleet"
-  return CAR_AREA_PATH[first]
-}
-
-export type CarPlan = "base" | "pro" | "app"
-export const CAR_PLANS: readonly CarPlan[] = ["base", "pro", "app"]
-
-export type CarRequestStatus = "pending" | "more_docs" | "approved" | "rejected"
-
-export type CarDocKind = "commercial_registry" | "licence" | "fleet_insurance" | "contact_id" | "other"
-export const CAR_DOC_KINDS: readonly CarDocKind[] = [
-  "commercial_registry",
-  "licence",
-  "fleet_insurance",
-  "contact_id",
-  "other",
-]
-/** Os documentos sem os quais o registo não se aprova (a licença só onde o país a exige). */
-export const CAR_DOC_REQUIRED: readonly CarDocKind[] = ["commercial_registry", "fleet_insurance", "contact_id"]
-
-export const CAR_DOC_MAX_BYTES = 8 * 1024 * 1024
-export const CAR_DOC_MIME: readonly string[] = ["application/pdf", "image/png", "image/jpeg"]
+export const CAR_PHOTOS_MIN = 3
+export const CAR_PHOTOS_MAX = 12
+export const CAR_DOC_ALERT_DAYS = 30
 export const CAR_IMAGE_MAX_BYTES = 4 * 1024 * 1024
-export const CAR_IMAGE_MIME: readonly string[] = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"]
+export const CAR_PHOTO_MIME = ["image/png", "image/jpeg", "image/webp"]
 
-/** A password temporária vale 72 horas (A2). */
-export const TEMP_PASSWORD_HOURS = 72
-
-export interface CarRequestInput {
-  commercialName: string
-  legalName: string
-  nif: string
-  commercialRegistry: string
-  licenceNumber: string
-  licenceValidUntil: string
-  country: string
-  region: string
-  city: string
-  address: string
-  contactName: string
-  contactRole: string
-  contactEmail: string
-  contactPhone: string
-  publicEmail: string
-  publicPhone: string
-  publicWhatsapp: string
-  carsCount: string
-  shopsCount: string
-  desiredSlug: string
-  notes: string
-}
-
-export const EMPTY_CAR_REQUEST: CarRequestInput = {
-  commercialName: "",
-  legalName: "",
-  nif: "",
-  commercialRegistry: "",
-  licenceNumber: "",
-  licenceValidUntil: "",
-  country: "CV",
-  region: "",
-  city: "",
-  address: "",
-  contactName: "",
-  contactRole: "",
-  contactEmail: "",
-  contactPhone: "",
-  publicEmail: "",
-  publicPhone: "",
-  publicWhatsapp: "",
-  carsCount: "",
-  shopsCount: "",
-  desiredSlug: "",
-  notes: "",
-}
-
-export interface CarRequest extends CarRequestInput {
-  id: string
-  status: CarRequestStatus
-  registeredByPartner: string | null
-  registeredByPartnerName: string | null
-  registeredByEmail: string
-  decisionNote: string | null
-  decidedByEmail: string | null
-  decidedAt: string | null
-  companyId: string | null
-  createdAt: string
-}
-
-export interface CarDocument {
-  id: string
-  kind: CarDocKind
-  fileName: string
-  sizeBytes: number
-  uploadedByEmail: string
-  createdAt: string
-}
-
-export interface CarLogEntry {
-  id: string
-  action: string
-  note: string | null
-  actorEmail: string
-  createdAt: string
-}
-
-export interface CarCompany {
-  id: string
-  slug: string
-  status: "active" | "suspended"
-  suspendReason: string | null
-  plan: CarPlan | null
-  parentPartnerId: string | null
-  isDemo: boolean
-  commercialName: string
-  legalName: string | null
-  nif: string | null
-  commercialRegistry: string | null
-  licenceNumber: string | null
-  licenceValidUntil: string | null
-  country: string | null
-  region: string | null
-  city: string | null
-  address: string | null
-  contactName: string | null
-  contactRole: string | null
-  contactEmail: string | null
-  contactPhone: string | null
-  publicEmail: string | null
-  publicPhone: string | null
-  publicWhatsapp: string | null
-  logoUrl: string | null
-  iconUrl: string | null
-  coverUrl: string | null
-  colorPrimary: string
-  colorSecondary: string
-  about: string | null
-  openingHours: string | null
-  socials: CarSocials
-  defaultLocale: "pt" | "en" | "fr"
-  poweredByWeefly: boolean
-  createdAt: string
-}
-
-export const CAR_SOCIAL_KEYS = ["facebook", "instagram", "tiktok", "website"] as const
-export type CarSocialKey = (typeof CAR_SOCIAL_KEYS)[number]
-export type CarSocials = Partial<Record<CarSocialKey, string>>
+/** CAR1-00 · os produtos que uma empresa pode vender, e os que se podem pedir nesta fase. */
+export const PARTNER_PRODUCTS = ["flights", "cars", "houses", "experiences", "food"] as const
+export type PartnerProduct = (typeof PARTNER_PRODUCTS)[number]
+export const REQUESTABLE_PRODUCTS: readonly PartnerProduct[] = ["cars"]
+export const LOCAL_PARTNER_DOC_KINDS = ["commercial_registry", "licence", "insurance"] as const
+export type LocalPartnerDocKind = (typeof LOCAL_PARTNER_DOC_KINDS)[number]
+export const LOCAL_PARTNER_DOC_MIME = ["application/pdf", "image/png", "image/jpeg"]
+export const LOCAL_PARTNER_DOC_MAX_BYTES = 8 * 1024 * 1024
+export const LOCAL_PARTNER_REMINDER_DAYS = 7
+export type LocalPartnerStatus = "pending" | "more_data" | "approved" | "rejected"
 
 export interface CarShop {
   id: string
   name: string
   address: string | null
-  region: string | null
+  region: string
   phone: string | null
   openingHours: string | null
   isAirport: boolean
   active: boolean
+  cars: number
 }
 
-export interface CarStaffMember {
+export interface CarPhoto {
   id: string
-  userId: string
-  email: string
-  name: string
-  role: CarRole
-  shopIds: string[]
-  active: boolean
-  mustChangePassword: boolean
-  tempPasswordExpiresAt: string | null
-  lastLoginAt: string | null
-  createdAt: string
+  url: string
+  position: number
 }
 
-export interface CarAuditEntry {
+export interface CarDocument {
+  kind: CarDocKind
+  validUntil: string
+}
+
+export interface CarVehicle {
   id: string
-  actorEmail: string
-  action: string
-  target: string | null
-  createdAt: string
+  shopId: string
+  shopName: string
+  brand: string
+  model: string
+  year: number
+  plate: string
+  color: string | null
+  category: CarCategory
+  transmission: CarTransmission
+  fuel: CarFuel
+  seats: number
+  doors: number
+  bags: number
+  airConditioning: boolean
+  currency: CarCurrency
+  priceDay: number | null
+  minDays: number
+  deposit: number | null
+  kmUnlimited: boolean
+  kmPerDay: number | null
+  minDriverAge: number
+  status: CarStatus
+  onStorefront: boolean
+  onWeefly: boolean
+  photos: CarPhoto[]
+  documents: CarDocument[]
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-
-export function isEmail(value: string): boolean {
-  return EMAIL.test(value.trim())
+export interface CarVehicleInput {
+  shopId: string
+  brand: string
+  model: string
+  year: string
+  plate: string
+  color: string
+  category: string
+  transmission: string
+  fuel: string
+  seats: string
+  doors: string
+  bags: string
+  airConditioning: boolean
+  currency: string
+  priceDay: string
+  minDays: string
+  deposit: string
+  kmUnlimited: boolean
+  kmPerDay: string
+  minDriverAge: string
+  status: string
+  onStorefront: boolean
+  onWeefly: boolean
 }
 
-export const HEX = /^#[0-9a-fA-F]{6}$/
-
-/* ── A3 · contraste (WCAG 2.x) ────────────────────────────────────────────── */
-
-function channel(value: number): number {
-  const v = value / 255
-  return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+export const EMPTY_VEHICLE: CarVehicleInput = {
+  shopId: "",
+  brand: "",
+  model: "",
+  year: "",
+  plate: "",
+  color: "",
+  category: "economy",
+  transmission: "manual",
+  fuel: "petrol",
+  seats: "5",
+  doors: "5",
+  bags: "2",
+  airConditioning: true,
+  currency: "CVE",
+  priceDay: "",
+  minDays: "1",
+  deposit: "",
+  kmUnlimited: true,
+  kmPerDay: "",
+  minDriverAge: "21",
+  status: "hidden",
+  onStorefront: false,
+  onWeefly: false,
 }
 
-function luminance(hex: string): number {
-  const n = parseInt(hex.slice(1), 16)
-  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
+export function vehicleToInput(v: CarVehicle): CarVehicleInput {
+  return {
+    shopId: v.shopId,
+    brand: v.brand,
+    model: v.model,
+    year: String(v.year),
+    plate: v.plate,
+    color: v.color ?? "",
+    category: v.category,
+    transmission: v.transmission,
+    fuel: v.fuel,
+    seats: String(v.seats),
+    doors: String(v.doors),
+    bags: String(v.bags),
+    airConditioning: v.airConditioning,
+    currency: v.currency,
+    priceDay: v.priceDay === null ? "" : String(v.priceDay),
+    minDays: String(v.minDays),
+    deposit: v.deposit === null ? "" : String(v.deposit),
+    kmUnlimited: v.kmUnlimited,
+    kmPerDay: v.kmPerDay === null ? "" : String(v.kmPerDay),
+    minDriverAge: String(v.minDriverAge),
+    status: v.status,
+    onStorefront: v.onStorefront,
+    onWeefly: v.onWeefly,
+  }
 }
 
-/** A razão de contraste entre duas cores `#rrggbb` (1 a 21). */
-export function contrastRatio(a: string, b: string): number {
-  if (!HEX.test(a) || !HEX.test(b)) return 1
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-  return (hi + 0.05) / (lo + 0.05)
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** A matrícula como se guarda: maiúsculas, só letras e algarismos. */
+export function normalizePlate(raw: string): string {
+  return raw.toUpperCase().replace(/[^A-Z0-9]/g, "")
 }
 
-/** O texto que se lê melhor por cima de `background`: branco ou quase preto. */
-export function readableOn(background: string): "#FFFFFF" | "#0F172A" {
-  return contrastRatio(background, "#FFFFFF") >= contrastRatio(background, "#0F172A") ? "#FFFFFF" : "#0F172A"
+function int(raw: string): number | null {
+  const s = raw.trim()
+  return /^\d{1,6}$/.test(s) ? Number(s) : null
+}
+
+/** "1 500,50" ou "1500.5" → 1500.5; vazio → null; outra coisa → NaN. */
+export function money(raw: string): number | null {
+  const s = raw.trim().replace(/\s/g, "").replace(",", ".")
+  if (!s) return null
+  return /^\d{1,9}(\.\d{1,2})?$/.test(s) ? Number(s) : Number.NaN
+}
+
+export interface CarVehicleRow {
+  shop_id: string
+  brand: string
+  model: string
+  year: number
+  plate: string
+  color: string | null
+  category: CarCategory
+  transmission: CarTransmission
+  fuel: CarFuel
+  seats: number
+  doors: number
+  bags: number
+  air_conditioning: boolean
+  currency: CarCurrency
+  price_day: number | null
+  min_days: number
+  deposit: number | null
+  km_unlimited: boolean
+  km_per_day: number | null
+  min_driver_age: number
+  status: CarStatus
+  on_storefront: boolean
+  on_weefly: boolean
 }
 
 /**
- * Os avisos de contraste fraco da marca. As duas cores aparecem sobre o fundo
- * branco da montra (títulos, links, contornos, botões): abaixo de 3:1 quase
- * não se distinguem dele. O texto por cima de um botão escolhe-se sozinho
- * (`readableOn`), por isso esse nunca falha.
+ * O carro pronto a gravar, ou os campos errados. As chaves de `fields` são as
+ * de `CarVehicleInput`; o texto de cada erro é `bo.cars.fleet.errors.<campo>`.
  */
-export function brandContrastWarnings(primary: string, secondary: string): ("primary" | "secondary")[] {
-  const out: ("primary" | "secondary")[] = []
-  if (HEX.test(primary) && contrastRatio(primary, "#FFFFFF") < 3) out.push("primary")
-  if (HEX.test(secondary) && contrastRatio(secondary, "#FFFFFF") < 3) out.push("secondary")
-  return out
+export function validateVehicle(input: CarVehicleInput): { ok: true; row: CarVehicleRow } | { ok: false; fields: string[] } {
+  const fields: string[] = []
+  const bad = (name: string) => {
+    if (!fields.includes(name)) fields.push(name)
+  }
+  const inList = <T extends string>(list: readonly T[], v: string): v is T => (list as readonly string[]).includes(v)
+
+  if (!UUID.test(input.shopId)) bad("shopId")
+  const brand = input.brand.trim().slice(0, 60)
+  const model = input.model.trim().slice(0, 60)
+  if (!brand) bad("brand")
+  if (!model) bad("model")
+  const year = int(input.year)
+  if (year === null || year < 1980 || year > new Date().getFullYear() + 1) bad("year")
+  const plate = normalizePlate(input.plate)
+  if (!/^[A-Z0-9]{3,12}$/.test(plate)) bad("plate")
+  if (!inList(CAR_CATEGORIES, input.category)) bad("category")
+  if (!inList(CAR_TRANSMISSIONS, input.transmission)) bad("transmission")
+  if (!inList(CAR_FUELS, input.fuel)) bad("fuel")
+  const seats = int(input.seats)
+  if (seats === null || seats < 1 || seats > 60) bad("seats")
+  const doors = int(input.doors)
+  if (doors === null || doors < 1 || doors > 6) bad("doors")
+  const bags = int(input.bags)
+  if (bags === null || bags > 20) bad("bags")
+  if (!inList(CAR_CURRENCIES, input.currency)) bad("currency")
+  const priceDay = money(input.priceDay)
+  if (Number.isNaN(priceDay)) bad("priceDay")
+  const minDays = int(input.minDays)
+  if (minDays === null || minDays < 1 || minDays > 365) bad("minDays")
+  const deposit = money(input.deposit)
+  if (Number.isNaN(deposit)) bad("deposit")
+  const kmPerDay = input.kmUnlimited ? null : int(input.kmPerDay)
+  if (!input.kmUnlimited && (kmPerDay === null || kmPerDay < 1)) bad("kmPerDay")
+  const age = int(input.minDriverAge)
+  if (age === null || age < 16 || age > 99) bad("minDriverAge")
+  if (!inList(CAR_STATUSES, input.status)) bad("status")
+
+  if (fields.length) return { ok: false, fields }
+  return {
+    ok: true,
+    row: {
+      shop_id: input.shopId,
+      brand,
+      model,
+      year: year as number,
+      plate,
+      color: input.color.trim().slice(0, 40) || null,
+      category: input.category as CarCategory,
+      transmission: input.transmission as CarTransmission,
+      fuel: input.fuel as CarFuel,
+      seats: seats as number,
+      doors: doors as number,
+      bags: bags as number,
+      air_conditioning: input.airConditioning,
+      currency: input.currency as CarCurrency,
+      price_day: priceDay,
+      min_days: minDays as number,
+      deposit,
+      km_unlimited: input.kmUnlimited,
+      km_per_day: kmPerDay,
+      min_driver_age: age as number,
+      status: input.status as CarStatus,
+      on_storefront: input.onStorefront,
+      on_weefly: input.onWeefly,
+    },
+  }
+}
+
+export function todayIso(now = new Date()): string {
+  return now.toISOString().slice(0, 10)
+}
+
+export function isIsoDate(v: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`))
+}
+
+export type DocState = "missing" | "expired" | "expiring" | "valid"
+
+/** O estado de um documento hoje: em falta, caducado, a caducar (30 dias) ou válido. */
+export function docState(validUntil: string | null | undefined, today = todayIso()): DocState {
+  if (!validUntil) return "missing"
+  if (validUntil < today) return "expired"
+  const limit = new Date(`${today}T00:00:00Z`)
+  limit.setUTCDate(limit.getUTCDate() + CAR_DOC_ALERT_DAYS)
+  return validUntil <= limit.toISOString().slice(0, 10) ? "expiring" : "valid"
+}
+
+export function documentOf(v: Pick<CarVehicle, "documents">, kind: CarDocKind): string | null {
+  return v.documents.find((d) => d.kind === kind)?.validUntil ?? null
+}
+
+export type PublicGap = "photos" | "price" | "insurance" | "inspection" | "status"
+
+/**
+ * "Só fica público com 3 fotos, preço e documentos válidos." O que falta a
+ * este carro para aparecer numa montra; vazio quando está tudo.
+ */
+export function publicGaps(v: Pick<CarVehicle, "photos" | "priceDay" | "documents" | "status">, today = todayIso()): PublicGap[] {
+  const gaps: PublicGap[] = []
+  if (v.status !== "available") gaps.push("status")
+  if (v.photos.length < CAR_PHOTOS_MIN) gaps.push("photos")
+  if (!v.priceDay || v.priceDay <= 0) gaps.push("price")
+  for (const kind of CAR_DOC_KINDS) {
+    const state = docState(documentOf(v, kind), today)
+    if (state === "missing" || state === "expired") gaps.push(kind)
+  }
+  return gaps
+}
+
+export function vehicleName(v: { brand: string; model: string }): string {
+  return `${v.brand} ${v.model}`.trim()
+}
+
+export function formatMoney(amount: number, currency: string, localeTag = "pt-PT"): string {
+  const digits = Number.isInteger(amount) ? 0 : 2
+  const n = new Intl.NumberFormat(localeTag, { minimumFractionDigits: digits, maximumFractionDigits: 2 }).format(amount)
+  return currency === "EUR" ? `${n} €` : currency === "USD" ? `$ ${n}` : `${n} ${currency}`
+}
+
+/** Só algarismos, para `wa.me/<número>`. */
+export function whatsappNumber(raw: string | null | undefined): string | null {
+  const digits = (raw ?? "").replace(/\D/g, "")
+  return digits.length >= 7 ? digits : null
+}
+
+export function whatsappLink(number: string | null | undefined, text: string): string | null {
+  const n = whatsappNumber(number)
+  return n ? `https://wa.me/${n}?text=${encodeURIComponent(text)}` : null
+}
+
+// ── o carro público e os filtros ─────────────────────────────────────────────
+
+export interface PublicCar {
+  id: string
+  partnerId: string
+  partnerSlug: string
+  partnerName: string
+  partnerCountry: string | null
+  brand: string
+  model: string
+  year: number
+  color: string | null
+  category: CarCategory
+  transmission: CarTransmission
+  fuel: CarFuel
+  seats: number
+  doors: number
+  bags: number
+  airConditioning: boolean
+  currency: string
+  priceDay: number
+  minDays: number
+  deposit: number | null
+  kmUnlimited: boolean
+  kmPerDay: number | null
+  minDriverAge: number
+  shopName: string
+  shopRegion: string
+  shopIsAirport: boolean
+  photos: string[]
+  /** O contacto da empresa: o da montra, ou o da empresa. */
+  whatsapp: string | null
+  phone: string | null
+}
+
+export interface CarFilters {
+  country: string
+  city: string
+  category: string
+  transmission: string
+  seats: string
+  priceMax: string
+}
+
+export function readCarFilters(params: Record<string, string | string[] | undefined>): CarFilters {
+  const one = (k: string) => {
+    const v = params[k]
+    return (Array.isArray(v) ? v[0] : v ?? "").trim().slice(0, 60)
+  }
+  return {
+    country: one("pais").toUpperCase(),
+    city: one("cidade"),
+    category: one("categoria"),
+    transmission: one("transmissao"),
+    seats: one("lugares"),
+    priceMax: one("preco"),
+  }
+}
+
+export function matchesCarFilters(car: PublicCar, f: CarFilters): boolean {
+  if (f.country && (car.partnerCountry ?? "") !== f.country) return false
+  if (f.city && car.shopRegion.toLowerCase() !== f.city.toLowerCase()) return false
+  if (f.category && car.category !== f.category) return false
+  if (f.transmission && car.transmission !== f.transmission) return false
+  const seats = Number(f.seats)
+  if (f.seats && Number.isFinite(seats) && car.seats < seats) return false
+  const max = Number(f.priceMax)
+  if (f.priceMax && Number.isFinite(max) && max > 0 && car.priceDay > max) return false
+  return true
+}
+
+/** A referência curta de um carro, para a mensagem de WhatsApp (D-2). */
+export function carReference(id: string): string {
+  return `WFC-${id.replace(/-/g, "").slice(0, 6).toUpperCase()}`
+}
+
+/** Preto ou branco, o que se lê melhor por cima desta cor. */
+export function readableOn(hex: string): "#0F172A" | "#FFFFFF" {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
+  if (!m) return "#FFFFFF"
+  const [r, g, b] = [m[1], m[2], m[3]].map((h) => {
+    const c = parseInt(h, 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? "#0F172A" : "#FFFFFF"
 }

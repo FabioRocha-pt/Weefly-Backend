@@ -2,8 +2,7 @@
 
 /**
  * WeeFly Pro Cars · as peças pequenas que os ecrãs partilham: o estado de uma
- * ação, o telefone (componente E9) e a caixa que mostra uma password
- * temporária uma única vez.
+ * ação e o telefone (componente E9).
  */
 
 import { useState, useTransition } from "react"
@@ -80,63 +79,6 @@ export function CarPhone({
         disabled={disabled}
         localeTag={LOCALE_TAGS[locale]}
       />
-    </div>
-  )
-}
-
-export interface ShownCredentials {
-  email: string
-  password: string | null
-  expiresAt: string | null
-  url?: string
-}
-
-/** A password temporária aparece aqui uma vez: quem convidou entrega-a por outro canal. */
-export function CredentialsBox({ credentials }: { credentials: ShownCredentials }) {
-  const { t, locale, timeZone } = useI18n()
-  const [copied, setCopied] = useState(false)
-  if (!credentials.password) {
-    return (
-      <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900" role="status">
-        {t("bo.cars.credentials.existing", { email: credentials.email })}
-      </div>
-    )
-  }
-  const until = credentials.expiresAt
-    ? new Intl.DateTimeFormat(LOCALE_TAGS[locale], { dateStyle: "medium", timeStyle: "short", timeZone }).format(
-        new Date(credentials.expiresAt)
-      )
-    : ""
-  return (
-    <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm space-y-2" role="status">
-      <p className="font-semibold text-amber-900">{t("bo.cars.credentials.title")}</p>
-      <p className="text-amber-900">{t("bo.cars.credentials.body", { until })}</p>
-      <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-slate-900">
-        {credentials.url && (
-          <>
-            <dt className="text-slate-500">{t("bo.cars.credentials.url")}</dt>
-            <dd className="break-all">{credentials.url}</dd>
-          </>
-        )}
-        <dt className="text-slate-500">{t("bo.cars.credentials.email")}</dt>
-        <dd className="break-all">{credentials.email}</dd>
-        <dt className="text-slate-500">{t("bo.cars.credentials.password")}</dt>
-        <dd className="font-mono text-base tracking-wide select-all">{credentials.password}</dd>
-      </dl>
-      <button
-        type="button"
-        className="min-h-[44px] rounded-lg border border-amber-400 bg-white px-3 text-sm font-semibold text-amber-900"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(credentials.password ?? "")
-            setCopied(true)
-          } catch {
-            setCopied(false)
-          }
-        }}
-      >
-        {copied ? t("bo.cars.credentials.copied") : t("bo.cars.credentials.copy")}
-      </button>
     </div>
   )
 }

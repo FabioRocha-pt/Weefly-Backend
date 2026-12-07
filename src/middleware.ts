@@ -23,17 +23,24 @@ function notFound(request: NextRequest): NextResponse {
   return withRobots(NextResponse.rewrite(url, { status: 404 }), false)
 }
 
-/** `?lang=fr` fixa o idioma no cookie (ver a nota no fim do `middleware`). */
-function withLang(request: NextRequest, response: NextResponse): NextResponse {
+/**
+ * CAR1-05 · o seletor de língua das páginas públicas de carros (`?lang=fr`).
+ * Guarda a língua no cookie e volta a abrir o mesmo endereço sem o `lang`: a
+ * página lê a língua do cookie do pedido, e sem este passo só mudava na
+ * navegação seguinte.
+ */
+function carsLanguage(request: NextRequest): NextResponse | null {
   const requested = request.nextUrl.searchParams.get("lang")
-  if (isLocale(requested) && request.cookies.get(LOCALE_COOKIE)?.value !== requested) {
-    response.cookies.set(LOCALE_COOKIE, requested, {
-      path: "/",
-      maxAge: LOCALE_COOKIE_MAX_AGE,
-      sameSite: "lax",
-    })
-  }
-  return response
+  if (!isLocale(requested)) return null
+  const url = request.nextUrl.clone()
+  url.searchParams.delete("lang")
+  const response = NextResponse.redirect(url, 307)
+  response.cookies.set(LOCALE_COOKIE, requested, {
+    path: "/",
+    maxAge: LOCALE_COOKIE_MAX_AGE,
+    sameSite: "lax",
+  })
+  return withRobots(response, false)
 }
 
 export async function middleware(request: NextRequest) {
@@ -74,19 +81,15 @@ export async function middleware(request: NextRequest) {
       url.search = ""
       return withRobots(NextResponse.rewrite(url, { status: 404 }), false)
     }
-    /* Cars A3/A4 · o subdomínio de uma empresa de aluguer de carros: a montra
-       em `/` e o backoffice em `/backoffice`. Mais nada deste servidor existe
-       nesse endereço (nem o price checker, nem o login do WeeFly Pro). */
-    if (tenant === "cars") {
-      if (path === "/") {
-        const url = request.nextUrl.clone()
-        url.pathname = "/montra"
-        return withRobots(withLang(request, NextResponse.rewrite(url)), false)
-      }
-      if (path === "/backoffice" || path.startsWith("/backoffice/")) {
-        return withRobots(withLang(request, await updateSession(request)), false)
-      }
-      return notFound(request)
+    /* CAR1-05 · a montra de carros de uma empresa: `/carros` e `/carros/<id>`
+       no endereço dela. Só o front office público; o backoffice é sempre o de
+       `pro.weefly.africa`. A página responde 404 se a empresa não ligou a montra. */
+    if (path === "/carros" || path === "/carros/" || /^\/carros\/[0-9a-f-]{36}$/i.test(path) || (path === "/" && tenant === "cars")) {
+      const language = carsLanguage(request)
+      if (language) return language
+      const url = request.nextUrl.clone()
+      url.pathname = path === "/" || path === "/carros" || path === "/carros/" ? "/montra" : `/montra${path}`
+      return withRobots(NextResponse.rewrite(url), false)
     }
     /* `<empresa>.weefly.africa` abre o price checker; `/admin` é o mesmo
        backoffice de `pro.weefly.africa` (decisão Q2), com a marca dela. */
@@ -103,10 +106,14 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  /* Cars · fora do subdomínio de uma empresa de carros, o backoffice dela e a
-     montra não existem. */
-  if (path === "/backoffice" || path.startsWith("/backoffice/") || path === "/montra" || path.startsWith("/montra/")) {
+  /* CAR1-05 · a montra só existe pelo `/carros` do endereço da empresa. */
+  if (path === "/montra" || path.startsWith("/montra/")) {
     return notFound(request)
+  }
+
+  /* CAR1-06 · `/carros`: os carros "Na WeeFly" de todas as empresas. Público, sem sessão. */
+  if (path === "/carros" || path.startsWith("/carros/")) {
+    return carsLanguage(request) ?? withRobots(NextResponse.next(), false)
   }
 
   /* O /pc passa aqui só pela verificação do endereço: a autorização do cliente

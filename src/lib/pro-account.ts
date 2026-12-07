@@ -334,6 +334,10 @@ export function agentMenuState(account: ProAccount, menu: AgentMenu): ModuleStat
     ? account.partner.agentMenus.includes(menu)
     : /* Base antiga: só existe a WeeFly, que vê os cinco. */ account.legacy)
   if (!enabled) return "hidden"
+  /* CAR1-02 · com o produto Carros ligado, o menu abre o módulo (Frota · Lojas
+     · Montra). A WeeFly Global não aluga carros: nela o menu continua em
+     "Brevemente", como estava. */
+  if (menu === "cars") return account.partner && !account.partner.isOperator ? "open" : "soon"
   return MENUS_WITH_CONTENT.includes(menu) ? "open" : "soon"
 }
 
