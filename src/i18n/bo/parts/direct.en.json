@@ -171,6 +171,7 @@
       "problems": {
         "clientName": "The client's name is missing.",
         "clientEmail": "A valid client email is missing.",
+        "clientPhone": "A valid client phone number is missing.",
         "noPassengers": "At least one passenger is required.",
         "passengerName": "Passenger {n}: first or last name missing.",
         "passengerBirth": "Passenger {n}: date of birth missing.",

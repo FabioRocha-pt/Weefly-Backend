@@ -434,7 +434,7 @@ function documentName(last: string, first: string): string {
  * Os dados do bilhete a partir do rascunho, para o mesmo `renderTicketPdf` da
  * emissão normal (TKT-01). O que o cliente vai receber sai das tabelas do
  * pedido depois de emitir; isto monta os mesmos campos antes de o pedido
- * existir. Só a referência é que ainda não há: o documento diz "PREVIA".
+ * existir. Só a referência é que ainda não há: o documento diz "PRÉVIA".
  */
 export async function previewTicketData(issue: DirectIssue): Promise<TicketData> {
   await loadAirlines()
@@ -518,7 +518,7 @@ export async function previewTicketData(issue: DirectIssue): Promise<TicketData>
     : null
   const link = caseClientUrl(issue.caseToken ?? "previa", linkPartner)
   const issuing = segments[0]?.carrierCode ?? null
-  const reference = issue.reference ?? "PREVIA"
+  const reference = issue.reference ?? "PRÉVIA"
 
   return {
     caseId: issue.caseId ?? "preview",

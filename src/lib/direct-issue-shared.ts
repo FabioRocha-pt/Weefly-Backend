@@ -293,6 +293,7 @@ export interface DirectProblem {
   code:
     | "clientName"
     | "clientEmail"
+    | "clientPhone"
     | "noPassengers"
     | "passengerName"
     | "passengerBirth"
@@ -332,6 +333,8 @@ export function directProblems(
 
   if (p.client.name.length < 2) out.push({ code: "clientName" })
   if (!EMAIL.test(p.client.email)) out.push({ code: "clientEmail" })
+  /* Decisão do Ivandro (7 dez): cada cliente fica sempre com telefone e email. */
+  if (!/^\+[1-9]\d{6,14}$/.test(p.client.phoneE164)) out.push({ code: "clientPhone" })
 
   if (!/^[A-Z0-9]{6}$/.test(p.pnr)) out.push({ code: "pnr" })
 

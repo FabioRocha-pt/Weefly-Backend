@@ -438,6 +438,8 @@ export function DirectIssueForm({
               }}
               countryLabel={t("bo.direct.form.phoneCountry")}
               invalidText={t("bo.direct.form.phoneInvalid")}
+              forceError={has("clientPhone")}
+              required
               localeTag={tag}
             />
           </div>

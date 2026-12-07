@@ -171,6 +171,7 @@
       "problems": {
         "clientName": "Falta o nome do cliente.",
         "clientEmail": "Falta um email válido do cliente.",
+        "clientPhone": "Falta um telefone válido do cliente.",
         "noPassengers": "Falta pelo menos um passageiro.",
         "passengerName": "Passageiro {n}: falta o nome ou o apelido.",
         "passengerBirth": "Passageiro {n}: falta a data de nascimento.",
