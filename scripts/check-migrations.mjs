@@ -112,6 +112,8 @@ const CHECKS = [
   { migration: "0047", table: "channel_requests", column: "status", need: "P-05 · pedir o canal Ministérios" },
   { migration: "0048", table: "bo_allowlist", column: "direct_issue", need: "EMD-01 · a permissão Emissão direta" },
   { migration: "0048", table: "direct_issues", column: "payment_status", need: "EMD-04 · as emissões diretas" },
+  { migration: "0049", table: "partners", column: "cars_registrar", need: "Cars A1 · o parceiro pode registar empresas de carros" },
+  { migration: "0049", table: "car_staff", column: "must_change_password", need: "Cars A2 a A6 · empresas de carros, equipa e lojas" },
 ]
 
 /* O PostgREST devolve PGRST205 quando não conhece a tabela e o código do

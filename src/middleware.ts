@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { updateSession } from "@/utils/supabase/middleware"
 import { hostAllowed, servedHosts } from "@/lib/served-hosts"
 import { classifyHost, isIndexablePath } from "@/lib/site-host"
-import { partnerExists } from "@/lib/partner-exists"
+import { siteTenant } from "@/lib/cars/site-tenant"
 import {
   LOCALE_COOKIE,
   LOCALE_COOKIE_MAX_AGE,
@@ -12,6 +12,27 @@ import {
 /** SEO-03 · tudo é `noindex`, menos a página inicial do price checker. */
 function withRobots(response: NextResponse, indexable: boolean): NextResponse {
   if (!indexable) response.headers.set("X-Robots-Tag", "noindex, nofollow")
+  return response
+}
+
+/** Um endereço que não existe aqui: a página 404 da aplicação. */
+function notFound(request: NextRequest): NextResponse {
+  const url = request.nextUrl.clone()
+  url.pathname = "/_nao-existe"
+  url.search = ""
+  return withRobots(NextResponse.rewrite(url, { status: 404 }), false)
+}
+
+/** `?lang=fr` fixa o idioma no cookie (ver a nota no fim do `middleware`). */
+function withLang(request: NextRequest, response: NextResponse): NextResponse {
+  const requested = request.nextUrl.searchParams.get("lang")
+  if (isLocale(requested) && request.cookies.get(LOCALE_COOKIE)?.value !== requested) {
+    response.cookies.set(LOCALE_COOKIE, requested, {
+      path: "/",
+      maxAge: LOCALE_COOKIE_MAX_AGE,
+      sameSite: "lax",
+    })
+  }
   return response
 }
 
@@ -46,11 +67,26 @@ export async function middleware(request: NextRequest) {
   if (site.kind === "partner" && site.slug) {
     /* Empresa inexistente → "não encontrado" com a marca WeeFly, nunca um
        erro técnico nem o price checker de outra empresa. */
-    if (!(await partnerExists(site.slug))) {
+    const tenant = await siteTenant(site.slug)
+    if (tenant === "none") {
       const url = request.nextUrl.clone()
       url.pathname = "/empresa-inexistente"
       url.search = ""
       return withRobots(NextResponse.rewrite(url, { status: 404 }), false)
+    }
+    /* Cars A3/A4 · o subdomínio de uma empresa de aluguer de carros: a montra
+       em `/` e o backoffice em `/backoffice`. Mais nada deste servidor existe
+       nesse endereço (nem o price checker, nem o login do WeeFly Pro). */
+    if (tenant === "cars") {
+      if (path === "/") {
+        const url = request.nextUrl.clone()
+        url.pathname = "/montra"
+        return withRobots(withLang(request, NextResponse.rewrite(url)), false)
+      }
+      if (path === "/backoffice" || path.startsWith("/backoffice/")) {
+        return withRobots(withLang(request, await updateSession(request)), false)
+      }
+      return notFound(request)
     }
     /* `<empresa>.weefly.africa` abre o price checker; `/admin` é o mesmo
        backoffice de `pro.weefly.africa` (decisão Q2), com a marca dela. */
@@ -65,6 +101,12 @@ export async function middleware(request: NextRequest) {
       url.search = ""
       return withRobots(NextResponse.redirect(url), false)
     }
+  }
+
+  /* Cars · fora do subdomínio de uma empresa de carros, o backoffice dela e a
+     montra não existem. */
+  if (path === "/backoffice" || path.startsWith("/backoffice/") || path === "/montra" || path.startsWith("/montra/")) {
+    return notFound(request)
   }
 
   /* O /pc passa aqui só pela verificação do endereço: a autorização do cliente
