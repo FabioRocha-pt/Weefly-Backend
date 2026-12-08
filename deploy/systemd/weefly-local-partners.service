@@ -1,0 +1,20 @@
+# CAR1-00 · o lembrete dos pedidos de parceiro local parados há 7 dias, uma vez por dia.
+#
+# A repetição é este timer; quem decide a quem lembrar é a rota
+# (`/api/cron/local-partners`), que marca `reminded_at` em cada pedido.
+#
+#   sudo cp deploy/systemd/weefly-local-partners.* /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now weefly-local-partners.timer
+#
+# Usa o mesmo ficheiro do token do `weefly-pc-expire` (/etc/weefly/pc-cron.env).
+
+[Unit]
+Description=WeeFly: lembrete dos pedidos de parceiro local por decidir (CAR1-00), uma vez por dia
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/weefly/pc-cron.env
+ExecStart=/usr/bin/curl -fsS -o /dev/null -H "Authorization: Bearer ${PC_CRON_TOKEN}" https://pro.weefly.africa/api/cron/local-partners
