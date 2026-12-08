@@ -70,14 +70,17 @@ Por ordem, no ramo `update/2026-12-06-entrega`:
 | Commit | Conteúdo | Estado |
 |---|---|---|
 | `6ae21c4` | Entrega de 6 de dezembro: correções, Eventos VIP, Emissão direta | Em produção, no `main` |
-| `3ed003e` | Emissão direta: telefone do cliente obrigatório e "PRÉVIA" | No GitHub, por publicar |
+| `3ed003e` | Emissão direta: telefone do cliente obrigatório e "PRÉVIA" | Em produção desde 8 de dezembro |
 | `93350b1` | Carros, Fase A (parte 1) | No GitHub; substituído pelo commit seguinte |
-| `a9ac331` | Carros, Fase 1 simplificada (CAR1-00 a CAR1-07) | No GitHub, por publicar |
-| (por commitar a 8 dez) | Respostas do Ivandro de 8 de dezembro: "Pedir acesso", parceiros locais só para o administrador, etiquetas de serviço nas Finanças | Só local, testado no ambiente local |
+| `a9ac331` | Carros, Fase 1 simplificada (CAR1-00 a CAR1-07) | Em produção desde 8 de dezembro |
+| `fc56c3a` | Respostas do Ivandro de 8 de dezembro: "Pedir acesso", parceiros locais só para o administrador, etiquetas de serviço nas Finanças | Em produção desde 8 de dezembro |
+| `80873a0` | Tarefa diária do lembrete dos parceiros locais (`deploy/systemd/weefly-local-partners.*`) | Instalada no servidor a 8 de dezembro |
+
+**Publicação de 8 de dezembro:** cópia de segurança em `../backups/weefly-prod-2026-12-08-antes-cars-fase1.dump`, migração `0049` aplicada em produção, código publicado (o servidor está no ramo `update/2026-12-06-entrega`; a compilação anterior ficou em `.next.antes-cars`). Empresa de demonstração em produção: `carros-exemplo-cv` (fictícia, `is_test`, por isso não entra em `pro.weefly.africa/carros`), com 5 carros e fotos de exemplo, em `https://carros-exemplo-cv.weefly.africa/carros`. Ainda sem utilizador: o convite faz-se no Admin.
 
 O que o `a9ac331` trouxe:
 
-- **Migração** `supabase/migrations/0049_cars_fase1.sql`: tabelas `local_partner_requests`, `local_partner_documents`, `local_partner_log`, `car_shops`, `car_vehicles`, `car_vehicle_photos`, `car_vehicle_documents`, `car_storefronts`; vista `car_public`; dois buckets; campo `partners.is_test`. Aplicada só na base local.
+- **Migração** `supabase/migrations/0049_cars_fase1.sql`: tabelas `local_partner_requests`, `local_partner_documents`, `local_partner_log`, `car_shops`, `car_vehicles`, `car_vehicle_photos`, `car_vehicle_documents`, `car_storefronts`; vista `car_public`; dois buckets; campo `partners.is_test`. Aplicada na base local e, a 8 de dezembro, em produção.
 - **Código novo:** `src/lib/cars/`, `src/actions/cars.ts`, `src/actions/local-partners.ts`, `src/components/cars/`, `src/lib/emails/local-partners.ts`, páginas em `src/app/(dashboard)/agente/carros`, `src/app/(dashboard)/agente/parceiros-locais`, `src/app/(dashboard)/gestao/parceiros-locais`, `src/app/montra`, `src/app/carros`, e a rota `src/app/api/cron/local-partners`.
 - **Ficheiros existentes alterados:** `src/middleware.ts`, `src/lib/pro-account.ts`, `src/components/dashboard/sidebar.tsx`, `src/components/dashboard/dashboard-shell.tsx`, `src/app/(dashboard)/layout.tsx`, `src/app/layout.tsx`, `src/app/(bo)/admin/price-checker/layout.tsx`, `scripts/check-migrations.mjs`, `src/i18n/bo/parts/cars.{pt,en,fr}.json`.
 - **Retirado:** todo o código da Fase A (`src/app/backoffice`, as migrações `0049_cars_companies.sql` e `0050_cars_fleet.sql`, e os ficheiros antigos de `src/lib/cars`, `src/actions` e `src/components/cars`).
@@ -91,17 +94,15 @@ Documentos fora do repositório, em `C:\Users\fapir\Downloads`: `WeeFly_Relatori
 
 À espera de decisão do Fábio ou do Ivandro:
 
-- Publicar a correção da Emissão direta (`3ed003e`) e, mais tarde, o Carros (cópia de segurança, migração 0049 à mão, código, tarefa diária).
-- Commit, push e publicação das respostas do Ivandro de 8 de dezembro (o Ivandro disse para publicar direto na AWS, sem base de dados de testes online; falta a ordem do Fábio).
+- Convidar o Ivandro para a empresa `carros-exemplo-cv` (um Admin WeeFly, em Gestão → Utilizadores): só assim se confirma o email de convite em produção.
+- Ivandro: se "Pedir acesso" deve passar a ser um pedido registado na plataforma, e se quer etiquetas de serviço noutros menus além das Finanças.
 - O ficheiro apagado `src/app/(onboarding)/criar-empresa/layout.tsx`: apagar de vez ou repor.
 
 Trabalho por fazer:
 
-- Repetir os testes de fecho na base de dados de testes online, quando houver acesso a esse projeto Supabase.
-- Tarefa diária no servidor a chamar `/api/cron/local-partners` (lembrete dos 7 dias).
+- Os testes de fecho com sessão iniciada não foram repetidos em produção (não há contas de teste lá); em produção foram vistas as páginas públicas.
 - Confirmar os emails do Carros (convite, decisões, lembrete): não foram verificados porque o ambiente local não envia email.
 - Domínio próprio da montra: existe só o campo `car_storefronts.custom_domain`.
-- Criar a empresa de demonstração "Carros Exemplo CV" em produção, depois de publicar.
 - Os ecrãs do Concierge para Eventos VIP (proposta, pagamento, emissão) não foram testados no browser.
 - Dois defeitos antigos por investigar: aviso de hidratação no componente `PhoneField`, e "Origem do contacto —" na página de resultado da Emissão direta.
 
@@ -152,7 +153,7 @@ O servidor e o processo estão descritos em `docs/deploy-ec2.md` e `WeeFly_Migra
 3. No servidor (EC2, utilizador `ubuntu`, aplicação em `/var/www/concierge`, processo PM2 `weefly-concierge`, nunca com `sudo pm2`): `git fetch` e checkout, `npm run build`, `pm2 reload weefly-concierge --update-env`, `pm2 save`.
 4. Verificações com `curl` no servidor precisam do cabeçalho `Host: pro.weefly.africa`.
 
-5. **Subdomínio novo de uma empresa** (nota de outubro de 2026, a confirmar no servidor): o certificado não é wildcard. Cada `<empresa>.weefly.africa` novo obriga a reemitir o certificado `weefly-pro` com o `certbot`, listando **todos** os nomes já existentes mais o novo. Sem isso, a montra de uma empresa de carros nova não abre em HTTPS. A configuração do NGINX em uso é `/etc/nginx/sites-available/weefly-pro.conf`, não a de `deploy/nginx` do repositório. O DNS de `weefly.africa` está na GoDaddy, gerido por terceiros; o domínio raiz está noutro servidor.
+5. **Subdomínio novo de uma empresa** (confirmado no servidor a 8 de dezembro; o DNS e o NGINX já aceitam qualquer `<empresa>.weefly.africa`, só falta o certificado; comando: `sudo certbot certonly --webroot -w /var/www/letsencrypt --cert-name weefly-pro --expand -n -d …` com todos os nomes, e depois `sudo systemctl reload nginx`; hoje o certificado cobre `pro`, `alo`, `mz` e `carros-exemplo-cv`; `empresateste1` não está lá): o certificado não é wildcard. Cada `<empresa>.weefly.africa` novo obriga a reemitir o certificado `weefly-pro` com o `certbot`, listando **todos** os nomes já existentes mais o novo. Sem isso, a montra de uma empresa de carros nova não abre em HTTPS. A configuração do NGINX em uso é `/etc/nginx/sites-available/weefly-pro.conf`, não a de `deploy/nginx` do repositório. O DNS de `weefly.africa` está na GoDaddy, gerido por terceiros; o domínio raiz está noutro servidor.
 
 A chave SSH e as credenciais ficam com o Fábio. Consultas a produção, quando forem mesmo precisas, só de leitura (transação com `default_transaction_read_only=on`).
 
