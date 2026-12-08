@@ -1854,6 +1854,18 @@
       "food": "Restaurants et repas."
     },
     "menuSoonBody": "Ce menu est activé pour votre entreprise, mais son contenu n'est pas encore disponible.",
+    "requestAccess": "Demander l'accès",
+    "access": {
+      "body": "Le service {service} existe dans WeeFly Pro, mais il n'est pas encore ouvert pour votre entreprise.",
+      "howTitle": "Comment demander l'accès",
+      "step1": "La demande est faite par l'administrateur de votre entreprise.",
+      "step2": "L'administrateur demande le service {service} à l'Admin WeeFly, avec le nom de l'entreprise et le pays où elle va opérer.",
+      "step3": "L'Admin WeeFly ouvre le service. Dès lors, {service} apparaît ouvert dans ce menu.",
+      "cta": "Demander l'accès par e-mail",
+      "notAdmin": "Vous n'êtes pas administrateur de cette entreprise. Demandez à l'administrateur de votre entreprise de faire la demande.",
+      "contact": "Contact de l'Admin WeeFly : {email}",
+      "mailSubject": "Demande d'accès au service {service} · {company}"
+    },
     "walletEmpty": "Le portefeuille affichera les montants de votre entreprise. Rien à afficher pour l'instant.",
     "clientsEmpty": "Pas encore de clients. Ils apparaîtront ici dès la première demande.",
     "clientsNoAccess": "La liste des clients n'est pas encore disponible pour ce compte.",

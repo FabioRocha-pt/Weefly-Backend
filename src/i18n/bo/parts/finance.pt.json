@@ -63,6 +63,14 @@
         "commissionRate": "Taxa de comissão",
         "commission": "Comissão WeeFly",
         "issuedBy": "Emitida por"
+      },
+      "services": {
+        "tabsLabel": "Serviço",
+        "concierge": "Concierge",
+        "empty": "Ainda não há movimentos de {service}. Os valores deste serviço aparecem aqui quando houver reservas pagas.",
+        "noAccess": "O serviço {service} não está aberto para a sua empresa.",
+        "noAccessLink": "Como pedir acesso",
+        "soon": "O serviço {service} ainda não está disponível."
       }
     }
   }

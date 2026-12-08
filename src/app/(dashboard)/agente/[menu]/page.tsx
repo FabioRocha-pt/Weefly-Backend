@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation"
 import { Car, Home, Lock, Sparkles, UtensilsCrossed } from "lucide-react"
 
 import { SectionPlaceholder } from "@/components/dashboard/section-placeholder"
+import { ServiceAccessRequest } from "@/components/dashboard/service-access-request"
 import { AGENT_MENU_HREF } from "@/lib/pro-menus"
 import { agentMenuState, getProAccount, type AgentMenu } from "@/lib/pro-account"
 import { getBoI18n } from "@/i18n/bo-server"
@@ -37,12 +38,14 @@ export default async function AgentMenuPage({ params }: { params: { menu: string
 
   const state = agentMenuState(account, menu)
   if (state === "hidden") notFound()
-  if (menu === "flights" || state === "open") redirect(AGENT_MENU_HREF[menu])
+  if (state === "open" || (menu === "flights" && state !== "request")) redirect(AGENT_MENU_HREF[menu])
 
   const { t } = await getBoI18n()
+  /* O serviço existe mas não está aberto para a empresa: como pedir acesso. */
+  if (state === "request") return <ServiceAccessRequest menu={menu} account={account} t={t} />
   return (
     <SectionPlaceholder
-      icon={ICON[menu] ?? <Lock className="w-8 h-8 text-slate-400" />}
+      icon={(menu === "flights" ? null : ICON[menu]) ?? <Lock className="w-8 h-8 text-slate-400" />}
       title={`${t(`pro.menu.${menu}`)} · ${t("pro.soon")}`}
       description={t("pro.menuSoonBody")}
     />

@@ -1854,6 +1854,18 @@
       "food": "Restaurants and meals."
     },
     "menuSoonBody": "This menu is enabled for your company, but its content is not available yet.",
+    "requestAccess": "Request access",
+    "access": {
+      "body": "The {service} service exists in WeeFly Pro, but it is not open for your company yet.",
+      "howTitle": "How to request access",
+      "step1": "The request is made by your company's administrator.",
+      "step2": "The administrator asks the WeeFly Admin for the {service} service, with the company name and the country where it will operate.",
+      "step3": "The WeeFly Admin opens the service. From then on, {service} shows as open in this menu.",
+      "cta": "Request access by email",
+      "notAdmin": "You are not an administrator of this company. Ask your company's administrator to request access.",
+      "contact": "WeeFly Admin contact: {email}",
+      "mailSubject": "Access request for the {service} service · {company}"
+    },
     "walletEmpty": "The wallet will show your company's figures. There is nothing to show yet.",
     "clientsEmpty": "No clients yet. They appear here as soon as the first request comes in.",
     "clientsNoAccess": "The client list is not available for this account yet.",

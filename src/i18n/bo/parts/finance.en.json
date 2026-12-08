@@ -63,6 +63,14 @@
         "commissionRate": "Commission rate",
         "commission": "WeeFly commission",
         "issuedBy": "Issued by"
+      },
+      "services": {
+        "tabsLabel": "Service",
+        "concierge": "Concierge",
+        "empty": "There are no {service} transactions yet. This service's figures show here once there are paid bookings.",
+        "noAccess": "The {service} service is not open for your company.",
+        "noAccessLink": "How to request access",
+        "soon": "The {service} service is not available yet."
       }
     }
   }

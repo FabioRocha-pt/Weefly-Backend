@@ -72,7 +72,8 @@ Por ordem, no ramo `update/2026-12-06-entrega`:
 | `6ae21c4` | Entrega de 6 de dezembro: correções, Eventos VIP, Emissão direta | Em produção, no `main` |
 | `3ed003e` | Emissão direta: telefone do cliente obrigatório e "PRÉVIA" | No GitHub, por publicar |
 | `93350b1` | Carros, Fase A (parte 1) | No GitHub; substituído pelo commit seguinte |
-| `a9ac331` | Carros, Fase 1 simplificada (CAR1-00 a CAR1-07) | Só local: sem push, por publicar |
+| `a9ac331` | Carros, Fase 1 simplificada (CAR1-00 a CAR1-07) | No GitHub, por publicar |
+| (por commitar a 8 dez) | Respostas do Ivandro de 8 de dezembro: "Pedir acesso", parceiros locais só para o administrador, etiquetas de serviço nas Finanças | Só local, testado no ambiente local |
 
 O que o `a9ac331` trouxe:
 
@@ -82,7 +83,7 @@ O que o `a9ac331` trouxe:
 - **Retirado:** todo o código da Fase A (`src/app/backoffice`, as migrações `0049_cars_companies.sql` e `0050_cars_fleet.sql`, e os ficheiros antigos de `src/lib/cars`, `src/actions` e `src/components/cars`).
 - **Teste:** `supabase/tests/test_cars_fase1.sql` (25 verificações, a passar na base local).
 
-Como funciona o Carros, em resumo: uma empresa de carros é uma linha em `partners` com `cars` em `agent_menus`. O agente de país cria um pedido de parceiro local; o Admin WeeFly aprova, recusa ou pede mais dados. Um carro só é público com 3 fotos, preço por dia, seguro e inspeção válidos e estado Disponível (regra na vista `car_public`). Na WeeFly Global o menu Carros fica sempre em "Brevemente".
+Como funciona o Carros, em resumo: uma empresa de carros é uma linha em `partners` com `cars` em `agent_menus`. O agente de país cria um pedido de parceiro local; o Admin WeeFly aprova, recusa ou pede mais dados. Um carro só é público com 3 fotos, preço por dia, seguro e inspeção válidos e estado Disponível (regra na vista `car_public`). Na WeeFly Global, e em qualquer empresa sem o serviço aberto, o menu Carros aparece com "Pedir acesso".
 
 Documentos fora do repositório, em `C:\Users\fapir\Downloads`: `WeeFly_Relatorio_Cars_Fase1_7Dez2026.md` (uma linha por ID e os testes de fecho) e três tutoriais em PDF (Eventos VIP, Emissão direta, Carros Fase 1).
 
@@ -90,9 +91,8 @@ Documentos fora do repositório, em `C:\Users\fapir\Downloads`: `WeeFly_Relatori
 
 À espera de decisão do Fábio ou do Ivandro:
 
-- Push do `a9ac331`.
 - Publicar a correção da Emissão direta (`3ed003e`) e, mais tarde, o Carros (cópia de segurança, migração 0049 à mão, código, tarefa diária).
-- Cinco pontos do Carros por confirmar (lista no relatório): Concierge 404 para empresas sem Passagens, Carros em "Brevemente" na WeeFly Global, quem pode criar parceiros locais, endereço da montra, menus da empresa de carros.
+- Commit, push e publicação das respostas do Ivandro de 8 de dezembro (o Ivandro disse para publicar direto na AWS, sem base de dados de testes online; falta a ordem do Fábio).
 - O ficheiro apagado `src/app/(onboarding)/criar-empresa/layout.tsx`: apagar de vez ou repor.
 
 Trabalho por fazer:
@@ -126,14 +126,15 @@ Não há mais nada a meio: fora os dois primeiros pontos, a árvore de trabalho 
 - `bo_allowlist`: quem entra no backoffice (`role_id`, `partner_id`, `cross_partner`, `agent_menus` por pessoa, `direct_issue`). Papéis em `access_roles` (por exemplo `weefly_admin`, `partner_admin`, `partner_agent`, `secretary`).
 - `pro_accounts`: o estado de cada conta (pendente, aprovada).
 - Funções na base de dados: `is_bo_allowed()`, `current_partner_id()`, `is_cross_partner()`, `car_can_manage(partner)`.
-- No código, em `src/lib/pro-account.ts`: `getProAccount()`, `agentMenuState()` (escondido, "Brevemente" ou aberto), `visibleAgentMenus()`, `moduleState()`. Um parceiro precisa de `sell_enabled` para abrir a área de agente; sem isso é enviado para `/modulo`.
+- No código, em `src/lib/pro-account.ts`: `getProAccount()`, `agentMenuState()` (escondido, "Pedir acesso", "Brevemente" ou aberto), `visibleAgentMenus()`, `moduleState()`. Um parceiro precisa de `sell_enabled` para abrir a área de agente; sem isso é enviado para `/modulo`.
 - **Padrão de segurança:** as sessões só leem (RLS só com `select`). Todas as escritas passam por server actions com o cliente de service role, depois de verificar quem é a pessoa. Os testes SQL confirmam que uma sessão não escreve.
 - Em produção (consulta só de leitura, 7 de dezembro): `weefly` (operador, os cinco menus, Cabo Verde), `empresateste1`, `alo` (Cabo Verde) e `mz` (Moçambique), estes três só com Passagens.
 
 ## Decisões de desenho do Carros (Fase 1)
 
 - Uma empresa de carros não tem tabela própria: é uma linha em `partners` com `cars` em `agent_menus`. Regra D-4 da especificação: só tabelas novas e um campo novo por empresa (`is_test`).
-- "Agente de país" = empresa que vende, não é o operador e não é ela própria um parceiro local (`localPartnerRegistrar()` em `src/lib/cars/access.ts`).
+- "Agente de país" = empresa que vende, não é o operador e não é ela própria um parceiro local (`localPartnerRegistrar()` em `src/lib/cars/access.ts`). Só o administrador da empresa (perfil que gere utilizadores) vê e usa "Parceiros locais".
+- **Respostas do Ivandro de 8 de dezembro:** um serviço já construído (Passagens, Carros) que não está aberto para a empresa aparece no menu com "Pedir acesso" e abre uma página que explica como pedir (`src/components/dashboard/service-access-request.tsx`; o administrador tem um botão de email para `info@weefly.africa`). O Concierge de uma empresa sem Passagens redireciona para `/agente/passagens` em vez de 404. A montra fica em `/carros`. A empresa vê o backoffice completo. As Finanças têm uma etiqueta por serviço no topo (`?service=cars`); só o Concierge tem movimentos, os Carros da Fase 1 não têm reservas.
 - Aprovar um pedido chama o `createPartner()` que já existia, com `sellEnabled` ligado, `sellMode` `reseller`, sem canais, os produtos escolhidos e o responsável como primeiro administrador (convite pelo mecanismo existente).
 - A vista `car_public` compara a validade dos documentos com a data do dia, por isso um carro com seguro ou inspeção caducados sai das montras sem nenhuma tarefa a correr. Só a service role lê a vista.
 - Endereços: num endereço de empresa, `/carros` e `/carros/<id>` são reescritos pelo middleware para `/montra…`; numa empresa só de carros, `/` também. `/montra` aberto diretamente responde 404. No endereço Pro, `/carros` é a lista de todas as empresas (carros "Na WeeFly", sem empresas de teste).

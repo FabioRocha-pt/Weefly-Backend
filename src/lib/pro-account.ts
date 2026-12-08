@@ -321,29 +321,40 @@ export async function requireApprovedAccount(): Promise<ProAccount> {
 
 // ── PRO-04 · menus do Agente ─────────────────────────────────────────────────
 
+/** Os serviços já construídos: quem não os tem aberto vê "Pedir acesso". */
+const MENUS_ON_REQUEST: readonly AgentMenu[] = ["flights", "cars"]
+
+/** O estado de um menu do Agente: os de um módulo e ainda "Pedir acesso". */
+export type MenuState = ModuleState | "request"
+
 /**
- * `hidden`: desligado para esta empresa — não aparece e não abre.
+ * `hidden`: desligado para esta pessoa, ou um serviço por construir desligado
+ *   na empresa — não aparece e não abre.
+ * `request`: o serviço existe mas não está aberto para esta empresa — aparece
+ *   com "Pedir acesso" e abre a página que diz como pedir (decisão do Ivandro
+ *   de 8 dez, em vez do 404 no Concierge e do "Brevemente" nos Carros).
  * `soon`: ligado mas ainda sem conteúdo — aparece com Brevemente.
  * `open`: ligado e com conteúdo.
  */
-export function agentMenuState(account: ProAccount, menu: AgentMenu): ModuleState {
+export function agentMenuState(account: ProAccount, menu: AgentMenu): MenuState {
   /* ADM-02 · os menus de uma pessoa estreitam os da empresa, nunca os
      alargam: um menu desligado na empresa não se liga numa conta. */
   const own = account.userAgentMenus ? account.userAgentMenus.includes(menu) : true
   const enabled = own && (account.partner
     ? account.partner.agentMenus.includes(menu)
     : /* Base antiga: só existe a WeeFly, que vê os cinco. */ account.legacy)
-  if (!enabled) return "hidden"
+  if (!own) return "hidden"
+  if (!enabled) return MENUS_ON_REQUEST.includes(menu) ? "request" : "hidden"
   /* CAR1-02 · com o produto Carros ligado, o menu abre o módulo (Frota · Lojas
-     · Montra). A WeeFly Global não aluga carros: nela o menu continua em
-     "Brevemente", como estava. */
-  if (menu === "cars") return account.partner && !account.partner.isOperator ? "open" : "soon"
+     · Montra). A WeeFly Global não aluga carros: nela o menu fica em "Pedir
+     acesso", como em qualquer empresa sem o serviço aberto. */
+  if (menu === "cars") return account.partner && !account.partner.isOperator ? "open" : "request"
   return MENUS_WITH_CONTENT.includes(menu) ? "open" : "soon"
 }
 
 export function visibleAgentMenus(
   account: ProAccount
-): { menu: AgentMenu; state: Exclude<ModuleState, "hidden"> }[] {
+): { menu: AgentMenu; state: Exclude<MenuState, "hidden"> }[] {
   return AGENT_MENUS.flatMap((menu) => {
     const state = agentMenuState(account, menu)
     return state === "hidden" ? [] : [{ menu, state }]

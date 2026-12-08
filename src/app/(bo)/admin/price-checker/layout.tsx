@@ -139,8 +139,9 @@ export default async function BoPriceCheckerLayout({
      chega. */
   const account = access.ok ? await getProAccount() : null
   /* CAR1-01 · "cada produto vende-se isolado": uma empresa sem o produto
-     Passagens (por exemplo, só Carros) não tem Concierge, nem pelo endereço. */
-  if (account?.partner && !account.partner.agentMenus.includes("flights")) notFound()
+     Passagens (por exemplo, só Carros) não tem Concierge, nem pelo endereço.
+     Em vez de 404 vê como pedir acesso (decisão do Ivandro de 8 dez). */
+  if (account?.partner && !account.partner.agentMenus.includes("flights")) redirect("/agente/passagens")
   const sidebar =
     account && account.status === "approved"
       ? {

@@ -1854,6 +1854,18 @@
       "food": "Restaurants en maaltijden."
     },
     "menuSoonBody": "Dit menu is ingeschakeld voor uw bedrijf, maar de inhoud is nog niet beschikbaar.",
+    "requestAccess": "Toegang aanvragen",
+    "access": {
+      "body": "De dienst {service} bestaat in WeeFly Pro, maar is nog niet geopend voor uw bedrijf.",
+      "howTitle": "Zo vraagt u toegang aan",
+      "step1": "De aanvraag wordt gedaan door de beheerder van uw bedrijf.",
+      "step2": "De beheerder vraagt de dienst {service} aan bij de WeeFly-admin, met de bedrijfsnaam en het land waar het bedrijf gaat werken.",
+      "step3": "De WeeFly-admin opent de dienst. Vanaf dan staat {service} open in dit menu.",
+      "cta": "Toegang aanvragen per e-mail",
+      "notAdmin": "U bent geen beheerder van dit bedrijf. Vraag de beheerder van uw bedrijf om toegang aan te vragen.",
+      "contact": "Contact WeeFly-admin: {email}",
+      "mailSubject": "Aanvraag toegang tot de dienst {service} · {company}"
+    },
     "walletEmpty": "De wallet toont de bedragen van uw bedrijf. Er is nog niets om te tonen.",
     "clientsEmpty": "Er zijn nog geen klanten. Ze verschijnen hier zodra de eerste aanvraag binnen is.",
     "clientsNoAccess": "De klantenlijst is nog niet beschikbaar voor dit account.",

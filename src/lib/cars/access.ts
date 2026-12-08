@@ -52,7 +52,10 @@ export async function weeflyAdmin(): Promise<BoIdentity | null> {
  */
 export const localPartnerRegistrar = cache(async (account: ProAccount | null): Promise<boolean> => {
   if (!account || account.status !== "approved" || !account.partner) return false
-  if (account.profile && !account.profile.backoffice) return false
+  /* Só o administrador da empresa recolhe os dados de abertura e pede o
+     acesso ao Admin WeeFly (decisão do Ivandro de 8 dez). */
+  if (!account.profile || !account.profile.backoffice) return false
+  if (account.profile.manageUsers === "none") return false
   if (account.partner.isOperator || !account.partner.sellEnabled) return false
   const admin = createAdminClient()
   if (!admin) return false

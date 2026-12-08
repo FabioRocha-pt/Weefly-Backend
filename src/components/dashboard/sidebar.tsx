@@ -40,7 +40,7 @@ import { cn } from "@/lib/utils"
 import { WeeFlyLogo } from "@/components/weefly-logo"
 import { useT } from "@/i18n/provider"
 import { enterModule } from "@/actions/pro"
-import { AGENT_MENU_HREF, type AgentMenuId } from "@/lib/pro-menus"
+import { agentMenuHref, type AgentMenuId, type AgentMenuNavState } from "@/lib/pro-menus"
 import { hasChannel } from "@/lib/channels"
 
 /**
@@ -60,7 +60,7 @@ export type SidebarModule = {
 
 export type SidebarAgentMenu = {
   menu: AgentMenuId
-  state: "open" | "soon"
+  state: AgentMenuNavState
 }
 
 interface NavItem {
@@ -68,6 +68,8 @@ interface NavItem {
   href: string
   icon: React.ReactNode
   soon?: boolean
+  /** O serviço não está aberto para a empresa: leva "Pedir acesso". */
+  request?: boolean
 }
 
 const MODULE_ICON: Record<SidebarModule["id"], React.ReactNode> = {
@@ -253,9 +255,10 @@ export function Sidebar({
             titleKey: "pro.agentMenus",
             items: agentMenus.map(({ menu, state }) => ({
               labelKey: `pro.menu.${menu}`,
-              href: AGENT_MENU_HREF[menu],
+              href: agentMenuHref(menu, state),
               icon: AGENT_MENU_ICON[menu],
               soon: state === "soon",
+              request: state === "request",
             })),
           },
           {
@@ -449,16 +452,16 @@ export function Sidebar({
                             : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                       )}
                     >
-                      {item.icon}
+                      <span className="shrink-0">{item.icon}</span>
                       <span className={cn(hide, "flex-1")}>{t(item.labelKey)}</span>
-                      {item.soon && !compact && (
+                      {(item.soon || item.request) && !compact && (
                         <span
                           className={cn(
                             "shrink-0 whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide rounded px-1.5 py-0.5",
                             isDark ? "bg-gray-800 text-gray-500" : "bg-slate-100 text-slate-400"
                           )}
                         >
-                          {t("pro.soon")}
+                          {t(item.request ? "pro.requestAccess" : "pro.soon")}
                         </span>
                       )}
                     </Link>

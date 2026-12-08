@@ -3,7 +3,7 @@ import { ArrowRight, Car, Home, Lock, Plane, Sparkles, UtensilsCrossed, Users, W
 
 import { getCurrentUser } from "@/lib/current-user"
 import { getProAccount, visibleAgentMenus, type AgentMenu } from "@/lib/pro-account"
-import { AGENT_MENU_HREF } from "@/lib/pro-menus"
+import { agentMenuHref } from "@/lib/pro-menus"
 import { getBoI18n } from "@/i18n/bo-server"
 import { cn } from "@/lib/utils"
 
@@ -47,7 +47,7 @@ export default async function AgentHomePage() {
           return (
             <Link
               key={menu}
-              href={AGENT_MENU_HREF[menu]}
+              href={agentMenuHref(menu, state)}
               className={cn(
                 "group rounded-2xl border bg-white p-6 transition-all",
                 open ? "border-slate-200 hover:shadow-md hover:border-slate-300" : "border-dashed border-slate-300"
@@ -65,7 +65,7 @@ export default async function AgentHomePage() {
                 {!open && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500">
                     <Lock className="w-3.5 h-3.5" />
-                    {t("pro.soon")}
+                    {t(state === "request" ? "pro.requestAccess" : "pro.soon")}
                   </span>
                 )}
               </div>
