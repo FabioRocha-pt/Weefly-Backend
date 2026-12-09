@@ -90,9 +90,21 @@ Como funciona o Carros, em resumo: uma empresa de carros é uma linha em `partne
 
 Documentos fora do repositório, em `C:\Users\fapir\Downloads`: `WeeFly_Relatorio_Cars_Fase1_7Dez2026.md` (uma linha por ID e os testes de fecho) e três tutoriais em PDF (Eventos VIP, Emissão direta, Carros Fase 1).
 
+## Desenho novo das páginas públicas de Carros e de Eventos (em produção desde 9 de dezembro)
+
+Duas propostas em HTML (`C:\Users\fapir\Downloads\WeeFly_Pro_Carros_Proposta.html` e `WeeFly_Eventos_Proposta.html`) foram levadas para a aplicação. **Publicado a 9 de dezembro por ordem do Fábio** (commit `ddc7f7b`): cópia de segurança `backups/prod-public-2026-12-09-antes-0050.dump`, migração `0050` aplicada em produção, compilação e `pm2 reload` no servidor; a compilação anterior ficou em `.next.antes-desenho-9dez`. Depois da publicação responderam com 200 e com o desenho novo: a montra e a página de um carro em `carros-exemplo-cv.weefly.africa`, `/carros` no Pro e a página do evento de exemplo. Em produção não foi testado nada com sessão iniciada (carregar cartaz e galeria só foi testado no ambiente local). As escolhas abaixo ficam para o Ivandro confirmar.
+
+- **Carros** (sem alteração à base de dados): `src/components/cars/public.tsx` e `contact.tsx` reescritos, `src/app/montra/page.tsx`, `src/app/carros/page.tsx` e `src/app/carros/[id]/page.tsx` ajustados, textos novos em `cars.{pt,en,fr}.json`. Barra branca, capa com a fotografia da montra e os filtros por cima, cartões com etiqueta de categoria e "Ver detalhes", contagem, "Limpar filtros" e ordem por preço (`?ordem=desc`), tudo sem JavaScript. A página do carro mantém-se (a proposta usava uma janela) e o botão do WhatsApp deixa de abrir com as datas trocadas. A cor da empresa fica só no botão "Filtrar".
+- **Eventos** (com migração): `supabase/migrations/0050_events_media.sql` acrescenta `events.cover_wide`, `events.poster_url`, `events.programme` e a tabela `event_photos`. Aplicada na base local e, a 9 de dezembro, em produção. Ações novas em `src/actions/events.ts` (`saveEventPoster`, `addEventPhoto`, `saveEventPhoto`, `moveEventPhoto`, `deleteEventPhoto`; a capa passa a guardar também a versão larga), formulários `PosterForm` e `GalleryForm` e o campo Programação no back-office, `src/components/events/public-media.tsx` (janelas do cartaz e da galeria) e a página `src/app/eventos/[slug]/page.tsx` refeita: capa em ecrã inteiro, factos, "Ver cartaz / bilhetes / galeria", galeria, "Sobre o evento", programação, acessos e entradas ao lado. Textos novos em `events.{pt,en,fr}.json` e nos quatro dicionários públicos.
+- **O que não veio da proposta:** o "Editar exemplo" na página pública (a edição é no back-office), o cartaz de demonstração quando não há cartaz (o botão simplesmente não aparece), as fotografias da Wikimedia e o título "Alugue um carro na Praia" (ficou "Alugue o seu carro", com as regiões das lojas na etiqueta, para servir qualquer empresa). O "Resumo para a capa" da proposta é o campo "Cartaz" (artistas) que já existia.
+- **Testes:** `teste-local/shots/prop1.mjs` (capturas em `out/prop`). As capas carregadas antes da `0050` não têm versão larga: a página usa a de 1200 px até alguém voltar a carregar a capa.
+
 ## O que falta
 
 À espera de decisão do Fábio ou do Ivandro:
+
+- Ivandro: confirmar as escolhas do desenho novo (secção acima): título da montra, cor da empresa só no botão "Filtrar", página do carro em vez de janela, "Resumo para a capa" no campo "Cartaz", telefones do levantamento fora da página pública.
+- Voltar a carregar a capa do evento de exemplo para ganhar a versão larga, e carregar cartaz e galeria (faz-se no back-office, em produção, por quem gere o evento).
 
 - Convidar o Ivandro para a empresa `carros-exemplo-cv` (um Admin WeeFly, em Gestão → Utilizadores): só assim se confirma o email de convite em produção.
 - Ivandro: se "Pedir acesso" deve passar a ser um pedido registado na plataforma, e se quer etiquetas de serviço noutros menus além das Finanças.
