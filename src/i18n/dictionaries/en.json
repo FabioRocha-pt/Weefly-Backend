@@ -2440,7 +2440,27 @@
         "paused": "Requests for this event are closed for now.",
         "sold_out": "Sold out: there are no tickets available right now.",
         "closed": "This event is over."
-      }
+      },
+      "poster": "View poster",
+      "posterTitle": "Event poster",
+      "posterAlt": "Poster for {name}",
+      "seeTickets": "View tickets",
+      "seeGallery": "View gallery",
+      "gallery": "Gallery",
+      "photosOne": "1 photo",
+      "photos": "{n} photos",
+      "photoN": "Photo {n}",
+      "openPhoto": "Open photo: {title}",
+      "about": "About the event",
+      "programme": "Programme",
+      "access": "Getting there and collecting your wristband",
+      "venue": "Venue",
+      "pickup": "Wristband collection",
+      "close": "Close",
+      "prev": "Previous",
+      "next": "Next",
+      "allAges": "All ages",
+      "minAgeChip": "Minimum age {age}"
     },
     "form": {
       "eyebrow": "FLIGHT + TICKET",

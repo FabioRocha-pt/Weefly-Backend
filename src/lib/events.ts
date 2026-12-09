@@ -31,6 +31,7 @@ import {
   type CaseEvent,
   type CaseTicket,
   type EventAdmin,
+  type EventPhoto,
   type EventSummary,
   type EventTicketType,
   type TicketStatus,
@@ -50,6 +51,7 @@ export function eventsNotMigrated(error: { code?: string } | null | undefined): 
 const EVENT_COLUMNS = `
   id, partner_id, name, slug, lineup, description, starts_on, ends_on, doors_time,
   city, airport, venue_name, venue_address, venue_map_url, cover_large, cover_small,
+  cover_wide, poster_url, programme,
   organiser_name, organiser_contact, min_age, currency, refund_policy, pickup,
   status, created_by_email, created_at`
 
@@ -73,6 +75,9 @@ function eventFromRow(row: Record<string, any>): EventAdmin {
     venueMapUrl: row.venue_map_url ?? null,
     coverLarge: row.cover_large ?? null,
     coverSmall: row.cover_small ?? null,
+    coverWide: row.cover_wide ?? null,
+    posterUrl: row.poster_url ?? null,
+    programme: row.programme ?? null,
     organiserName: row.organiser_name ?? null,
     organiserContact: row.organiser_contact ?? null,
     minAge: row.min_age ?? null,
@@ -158,6 +163,27 @@ async function typesOf(db: SupabaseClient | Admin, eventId: string): Promise<Eve
   }
   const counts = admin ? await countsOf(admin, eventId) : new Map<string, Counts>()
   return ((data ?? []) as Record<string, any>[]).map((row) => typeFromRow(row, counts))
+}
+
+/** A galeria de um evento, pela ordem que o administrador lhe deu. */
+export async function listEventPhotos(db: SupabaseClient | Admin, eventId: string): Promise<EventPhoto[]> {
+  const { data, error } = await db
+    .from("event_photos")
+    .select("id, url, thumb_url, title, caption")
+    .eq("event_id", eventId)
+    .order("position")
+    .order("created_at")
+  if (error) {
+    if (!eventsNotMigrated(error)) console.error("[events] galeria ilegível:", error.message)
+    return []
+  }
+  return ((data ?? []) as Record<string, any>[]).map((row) => ({
+    id: row.id,
+    url: row.url,
+    thumbUrl: row.thumb_url,
+    title: row.title ?? null,
+    caption: row.caption ?? null,
+  }))
 }
 
 // ── back-office ──────────────────────────────────────────────────────────────
@@ -272,6 +298,7 @@ export async function listEventTickets(
 export interface PublicEvent {
   event: EventSummary
   types: EventTicketType[]
+  photos: EventPhoto[]
   /** A empresa que vende, para a marca da página e a fila do pedido. */
   partner: { id: string; slug: string; isOperator: boolean }
 }
@@ -299,10 +326,12 @@ export async function getPublicEvent(slug: string): Promise<PublicEvent | null> 
   if (row.status === "draft") return null
   if (!partner || partner.status !== "active" || !hasChannel(partner.channels, "EVT")) return null
   const event = eventFromRow(row)
-  const types = (await typesOf(admin, event.id)).filter((type) => type.active)
+  const [allTypes, photos] = await Promise.all([typesOf(admin, event.id), listEventPhotos(admin, event.id)])
+  const types = allTypes.filter((type) => type.active)
   return {
     event: publicEvent(event),
     types,
+    photos,
     partner: { id: partner.id, slug: partner.slug, isOperator: Boolean(partner.is_operator) },
   }
 }
@@ -537,5 +566,10 @@ export function eventRevenue(tickets: readonly EventTicketRow[]): { lines: Event
 
 /** Um nome de ficheiro novo a cada upload: o browser guarda imagens pelo endereço. */
 export function coverFileStem(eventId: string): string {
-  return `events/${eventId}/cover-${randomBytes(4).toString("hex")}`
+  return mediaFileStem(eventId, "cover")
+}
+
+/** O mesmo para o cartaz e para as fotografias da galeria. */
+export function mediaFileStem(eventId: string, kind: "cover" | "poster" | "photo"): string {
+  return `events/${eventId}/${kind}-${randomBytes(4).toString("hex")}`
 }

@@ -69,7 +69,9 @@
         "currency": "Moeda das entradas",
         "refundPolicy": "Cancelamento e reembolso da entrada (política do organizador)",
         "save": "Guardar",
-        "create": "Criar evento"
+        "create": "Criar evento",
+        "programme": "Programação",
+        "programmeHint": "Aparece na página pública, em «Programação». Uma linha por dia ou por atuação."
       },
       "missing": {
         "name": "nome",
@@ -117,7 +119,7 @@
       "cover": {
         "title": "Imagem de capa",
         "none": "Sem imagem",
-        "hint": "JPG, PNG ou WebP, até 8 MB. É cortada a 1200 × 630, a proporção da pré-visualização no WhatsApp.",
+        "hint": "JPG, PNG ou WebP, até 8 MB. Na partilha é cortada a 1200 × 630; na página pública aparece em ecrã inteiro.",
         "remove": "Remover imagem",
         "uploading": "A carregar a imagem…"
       },
@@ -184,7 +186,12 @@
           "draft": "O evento voltou a Rascunho.",
           "published": "Evento publicado: o link já aceita pedidos.",
           "paused": "Pedidos pausados."
-        }
+        },
+        "posterSaved": "Cartaz guardado.",
+        "posterRemoved": "Cartaz removido.",
+        "photoAdded": "Fotografia adicionada.",
+        "photoSaved": "Fotografia guardada.",
+        "photoRemoved": "Fotografia removida."
       },
       "errors": {
         "notAllowed": "Não tem permissão para gerir eventos.",
@@ -227,7 +234,32 @@
           "annulled": "Esta entrada foi anulada: não é válida."
         },
         "offerCurrency": "A proposta de um pedido de evento tem de estar em {currency}, a moeda das entradas.",
-        "ticketsReleased": "As entradas deste pedido foram libertadas e já não há disponíveis para as reter outra vez. Não é possível publicar: cancele o pedido ou liberte capacidade no evento."
+        "ticketsReleased": "As entradas deste pedido foram libertadas e já não há disponíveis para as reter outra vez. Não é possível publicar: cancele o pedido ou liberte capacidade no evento.",
+        "galleryFull": "A galeria já tem {max} fotografias. Remova uma para adicionar outra."
+      },
+      "poster": {
+        "title": "Cartaz",
+        "intro": "Independente da capa. Na página pública abre-se com o botão «Ver cartaz».",
+        "none": "Sem cartaz",
+        "hint": "JPG, PNG ou WebP, até 8 MB. Guarda-se inteiro, sem corte.",
+        "remove": "Remover cartaz"
+      },
+      "gallery": {
+        "title": "Galeria",
+        "intro": "Fotografias da página pública, pela ordem que aqui tiverem.",
+        "empty": "Ainda não há fotografias.",
+        "add": "Adicionar fotografias",
+        "hint": "JPG, PNG ou WebP, até 8 MB cada. Máximo de {max} fotografias.",
+        "photoTitle": "Título",
+        "photoCaption": "Legenda",
+        "save": "Guardar",
+        "remove": "Remover",
+        "removeN": "Remover fotografia {n}",
+        "removeConfirm": "Remover esta fotografia da galeria?",
+        "moveUp": "Subir fotografia {n}",
+        "moveDown": "Descer fotografia {n}",
+        "added": "{n} adicionada(s).",
+        "skipped": "{n} ignorada(s): a galeria leva no máximo {max}."
       }
     }
   }

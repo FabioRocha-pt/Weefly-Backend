@@ -2440,7 +2440,27 @@
         "paused": "Les demandes pour cet événement sont fermées pour le moment.",
         "sold_out": "Complet : aucune entrée disponible pour le moment.",
         "closed": "Cet événement est terminé."
-      }
+      },
+      "poster": "Voir l’affiche",
+      "posterTitle": "Affiche de l’événement",
+      "posterAlt": "Affiche de {name}",
+      "seeTickets": "Voir les billets",
+      "seeGallery": "Voir la galerie",
+      "gallery": "Galerie",
+      "photosOne": "1 photo",
+      "photos": "{n} photos",
+      "photoN": "Photo {n}",
+      "openPhoto": "Ouvrir la photo : {title}",
+      "about": "À propos de l’événement",
+      "programme": "Programme",
+      "access": "Accès et retrait du bracelet",
+      "venue": "Lieu",
+      "pickup": "Retrait du bracelet",
+      "close": "Fermer",
+      "prev": "Précédente",
+      "next": "Suivante",
+      "allAges": "Tous âges",
+      "minAgeChip": "Âge minimum {age} ans"
     },
     "form": {
       "eyebrow": "VOL + ENTRÉE",

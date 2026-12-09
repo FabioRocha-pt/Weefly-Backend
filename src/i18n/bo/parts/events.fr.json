@@ -69,7 +69,9 @@
         "currency": "Devise des entrées",
         "refundPolicy": "Annulation et remboursement de l'entrée (politique de l'organisateur)",
         "save": "Enregistrer",
-        "create": "Créer l'événement"
+        "create": "Créer l'événement",
+        "programme": "Programme",
+        "programmeHint": "Affiché sur la page publique, dans « Programme ». Une ligne par jour ou par concert."
       },
       "missing": {
         "name": "nom",
@@ -117,7 +119,7 @@
       "cover": {
         "title": "Image de couverture",
         "none": "Aucune image",
-        "hint": "JPG, PNG ou WebP, jusqu'à 8 Mo. Recadrée en 1200 × 630, le format de l'aperçu WhatsApp.",
+        "hint": "JPG, PNG ou WebP, jusqu’à 8 Mo. Recadrée en 1200 × 630 pour le partage ; affichée en plein écran sur la page publique.",
         "remove": "Retirer l'image",
         "uploading": "Envoi de l'image…"
       },
@@ -184,7 +186,12 @@
           "draft": "L'événement est de nouveau en Brouillon.",
           "published": "Événement publié : le lien accepte les demandes.",
           "paused": "Demandes suspendues."
-        }
+        },
+        "posterSaved": "Affiche enregistrée.",
+        "posterRemoved": "Affiche supprimée.",
+        "photoAdded": "Photo ajoutée.",
+        "photoSaved": "Photo enregistrée.",
+        "photoRemoved": "Photo supprimée."
       },
       "errors": {
         "notAllowed": "Vous n'êtes pas autorisé à gérer les événements.",
@@ -227,7 +234,32 @@
           "annulled": "Cette entrée a été annulée : elle n'est pas valable."
         },
         "offerCurrency": "La proposition d'une demande d'événement doit être en {currency}, la devise des entrées.",
-        "ticketsReleased": "Les entrées de cette demande ont été libérées et il n'en reste plus à retenir. Publication impossible : annulez la demande ou libérez de la capacité dans l'événement."
+        "ticketsReleased": "Les entrées de cette demande ont été libérées et il n'en reste plus à retenir. Publication impossible : annulez la demande ou libérez de la capacité dans l'événement.",
+        "galleryFull": "La galerie contient déjà {max} photos. Supprimez-en une pour en ajouter une autre."
+      },
+      "poster": {
+        "title": "Affiche",
+        "intro": "Indépendante de la couverture. Sur la page publique, elle s’ouvre avec le bouton « Voir l’affiche ».",
+        "none": "Pas d’affiche",
+        "hint": "JPG, PNG ou WebP, jusqu’à 8 Mo. Enregistrée entière, sans recadrage.",
+        "remove": "Supprimer l’affiche"
+      },
+      "gallery": {
+        "title": "Galerie",
+        "intro": "Photos de la page publique, dans l’ordre affiché ici.",
+        "empty": "Il n’y a pas encore de photos.",
+        "add": "Ajouter des photos",
+        "hint": "JPG, PNG ou WebP, jusqu’à 8 Mo chacune. Maximum de {max} photos.",
+        "photoTitle": "Titre",
+        "photoCaption": "Légende",
+        "save": "Enregistrer",
+        "remove": "Supprimer",
+        "removeN": "Supprimer la photo {n}",
+        "removeConfirm": "Supprimer cette photo de la galerie ?",
+        "moveUp": "Monter la photo {n}",
+        "moveDown": "Descendre la photo {n}",
+        "added": "{n} ajoutée(s).",
+        "skipped": "{n} ignorée(s) : la galerie contient au maximum {max} photos."
       }
     }
   }

@@ -5,7 +5,8 @@ import { notFound } from "next/navigation"
 import { PcBrandProvider, PcFab, PcFooter, PcTopbar, ToastHost } from "@/components/pc/chrome"
 import { brandCssVars, toClientBrand } from "@/lib/brand"
 import { loadEventPage } from "@/lib/events-public"
-import { eventAcceptsRequests, eventDatesLabel } from "@/lib/events-shared"
+import { EventGallery, EventPosterButton } from "@/components/events/public-media"
+import { eventAcceptsRequests, eventDatesLabel, pickupIsEmpty, pickupLines } from "@/lib/events-shared"
 import { money } from "@/lib/pc/format"
 import { absolute, pageMetadata, siteContext } from "@/lib/site-meta"
 import { I18nProvider } from "@/i18n/provider"
@@ -15,10 +16,15 @@ import { DEFAULT_LOCALE, LOCALE_TAGS } from "@/i18n/config"
 /**
  * EVT-05 · a página do evento: `/eventos/<slug>`.
  *
- * Abre sem login, na língua do browser, e cabe em 360 px. Mostra a imagem, o
- * nome, o cartaz, as datas, o local, os tipos de entrada com o preço e o
- * botão "Pedir pacote". Um tipo esgotado aparece riscado; um evento pausado,
+ * Abre sem login, na língua do browser, e cabe em 360 px. Desenho de 9 de
+ * dezembro (proposta "WeeFly Eventos"): a capa ocupa o ecrã e prolonga-se por
+ * baixo dos cartões; por cima dela o nome, o cartaz (a linha de artistas), as
+ * datas, o local e a idade; por baixo a galeria, o texto do evento, a
+ * programação, os acessos e, ao lado, as entradas com o preço e o botão
+ * "Pedir pacote". Um tipo esgotado aparece riscado; um evento pausado,
  * esgotado ou encerrado abre na mesma, e diz porque não aceita pedidos.
+ *
+ * O cartaz e a galeria só aparecem quando o administrador os carregou.
  *
  * O endereço é relativo de propósito: hoje é `pro.weefly.africa/eventos/…`,
  * amanhã `weefly.africa/eventos/…`, e nada aqui fixa o domínio.
@@ -57,7 +63,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function EventPublicPage({ params }: { params: { slug: string } }) {
   const page = await loadEventPage(params.slug)
   if (!page) notFound()
-  const { event, types, status } = page
+  const { event, types, photos, status } = page
 
   const locale = getLocale()
   const t = getTranslator(locale)
@@ -69,6 +75,12 @@ export default async function EventPublicPage({ params }: { params: { slug: stri
     null
   )
   const dates = eventDatesLabel(event.startsOn, event.endsOn, tag)
+  const cover = event.coverWide ?? event.coverLarge
+  const venue = [event.venueName, event.city].filter(Boolean).join(" · ")
+  /* Os telefones do levantamento são para quem já tem entrada: não vão para a página pública. */
+  const pickup = pickupIsEmpty(event.pickup) ? [] : pickupLines({ pickup: { ...event.pickup, phones: [] } }, t, tag)
+  const hasAccess = Boolean(event.venueName || event.venueAddress || event.venueMapUrl || pickup.length)
+  const hasInfo = Boolean(event.description || event.programme || hasAccess)
 
   return (
     <I18nProvider
@@ -79,87 +91,163 @@ export default async function EventPublicPage({ params }: { params: { slug: stri
       <PcBrandProvider brand={toClientBrand(page.brand)} cssVars={brandCssVars(page.brand)}>
         <ToastHost>
           <PcTopbar currency={event.currency} lang={locale} hideCurrency hideLang />
-          <main className="shell view">
-            {event.coverLarge && (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src={event.coverSmall ?? event.coverLarge}
-                srcSet={event.coverSmall ? `${event.coverSmall} 800w, ${event.coverLarge} 1200w` : undefined}
-                sizes="(max-width: 540px) 100vw, 508px"
-                alt={event.name}
-                width={1200}
-                height={630}
-                style={{
-                  display: "block",
-                  width: "100%",
-                  height: "auto",
-                  aspectRatio: "1200 / 630",
-                  objectFit: "cover",
-                  borderRadius: 16,
-                  marginTop: 16,
-                }}
-              />
-            )}
-
-            <section className="hero">
-              <span className="eyebrow">{t("events.page.eyebrow")}</span>
-              <h1 style={{ overflowWrap: "anywhere" }}>{event.name}</h1>
-              {event.lineup && (
-                <p style={{ fontWeight: 600, color: "var(--navy, #0F1B2D)", overflowWrap: "anywhere" }}>{event.lineup}</p>
-              )}
-              {event.description && <p style={{ overflowWrap: "anywhere" }}>{event.description}</p>}
-            </section>
-
-            <div className="card">
-              <dl style={{ margin: 0, display: "grid", gap: 12 }}>
-                {dates && (
-                  <div>
-                    <dt style={dt}>{t("events.page.when")}</dt>
-                    <dd style={dd}>
+          <main className="isolate bg-[#eff3f7] text-[15px] leading-[1.6] text-[#141924]" data-event-page>
+            <section
+              className="relative grid min-h-[max(500px,calc(100svh-var(--topbar-h,64px)))] place-items-center text-center text-white sm:min-h-[max(560px,calc(100svh-var(--topbar-h,64px)))]"
+              aria-labelledby="event-title"
+            >
+              <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(100%+160px)] overflow-hidden bg-[#21132c] md:h-[calc(100%+205px)]" aria-hidden="true">
+                {cover && (
+                  <picture>
+                    {event.coverWide && event.coverLarge && <source media="(max-width: 640px)" srcSet={event.coverLarge} />}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={cover} alt="" fetchPriority="high" decoding="async" className="block h-full w-full object-cover object-[center_45%]" />
+                  </picture>
+                )}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg,#21132c13 1%,#21132c38 34%,#21132caa 58%,#493c54c7 68%,#a2a0b4d9 79%,#eff3f7 98%),radial-gradient(ellipse at 50% 44%,#21132cb0 0%,#21132c75 35%,#21132c00 74%)",
+                  }}
+                />
+              </div>
+              <div className="w-[min(920px,calc(100%-32px))] pb-[calc(34px+32px)] pt-[34px] sm:w-[min(920px,calc(100%-48px))] sm:pb-[calc(48px+64px)] sm:pt-12">
+                <p className="m-0 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.1em] text-[#ffe0d4]">
+                  <span className="h-2 w-2 rounded-full bg-[#ee5128]" aria-hidden="true" />
+                  {t("events.page.eyebrow")}
+                </p>
+                <h1
+                  id="event-title"
+                  className="mx-auto mb-[15px] mt-[11px] max-w-[810px] text-[clamp(37px,6vw,76px)] font-extrabold leading-[1.02] tracking-[-0.06em] text-white"
+                  style={{ overflowWrap: "anywhere" }}
+                >
+                  {event.name}
+                </h1>
+                {event.lineup && (
+                  <p className="mx-auto my-0 max-w-[640px] text-[clamp(15px,2vw,17px)] text-white" style={{ overflowWrap: "anywhere" }}>
+                    {event.lineup}
+                  </p>
+                )}
+                <ul className="mx-0 my-[17px] flex list-none flex-wrap justify-center gap-x-4 gap-y-2 p-0 text-[13px] font-bold">
+                  {dates && (
+                    <li className={FACT}>
                       {dates}
                       {event.doorsTime ? ` · ${t("events.page.doors", { time: event.doorsTime })}` : ""}
-                    </dd>
-                  </div>
-                )}
-                {(event.venueName || event.city) && (
-                  <div>
-                    <dt style={dt}>{t("events.page.where")}</dt>
-                    <dd style={dd}>
-                      {[event.venueName, event.city].filter(Boolean).join(" · ")}
-                      {event.venueAddress && (
-                        <span style={{ display: "block", fontWeight: 400, color: "var(--muted, #64748B)", fontSize: 13.5 }}>
-                          {event.venueAddress}
-                        </span>
-                      )}
-                      {event.venueMapUrl && (
-                        <a
-                          href={event.venueMapUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          style={{ display: "inline-block", marginTop: 4, fontSize: 13.5, fontWeight: 600, color: "var(--ember, #EF5129)" }}
-                        >
-                          {t("events.page.map")}
-                        </a>
-                      )}
-                    </dd>
-                  </div>
-                )}
-                {event.minAge ? (
-                  <div>
-                    <dt style={dt}>{t("events.page.minAgeLabel")}</dt>
-                    <dd style={dd}>{t("events.page.minAge", { age: event.minAge })}</dd>
-                  </div>
-                ) : null}
-              </dl>
-            </div>
+                    </li>
+                  )}
+                  {venue && <li className={FACT}>{venue}</li>}
+                  {event.minAge !== null && (
+                    <li className={FACT}>{event.minAge === 0 ? t("events.page.allAges") : t("events.page.minAgeChip", { age: event.minAge })}</li>
+                  )}
+                </ul>
+                <div className="flex flex-wrap justify-center gap-[9px]">
+                  {event.posterUrl && (
+                    <EventPosterButton
+                      poster={event.posterUrl}
+                      className={`${BTN} bg-[#ee5128] text-[#151921]`}
+                      labels={{
+                        open: t("events.page.poster"),
+                        title: t("events.page.posterTitle"),
+                        alt: t("events.page.posterAlt", { name: event.name }),
+                        close: t("events.page.close"),
+                      }}
+                    />
+                  )}
+                  <a href="#bilhetes" className={`${BTN} ${event.posterUrl ? GLASS : "bg-[#ee5128] text-[#151921]"}`}>
+                    {t("events.page.seeTickets")}
+                  </a>
+                  {photos.length > 0 && (
+                    <a href="#galeria" className={`${BTN} ${GLASS}`}>
+                      {t("events.page.seeGallery")}
+                    </a>
+                  )}
+                </div>
+              </div>
+            </section>
 
-            <div className="card">
-              <div className="sechead">
-                <h3>{t("events.page.tickets").toUpperCase()}</h3>
-                {from !== null && open && (
-                  <span className="rt">{t("events.page.from", { price: money(from, event.currency) })}</span>
+            <div className="relative mx-auto -mt-8 mb-9 grid w-[min(1180px,calc(100%-24px))] items-start gap-3 sm:-mt-11 sm:w-[min(1180px,calc(100%-56px))] sm:gap-5 lg:-mt-16 lg:grid-cols-[minmax(0,1.55fr)_minmax(310px,1fr)]">
+              <div className="grid min-w-0 gap-3 sm:gap-[17px] max-lg:row-start-2">
+                {photos.length > 0 && (
+                  <section className={PANEL} id="galeria" aria-labelledby="gallery-title">
+                    <div className="mb-3">
+                      <h2 id="gallery-title" className={`${H2} mb-0`}>
+                        {t("events.page.gallery")}
+                      </h2>
+                      <p className="m-0 text-[13px] text-[#526177]">
+                        {photos.length === 1 ? t("events.page.photosOne") : t("events.page.photos", { n: photos.length })}
+                      </p>
+                    </div>
+                    <EventGallery
+                      photos={photos}
+                      labels={{
+                        title: t("events.page.gallery"),
+                        close: t("events.page.close"),
+                        prev: t("events.page.prev"),
+                        next: t("events.page.next"),
+                        photoN: t("events.page.photoN", { n: "{n}" }),
+                        open: t("events.page.openPhoto", { title: "{title}" }),
+                      }}
+                    />
+                  </section>
+                )}
+
+                {hasInfo && (
+                  <section className={`${PANEL} grid gap-[15px]`} aria-labelledby="info-title">
+                    <div>
+                      <h2 id="info-title" className={H2}>
+                        {t("events.page.about")}
+                      </h2>
+                      {event.description && <p className={BODY}>{event.description}</p>}
+                    </div>
+                    {event.programme && (
+                      <section className={event.description ? SUB : ""}>
+                        <h3 className={H3}>{t("events.page.programme")}</h3>
+                        <p className={BODY}>{event.programme}</p>
+                      </section>
+                    )}
+                    {hasAccess && (
+                      <section className={event.description || event.programme ? SUB : ""}>
+                        <h3 className={H3}>{t("events.page.access")}</h3>
+                        {(event.venueName || event.venueAddress) && (
+                          <p className={BODY}>
+                            {[venue, event.venueAddress].filter(Boolean).join("\n")}
+                          </p>
+                        )}
+                        {event.venueMapUrl && (
+                          <a href={event.venueMapUrl} target="_blank" rel="noreferrer noopener" className="mt-1 inline-flex min-h-[32px] items-center text-sm font-bold text-[#aa321a] underline">
+                            {t("events.page.map")}
+                          </a>
+                        )}
+                        {pickup.length > 0 && (
+                          <>
+                            <p className="mb-0 mt-3 text-[13px] font-extrabold text-[#141924]">{t("events.page.pickup")}</p>
+                            <p className={BODY}>{pickup.join("\n")}</p>
+                          </>
+                        )}
+                      </section>
+                    )}
+                  </section>
+                )}
+
+                {event.refundPolicy && (
+                  <section className={PANEL}>
+                    <h3 className={H3}>{t("events.page.refund")}</h3>
+                    <p className={`${BODY} text-[13.5px]`}>{event.refundPolicy}</p>
+                  </section>
                 )}
               </div>
+
+              <section className={`${PANEL} scroll-mt-4 lg:sticky lg:top-[calc(var(--topbar-h,64px)+16px)]`} id="bilhetes" aria-labelledby="tickets-title">
+                <p className="m-0 mb-1.5 text-xs font-extrabold uppercase tracking-[.1em] text-[#aa321a]">{t("events.page.eyebrow")}</p>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <h2 id="tickets-title" className={H2}>
+                    {t("events.page.tickets")}
+                  </h2>
+                  {from !== null && open && (
+                    <span className="text-[13px] font-bold text-[#526177]">{t("events.page.from", { price: money(from, event.currency) })}</span>
+                  )}
+                </div>
               <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {types.map((type) => {
                   const soldOut = type.available <= 0
@@ -241,19 +329,8 @@ export default async function EventPublicPage({ params }: { params: { slug: stri
                   {t(`events.page.closed.${status}`)}
                 </p>
               )}
+              </section>
             </div>
-
-            {event.refundPolicy && (
-              <div className="card">
-                <div className="sechead">
-                  <h3>{t("events.page.refund").toUpperCase()}</h3>
-                </div>
-                <p style={{ margin: 0, fontSize: 13.5, color: "var(--muted, #64748B)", whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
-                  {event.refundPolicy}
-                </p>
-              </div>
-            )}
-            <div className="spacer" />
           </main>
           <PcFooter />
           <PcFab />
@@ -263,11 +340,11 @@ export default async function EventPublicPage({ params }: { params: { slug: stri
   )
 }
 
-const dt: React.CSSProperties = {
-  fontSize: 11,
-  letterSpacing: ".12em",
-  fontWeight: 800,
-  color: "var(--muted, #64748B)",
-  textTransform: "uppercase",
-}
-const dd: React.CSSProperties = { margin: "2px 0 0", fontWeight: 600, fontSize: 15, overflowWrap: "anywhere" }
+const PANEL = "min-w-0 rounded-[19px] border border-[#dce3eb] bg-white p-[15px] shadow-[0_5px_15px_#1a2e4110] sm:px-[23px] sm:py-[21px]"
+const H2 = "m-0 mb-2.5 text-[clamp(24px,3vw,32px)] font-extrabold leading-[1.12] tracking-[-0.045em] text-[#141924]"
+const H3 = "m-0 mb-1 text-[17px] font-extrabold leading-[1.27] text-[#141924]"
+const BODY = "m-0 whitespace-pre-line text-[#526177] [overflow-wrap:anywhere]"
+const SUB = "border-t border-[#dce3eb] pt-[13px]"
+const FACT = "rounded-lg border border-white/40 bg-[#231a2a75] px-[9px] py-[5px]"
+const BTN = "inline-flex min-h-[44px] items-center justify-center rounded-[11px] border border-transparent px-[15px] py-2.5 text-[15px] font-extrabold no-underline hover:brightness-95"
+const GLASS = "border-white/60 bg-[#18122070] text-white"

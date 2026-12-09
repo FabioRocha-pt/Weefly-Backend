@@ -2440,7 +2440,27 @@
         "paused": "Aanvragen voor dit evenement zijn op dit moment gesloten.",
         "sold_out": "Uitverkocht: er zijn op dit moment geen tickets beschikbaar.",
         "closed": "Dit evenement is afgelopen."
-      }
+      },
+      "poster": "Poster bekijken",
+      "posterTitle": "Poster van het evenement",
+      "posterAlt": "Poster van {name}",
+      "seeTickets": "Tickets bekijken",
+      "seeGallery": "Galerij bekijken",
+      "gallery": "Galerij",
+      "photosOne": "1 foto",
+      "photos": "{n} foto’s",
+      "photoN": "Foto {n}",
+      "openPhoto": "Foto openen: {title}",
+      "about": "Over het evenement",
+      "programme": "Programma",
+      "access": "Route en polsbandje ophalen",
+      "venue": "Locatie",
+      "pickup": "Polsbandje ophalen",
+      "close": "Sluiten",
+      "prev": "Vorige",
+      "next": "Volgende",
+      "allAges": "Alle leeftijden",
+      "minAgeChip": "Minimumleeftijd {age} jaar"
     },
     "form": {
       "eyebrow": "VLUCHT + TICKET",

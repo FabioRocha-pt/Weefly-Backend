@@ -2440,7 +2440,27 @@
         "paused": "Os pedidos para este evento estão fechados de momento.",
         "sold_out": "Esgotado: de momento não há entradas disponíveis.",
         "closed": "Este evento já terminou."
-      }
+      },
+      "poster": "Ver cartaz",
+      "posterTitle": "Cartaz do evento",
+      "posterAlt": "Cartaz de {name}",
+      "seeTickets": "Ver bilhetes",
+      "seeGallery": "Ver galeria",
+      "gallery": "Galeria",
+      "photosOne": "1 fotografia",
+      "photos": "{n} fotografias",
+      "photoN": "Fotografia {n}",
+      "openPhoto": "Abrir fotografia: {title}",
+      "about": "Sobre o evento",
+      "programme": "Programação",
+      "access": "Como chegar e levantar a pulseira",
+      "venue": "Recinto",
+      "pickup": "Levantamento da pulseira",
+      "close": "Fechar",
+      "prev": "Anterior",
+      "next": "Seguinte",
+      "allAges": "Todas as idades",
+      "minAgeChip": "Idade mínima {age} anos"
     },
     "form": {
       "eyebrow": "VOO + ENTRADA",

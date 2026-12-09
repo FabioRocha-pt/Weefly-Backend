@@ -69,7 +69,9 @@
         "currency": "Ticket currency",
         "refundPolicy": "Ticket cancellation and refund (organiser's policy)",
         "save": "Save",
-        "create": "Create event"
+        "create": "Create event",
+        "programme": "Programme",
+        "programmeHint": "Shown on the public page under “Programme”. One line per day or per act."
       },
       "missing": {
         "name": "name",
@@ -117,7 +119,7 @@
       "cover": {
         "title": "Cover image",
         "none": "No image",
-        "hint": "JPG, PNG or WebP, up to 8 MB. Cropped to 1200 × 630, the ratio of the WhatsApp preview.",
+        "hint": "JPG, PNG or WebP, up to 8 MB. Cropped to 1200 × 630 for sharing; shown full-screen on the public page.",
         "remove": "Remove image",
         "uploading": "Uploading the image…"
       },
@@ -184,7 +186,12 @@
           "draft": "The event is a Draft again.",
           "published": "Event published: the link now accepts requests.",
           "paused": "Requests paused."
-        }
+        },
+        "posterSaved": "Poster saved.",
+        "posterRemoved": "Poster removed.",
+        "photoAdded": "Photo added.",
+        "photoSaved": "Photo saved.",
+        "photoRemoved": "Photo removed."
       },
       "errors": {
         "notAllowed": "You are not allowed to manage events.",
@@ -227,7 +234,32 @@
           "annulled": "This ticket was voided: it is not valid."
         },
         "offerCurrency": "The proposal for an event request must be in {currency}, the ticket currency.",
-        "ticketsReleased": "The tickets in this request were released and none are left to hold again. It cannot be published: cancel the request or free up capacity in the event."
+        "ticketsReleased": "The tickets in this request were released and none are left to hold again. It cannot be published: cancel the request or free up capacity in the event.",
+        "galleryFull": "The gallery already has {max} photos. Remove one to add another."
+      },
+      "poster": {
+        "title": "Poster",
+        "intro": "Separate from the cover. On the public page it opens with the “View poster” button.",
+        "none": "No poster",
+        "hint": "JPG, PNG or WebP, up to 8 MB. Stored whole, without cropping.",
+        "remove": "Remove poster"
+      },
+      "gallery": {
+        "title": "Gallery",
+        "intro": "Photos for the public page, in the order shown here.",
+        "empty": "There are no photos yet.",
+        "add": "Add photos",
+        "hint": "JPG, PNG or WebP, up to 8 MB each. Maximum of {max} photos.",
+        "photoTitle": "Title",
+        "photoCaption": "Caption",
+        "save": "Save",
+        "remove": "Remove",
+        "removeN": "Remove photo {n}",
+        "removeConfirm": "Remove this photo from the gallery?",
+        "moveUp": "Move photo {n} up",
+        "moveDown": "Move photo {n} down",
+        "added": "{n} added.",
+        "skipped": "{n} skipped: the gallery holds at most {max}."
       }
     }
   }

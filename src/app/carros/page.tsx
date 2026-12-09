@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { CarFilterBar, CarGrid, CarPublicShell } from "@/components/cars/public"
+import { CarFilterBar, CarGrid, CarHero, CarPublicMain, CarPublicShell, CarResultsHead, readCarSort, sortCars } from "@/components/cars/public"
 import { listWeeflyCars } from "@/lib/cars/data"
 import { getCarPublicI18n } from "@/lib/cars/i18n"
 import { matchesCarFilters, readCarFilters } from "@/lib/cars/shared"
@@ -16,6 +16,8 @@ import { LOCALE_TAGS } from "@/i18n/config"
 
 export const dynamic = "force-dynamic"
 
+const WEEFLY_ORANGE = "#EE5128"
+
 export function generateMetadata(): Metadata {
   const { t } = getCarPublicI18n()
   return { title: t("bo.cars.public.weeflyTitle"), description: t("bo.cars.public.weeflyIntro") }
@@ -25,7 +27,8 @@ export default async function WeeflyCarsPage({ searchParams }: { searchParams: R
   const { t, locale } = getCarPublicI18n()
   const filters = readCarFilters(searchParams)
   const all = await listWeeflyCars()
-  const cars = all.filter((c) => matchesCarFilters(c, filters))
+  const sort = readCarSort(searchParams)
+  const cars = sortCars(all.filter((c) => matchesCarFilters(c, filters)), sort)
   const tag = LOCALE_TAGS[locale]
   const countries = Array.from(new Set(all.map((c) => c.partnerCountry).filter((c): c is string => Boolean(c))))
     .map((iso) => ({ iso, name: countryName(iso, tag) }))
@@ -34,16 +37,13 @@ export default async function WeeflyCarsPage({ searchParams }: { searchParams: R
     a.localeCompare(b, tag)
   )
   return (
-    <CarPublicShell brand={{ name: t("bo.cars.public.weeflyTitle"), logoUrl: null, color: "#0F172A", isTest: false, home: "/carros" }} locale={locale} t={t}>
-      <main className="mx-auto max-w-5xl space-y-5 px-4 py-5">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">{t("bo.cars.public.weeflyHeading")}</h1>
-          <p className="text-sm text-slate-600">{t("bo.cars.public.weeflyIntro")}</p>
-        </div>
-        <CarFilterBar filters={filters} t={t} action="/carros" countries={countries} cities={cities} />
-        <p className="text-sm text-slate-600">{t("bo.cars.public.count", { n: cars.length })}</p>
+    <CarPublicShell brand={{ name: t("bo.cars.public.weeflyTitle"), logoUrl: null, color: WEEFLY_ORANGE, isTest: false, home: "/carros" }} locale={locale} t={t}>
+      <CarPublicMain>
+        <CarHero image={null} location={null} title={t("bo.cars.public.weeflyHeading")} intro={t("bo.cars.public.weeflyIntro")} />
+        <CarFilterBar filters={filters} t={t} action="/carros" color={WEEFLY_ORANGE} sort={sort} countries={countries} cities={cities} />
+        <CarResultsHead kicker={t("bo.cars.public.weeflyTitle")} count={cars.length} filters={filters} sort={sort} action="/carros" t={t} />
         <CarGrid cars={cars} t={t} locale={locale} hrefFor={(c) => `/carros/${c.id}`} showCompany />
-      </main>
+      </CarPublicMain>
     </CarPublicShell>
   )
 }

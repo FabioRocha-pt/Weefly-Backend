@@ -223,7 +223,8 @@
           "transmission": "Transmission",
           "seats": "Seats",
           "price": "Max price per day",
-          "apply": "Filter"
+          "apply": "Filter",
+          "label": "Fleet filters"
         },
         "empty": "No cars match these filters.",
         "count": "{n} cars",
@@ -268,7 +269,21 @@
         "about": "About us",
         "weeflyTitle": "WeeFly Cars",
         "weeflyHeading": "Rent a car",
-        "weeflyIntro": "Cars from local companies. Choose a car and talk directly to the company on WhatsApp."
+        "weeflyIntro": "Cars from local companies. Choose a car and talk directly to the company on WhatsApp.",
+        "seeFleet": "View fleet",
+        "heroTitle": "Rent your car",
+        "heroIntro": "Choose a car and ask about availability on WhatsApp.",
+        "choose": "Choose your car",
+        "countOne": "1 car",
+        "clear": "Clear filters",
+        "sort": "Sort by",
+        "sortLow": "Lowest price",
+        "sortHigh": "Highest price",
+        "details": "View details",
+        "bags": "{n} bags",
+        "pickupDate": "Pick-up date",
+        "returnDate": "Return date",
+        "dateOrder": "Choose a return date after the pick-up date."
       }
     },
     "localPartners": {

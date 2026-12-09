@@ -24,8 +24,17 @@ import { partnerHasChannel } from "@/lib/channel-gate"
 import { isKnownIata } from "@/lib/airports"
 import { CURRENCIES } from "@/lib/pc/catalog"
 import { parseMoney } from "@/lib/proposal-math"
-import { canManageEvents, coverFileStem, eventsNotMigrated } from "@/lib/events"
-import { EVENT_SLUG, normalisePickup, normaliseTicketCode, slugify, type EventStatus } from "@/lib/events-shared"
+import { canManageEvents, coverFileStem, eventsNotMigrated, mediaFileStem } from "@/lib/events"
+import {
+  EVENT_PHOTO_CAPTION_MAX,
+  EVENT_PHOTO_TITLE_MAX,
+  EVENT_PHOTOS_MAX,
+  EVENT_SLUG,
+  normalisePickup,
+  normaliseTicketCode,
+  slugify,
+  type EventStatus,
+} from "@/lib/events-shared"
 import { getBoI18n } from "@/i18n/bo-server"
 
 export type EventResult =
@@ -63,7 +72,7 @@ async function ownEvent(admin: Admin, partnerId: string, id: string) {
   if (!UUID.test(id)) return null
   const { data, error } = await admin
     .from("events")
-    .select("id, partner_id, name, slug, status, currency, starts_on, ends_on, city, airport, venue_name, cover_large, cover_small")
+    .select("id, partner_id, name, slug, status, currency, starts_on, ends_on, city, airport, venue_name, cover_large, cover_small, cover_wide, poster_url")
     .eq("id", id)
     .maybeSingle()
   if (error || !data) return null
@@ -92,6 +101,7 @@ const eventSchema = z
     slug: z.string().trim().toLowerCase().max(80).optional().transform((v) => v || ""),
     lineup: text(240),
     description: text(1200),
+    programme: text(1500),
     startsOn: day,
     endsOn: day,
     doorsTime: z
@@ -189,6 +199,7 @@ export async function saveEvent(id: string | null, input: EventInput): Promise<E
     slug,
     lineup: v.lineup,
     description: v.description,
+    programme: v.programme,
     starts_on: v.startsOn,
     ends_on: v.endsOn ?? v.startsOn,
     doors_time: v.doorsTime,
@@ -489,6 +500,9 @@ function storagePath(publicUrl: string | null): string | null {
  * A capa: 1200 × 630 (a proporção que o WhatsApp e as redes mostram ao
  * partilhar, EVT-05) e 800 × 420 para telemóveis. JPEG e não WebP: a
  * pré-visualização do link em várias aplicações ainda não abre WebP.
+ *
+ * Desde a 0050 guarda-se também a capa larga (até 1920 px, sem corte fixo),
+ * que é a que a página pública mostra em ecrã inteiro.
  */
 export async function saveEventCover(formData: FormData): Promise<EventResult> {
   const { t } = await getBoI18n()
@@ -500,10 +514,10 @@ export async function saveEventCover(formData: FormData): Promise<EventResult> {
   if (!event) return { ok: false, error: t("bo.events.errors.notFound") }
 
   const bucket = admin.storage.from(BUCKET)
-  const stale = [storagePath(event.cover_large), storagePath(event.cover_small)].filter(Boolean) as string[]
+  const stale = [storagePath(event.cover_large), storagePath(event.cover_small), storagePath(event.cover_wide)].filter(Boolean) as string[]
 
   if (formData.get("remove") === "1") {
-    const { error } = await admin.from("events").update({ cover_large: null, cover_small: null }).eq("id", event.id)
+    const { error } = await admin.from("events").update({ cover_large: null, cover_small: null, cover_wide: null }).eq("id", event.id)
     if (error) return { ok: false, error: t("bo.events.errors.saveFailed") }
     if (stale.length) await bucket.remove(stale)
     touch(event.id)
@@ -518,20 +532,24 @@ export async function saveEventCover(formData: FormData): Promise<EventResult> {
 
   let large: Buffer
   let small: Buffer
+  let wide: Buffer
   try {
     const base = sharp(Buffer.from(await file.arrayBuffer()), { failOn: "none" }).rotate()
     large = await base.clone().resize(1200, 630, { fit: "cover", position: "centre" }).jpeg({ quality: 82, mozjpeg: true }).toBuffer()
     small = await base.clone().resize(800, 420, { fit: "cover", position: "centre" }).jpeg({ quality: 76, mozjpeg: true }).toBuffer()
+    wide = await base.clone().resize(1920, 1280, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80, mozjpeg: true }).toBuffer()
   } catch (err) {
     console.error("[events] imagem ilegível:", (err as Error).message)
     return { ok: false, error: t("bo.events.errors.imageUnreadable") }
   }
 
   const stem = coverFileStem(event.id)
-  const paths = { large: `${stem}-1200.jpg`, small: `${stem}-800.jpg` }
+  const paths = { large: `${stem}-1200.jpg`, small: `${stem}-800.jpg`, wide: `${stem}-1920.jpg` }
+  const all = [paths.large, paths.small, paths.wide]
   for (const [path, body] of [
     [paths.large, large],
     [paths.small, small],
+    [paths.wide, wide],
   ] as const) {
     const { error } = await bucket.upload(path, body, {
       contentType: "image/jpeg",
@@ -540,7 +558,7 @@ export async function saveEventCover(formData: FormData): Promise<EventResult> {
     })
     if (error) {
       console.error("[events] upload falhou:", error.message)
-      await bucket.remove([paths.large, paths.small])
+      await bucket.remove(all)
       return { ok: false, error: t("bo.events.errors.uploadFailed") }
     }
   }
@@ -550,10 +568,11 @@ export async function saveEventCover(formData: FormData): Promise<EventResult> {
     .update({
       cover_large: bucket.getPublicUrl(paths.large).data.publicUrl,
       cover_small: bucket.getPublicUrl(paths.small).data.publicUrl,
+      cover_wide: bucket.getPublicUrl(paths.wide).data.publicUrl,
     })
     .eq("id", event.id)
   if (error) {
-    await bucket.remove([paths.large, paths.small])
+    await bucket.remove(all)
     return { ok: false, error: t("bo.events.errors.saveFailed") }
   }
   if (stale.length) await bucket.remove(stale)
@@ -620,4 +639,233 @@ export async function collectTicket(eventId: string, ticket: string): Promise<Co
     }
   }
   return { ok: false, error: t(`bo.events.errors.notCollectable.${row.status}`) }
+}
+
+// ── o cartaz e a galeria (0050) ──────────────────────────────────────────────
+
+type ImageCheck = { ok: true; file: File } | { ok: false; error: string }
+
+function checkImage(value: FormDataEntryValue | null): ImageCheck {
+  if (!(value instanceof File) || value.size === 0) return { ok: false, error: "bo.events.errors.imageMissing" }
+  if (!ACCEPTED.includes(value.type)) return { ok: false, error: "bo.events.errors.imageType" }
+  if (value.size > MAX_UPLOAD_BYTES) return { ok: false, error: "bo.events.errors.imageSize" }
+  return { ok: true, file: value }
+}
+
+async function putJpeg(admin: Admin, path: string, body: Buffer): Promise<boolean> {
+  const { error } = await admin.storage.from(BUCKET).upload(path, body, {
+    contentType: "image/jpeg",
+    cacheControl: "31536000",
+    upsert: false,
+  })
+  if (error) console.error("[events] upload falhou:", error.message)
+  return !error
+}
+
+/**
+ * O cartaz: independente da capa, guardado inteiro (sem corte), com o lado
+ * maior até 1600 px. Abre-se à parte na página pública.
+ */
+export async function saveEventPoster(formData: FormData): Promise<EventResult> {
+  const { t } = await getBoI18n()
+  const who = await eventsIdentity("admin")
+  if (!who) return { ok: false, error: t("bo.events.errors.notAllowed") }
+  const admin = createAdminClient()
+  if (!admin) return { ok: false, error: t("bo.events.errors.unavailable") }
+  const event = await ownEvent(admin, who.partnerId, String(formData.get("eventId") ?? ""))
+  if (!event) return { ok: false, error: t("bo.events.errors.notFound") }
+
+  const bucket = admin.storage.from(BUCKET)
+  const stale = storagePath(event.poster_url)
+
+  if (formData.get("remove") === "1") {
+    const { error } = await admin.from("events").update({ poster_url: null }).eq("id", event.id)
+    if (error) return { ok: false, error: t("bo.events.errors.saveFailed") }
+    if (stale) await bucket.remove([stale])
+    touch(event.id)
+    touchPublic(event.slug)
+    return { ok: true, id: event.id, notice: t("bo.events.notice.posterRemoved") }
+  }
+
+  const checked = checkImage(formData.get("image"))
+  if (!checked.ok) return { ok: false, error: t(checked.error) }
+
+  let body: Buffer
+  try {
+    body = await sharp(Buffer.from(await checked.file.arrayBuffer()), { failOn: "none" })
+      .rotate()
+      .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: 84, mozjpeg: true })
+      .toBuffer()
+  } catch (err) {
+    console.error("[events] imagem ilegível:", (err as Error).message)
+    return { ok: false, error: t("bo.events.errors.imageUnreadable") }
+  }
+
+  const path = `${mediaFileStem(event.id, "poster")}.jpg`
+  if (!(await putJpeg(admin, path, body))) return { ok: false, error: t("bo.events.errors.uploadFailed") }
+  const { error } = await admin.from("events").update({ poster_url: bucket.getPublicUrl(path).data.publicUrl }).eq("id", event.id)
+  if (error) {
+    await bucket.remove([path])
+    return { ok: false, error: t("bo.events.errors.saveFailed") }
+  }
+  if (stale) await bucket.remove([stale])
+  touch(event.id)
+  touchPublic(event.slug)
+  return { ok: true, id: event.id, notice: t("bo.events.notice.posterSaved") }
+}
+
+/**
+ * Uma fotografia para a galeria (uma por chamada, para caber no limite do
+ * pedido): a imagem inteira até 1600 px e uma miniatura 4:3. Entra no fim.
+ */
+export async function addEventPhoto(formData: FormData): Promise<EventResult> {
+  const { t } = await getBoI18n()
+  const who = await eventsIdentity("admin")
+  if (!who) return { ok: false, error: t("bo.events.errors.notAllowed") }
+  const admin = createAdminClient()
+  if (!admin) return { ok: false, error: t("bo.events.errors.unavailable") }
+  const event = await ownEvent(admin, who.partnerId, String(formData.get("eventId") ?? ""))
+  if (!event) return { ok: false, error: t("bo.events.errors.notFound") }
+
+  const checked = checkImage(formData.get("image"))
+  if (!checked.ok) return { ok: false, error: t(checked.error) }
+
+  const { data: existing, error: readError } = await admin
+    .from("event_photos")
+    .select("position")
+    .eq("event_id", event.id)
+    .order("position", { ascending: false })
+  if (readError) {
+    return { ok: false, error: t(eventsNotMigrated(readError) ? "bo.events.errors.migration" : "bo.events.errors.saveFailed") }
+  }
+  const rows = (existing ?? []) as { position: number }[]
+  if (rows.length >= EVENT_PHOTOS_MAX) return { ok: false, error: t("bo.events.errors.galleryFull", { max: EVENT_PHOTOS_MAX }) }
+
+  let full: Buffer
+  let thumb: Buffer
+  try {
+    const base = sharp(Buffer.from(await checked.file.arrayBuffer()), { failOn: "none" }).rotate()
+    full = await base.clone().resize(1600, 1600, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toBuffer()
+    thumb = await base.clone().resize(640, 480, { fit: "cover", position: "centre" }).jpeg({ quality: 76, mozjpeg: true }).toBuffer()
+  } catch (err) {
+    console.error("[events] imagem ilegível:", (err as Error).message)
+    return { ok: false, error: t("bo.events.errors.imageUnreadable") }
+  }
+
+  const bucket = admin.storage.from(BUCKET)
+  const stem = mediaFileStem(event.id, "photo")
+  const paths = { full: `${stem}-1600.jpg`, thumb: `${stem}-640.jpg` }
+  if (!(await putJpeg(admin, paths.full, full)) || !(await putJpeg(admin, paths.thumb, thumb))) {
+    await bucket.remove([paths.full, paths.thumb])
+    return { ok: false, error: t("bo.events.errors.uploadFailed") }
+  }
+
+  /* O título nasce do nome do ficheiro, como na proposta; muda-se depois. */
+  const title = checked.file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, EVENT_PHOTO_TITLE_MAX) || null
+  const { error } = await admin.from("event_photos").insert({
+    event_id: event.id,
+    url: bucket.getPublicUrl(paths.full).data.publicUrl,
+    thumb_url: bucket.getPublicUrl(paths.thumb).data.publicUrl,
+    title,
+    position: (rows[0]?.position ?? -1) + 1,
+  })
+  if (error) {
+    console.error("[events] fotografia por guardar:", error.message)
+    await bucket.remove([paths.full, paths.thumb])
+    return { ok: false, error: t("bo.events.errors.saveFailed") }
+  }
+  touch(event.id)
+  touchPublic(event.slug)
+  return { ok: true, id: event.id, notice: t("bo.events.notice.photoAdded") }
+}
+
+const photoSchema = z.object({
+  title: text(EVENT_PHOTO_TITLE_MAX),
+  caption: text(EVENT_PHOTO_CAPTION_MAX),
+})
+
+/** As fotografias de um evento da empresa da sessão, pela ordem. */
+async function ownPhotos(admin: Admin, eventId: string) {
+  const { data } = await admin
+    .from("event_photos")
+    .select("id, url, thumb_url, position")
+    .eq("event_id", eventId)
+    .order("position")
+    .order("created_at")
+  return (data ?? []) as { id: string; url: string; thumb_url: string; position: number }[]
+}
+
+/** O título e a legenda de uma fotografia. */
+export async function saveEventPhoto(eventId: string, photoId: string, input: { title?: string; caption?: string }): Promise<EventResult> {
+  const { t } = await getBoI18n()
+  const who = await eventsIdentity("admin")
+  if (!who) return { ok: false, error: t("bo.events.errors.notAllowed") }
+  const admin = createAdminClient()
+  if (!admin) return { ok: false, error: t("bo.events.errors.unavailable") }
+  const event = await ownEvent(admin, who.partnerId, eventId)
+  if (!event || !UUID.test(photoId)) return { ok: false, error: t("bo.events.errors.notFound") }
+  const parsed = photoSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, error: t("bo.events.errors.invalid") }
+
+  const { data, error } = await admin
+    .from("event_photos")
+    .update({ title: parsed.data.title, caption: parsed.data.caption })
+    .eq("id", photoId)
+    .eq("event_id", event.id)
+    .select("id")
+  if (error) return { ok: false, error: t("bo.events.errors.saveFailed") }
+  if (!data?.length) return { ok: false, error: t("bo.events.errors.notFound") }
+  touch(event.id)
+  touchPublic(event.slug)
+  return { ok: true, id: event.id, notice: t("bo.events.notice.photoSaved") }
+}
+
+/** Trocar uma fotografia com a vizinha: `-1` sobe, `1` desce. */
+export async function moveEventPhoto(eventId: string, photoId: string, direction: -1 | 1): Promise<EventResult> {
+  const { t } = await getBoI18n()
+  const who = await eventsIdentity("admin")
+  if (!who) return { ok: false, error: t("bo.events.errors.notAllowed") }
+  const admin = createAdminClient()
+  if (!admin) return { ok: false, error: t("bo.events.errors.unavailable") }
+  const event = await ownEvent(admin, who.partnerId, eventId)
+  if (!event) return { ok: false, error: t("bo.events.errors.notFound") }
+
+  const photos = await ownPhotos(admin, event.id)
+  const from = photos.findIndex((photo) => photo.id === photoId)
+  const to = from + (direction === -1 ? -1 : 1)
+  if (from < 0) return { ok: false, error: t("bo.events.errors.notFound") }
+  if (to < 0 || to >= photos.length) return { ok: true, id: event.id }
+  const order = [...photos]
+  ;[order[from], order[to]] = [order[to], order[from]]
+  /* Reescreve a ordem toda: as posições ficam 0, 1, 2… mesmo depois de apagar. */
+  for (let position = 0; position < order.length; position += 1) {
+    const photo = order[position]
+    if (photo.position === position) continue
+    const { error } = await admin.from("event_photos").update({ position }).eq("id", photo.id)
+    if (error) return { ok: false, error: t("bo.events.errors.saveFailed") }
+  }
+  touch(event.id)
+  touchPublic(event.slug)
+  return { ok: true, id: event.id }
+}
+
+export async function deleteEventPhoto(eventId: string, photoId: string): Promise<EventResult> {
+  const { t } = await getBoI18n()
+  const who = await eventsIdentity("admin")
+  if (!who) return { ok: false, error: t("bo.events.errors.notAllowed") }
+  const admin = createAdminClient()
+  if (!admin) return { ok: false, error: t("bo.events.errors.unavailable") }
+  const event = await ownEvent(admin, who.partnerId, eventId)
+  if (!event) return { ok: false, error: t("bo.events.errors.notFound") }
+
+  const photo = (await ownPhotos(admin, event.id)).find((row) => row.id === photoId)
+  if (!photo) return { ok: false, error: t("bo.events.errors.notFound") }
+  const { error } = await admin.from("event_photos").delete().eq("id", photo.id)
+  if (error) return { ok: false, error: t("bo.events.errors.saveFailed") }
+  const files = [storagePath(photo.url), storagePath(photo.thumb_url)].filter(Boolean) as string[]
+  if (files.length) await admin.storage.from(BUCKET).remove(files)
+  touch(event.id)
+  touchPublic(event.slug)
+  return { ok: true, id: event.id, notice: t("bo.events.notice.photoRemoved") }
 }

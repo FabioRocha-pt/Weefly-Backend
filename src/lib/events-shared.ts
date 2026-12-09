@@ -130,6 +130,12 @@ export interface EventSummary {
   venueMapUrl: string | null
   coverLarge: string | null
   coverSmall: string | null
+  /** A capa em largura inteira (0050). Nula nas capas carregadas antes. */
+  coverWide: string | null
+  /** O cartaz, aberto à parte na página pública. */
+  posterUrl: string | null
+  /** A programação, em texto simples. */
+  programme: string | null
   minAge: number | null
   currency: string
   refundPolicy: string | null
@@ -137,6 +143,19 @@ export interface EventSummary {
   status: EventStatus
   createdAt: string
 }
+
+/** Uma fotografia da galeria do evento (0050). */
+export interface EventPhoto {
+  id: string
+  url: string
+  thumbUrl: string
+  title: string | null
+  caption: string | null
+}
+
+export const EVENT_PHOTOS_MAX = 12
+export const EVENT_PHOTO_TITLE_MAX = 80
+export const EVENT_PHOTO_CAPTION_MAX = 250
 
 /** Com o que só o back-office vê. */
 export interface EventAdmin extends EventSummary {

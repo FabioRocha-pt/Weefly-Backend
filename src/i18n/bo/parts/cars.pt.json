@@ -223,7 +223,8 @@
           "transmission": "Transmissão",
           "seats": "Lugares",
           "price": "Preço máx. por dia",
-          "apply": "Filtrar"
+          "apply": "Filtrar",
+          "label": "Filtros da frota"
         },
         "empty": "Não há carros com estes filtros.",
         "count": "{n} carros",
@@ -268,7 +269,21 @@
         "about": "Sobre nós",
         "weeflyTitle": "WeeFly Carros",
         "weeflyHeading": "Alugar carro",
-        "weeflyIntro": "Carros de empresas locais. Escolha o carro e fale diretamente com a empresa por WhatsApp."
+        "weeflyIntro": "Carros de empresas locais. Escolha o carro e fale diretamente com a empresa por WhatsApp.",
+        "seeFleet": "Ver frota",
+        "heroTitle": "Alugue o seu carro",
+        "heroIntro": "Escolha o carro e consulte a disponibilidade por WhatsApp.",
+        "choose": "Escolha o seu carro",
+        "countOne": "1 carro",
+        "clear": "Limpar filtros",
+        "sort": "Ordenar",
+        "sortLow": "Menor preço",
+        "sortHigh": "Maior preço",
+        "details": "Ver detalhes",
+        "bags": "{n} malas",
+        "pickupDate": "Data de levantamento",
+        "returnDate": "Data de devolução",
+        "dateOrder": "Escolha uma data de devolução posterior à de levantamento."
       }
     },
     "localPartners": {

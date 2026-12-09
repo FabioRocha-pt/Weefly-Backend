@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 
 import { getBoAccess } from "@/lib/bo-access"
 import { getBoScope } from "@/lib/bo-scope"
-import { canManageEvents, eventRevenue, getEventForScope, listEventTickets } from "@/lib/events"
+import { canManageEvents, eventRevenue, getEventForScope, listEventPhotos, listEventTickets } from "@/lib/events"
 import { eventDisplayStatus, todayIso } from "@/lib/events-shared"
 import { CURRENCIES } from "@/lib/pc/catalog"
 import { formatMoney } from "@/lib/proposal-math"
@@ -15,7 +15,9 @@ import {
   EventForm,
   EventStatusActions,
   EventStatusBadge,
+  GalleryForm,
   PickupForm,
+  PosterForm,
   TicketTypes,
 } from "@/components/events/event-forms"
 
@@ -53,6 +55,7 @@ export default async function EventoPage({ params }: { params: { id: string } })
   const closed = Boolean(event.endsOn && event.endsOn < todayIso())
   const tickets = await listEventTickets(scope, event.id, { statuses: ["issued", "collected"] })
   const revenue = eventRevenue(tickets)
+  const photos = await listEventPhotos(scope.db, event.id)
   const collected = tickets.filter((ticket) => ticket.status === "collected").length
   const link = `${siteUrl()}/eventos/${event.slug}`
 
@@ -134,6 +137,14 @@ export default async function EventoPage({ params }: { params: { id: string } })
 
       <Section title={t("bo.events.cover.title")}>
         <CoverForm eventId={event.id} cover={event.coverLarge} canEdit={canEdit} />
+      </Section>
+
+      <Section title={t("bo.events.poster.title")} hint={t("bo.events.poster.intro")}>
+        <PosterForm eventId={event.id} poster={event.posterUrl} canEdit={canEdit} />
+      </Section>
+
+      <Section title={t("bo.events.gallery.title")} hint={t("bo.events.gallery.intro")}>
+        <GalleryForm eventId={event.id} photos={photos} canEdit={canEdit} />
       </Section>
 
       <Section title={t("bo.events.form.title")}>

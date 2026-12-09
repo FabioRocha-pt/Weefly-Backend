@@ -14,18 +14,27 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n/provider"
 import {
+  addEventPhoto,
+  deleteEventPhoto,
   deleteTicketType,
+  moveEventPhoto,
   saveEvent,
   saveEventCover,
+  saveEventPhoto,
   saveEventPickup,
+  saveEventPoster,
   saveTicketType,
   setEventStatus,
   type EventResult,
 } from "@/actions/events"
 import {
+  EVENT_PHOTO_CAPTION_MAX,
+  EVENT_PHOTO_TITLE_MAX,
+  EVENT_PHOTOS_MAX,
   slugify,
   type EventAdmin,
   type EventDisplayStatus,
+  type EventPhoto,
   type EventPickup,
   type EventStatus,
   type EventTicketType,
@@ -185,6 +194,7 @@ export function EventForm({
     slug: event?.slug ?? "",
     lineup: event?.lineup ?? "",
     description: event?.description ?? "",
+    programme: event?.programme ?? "",
     startsOn: event?.startsOn ?? "",
     endsOn: event?.endsOn ?? "",
     doorsTime: event?.doorsTime ?? "",
@@ -303,6 +313,21 @@ export function EventForm({
             disabled={disabled}
             onChange={(e) => set("description", e.target.value)}
           />
+        </div>
+        <div className="sm:col-span-2">
+          <label className={labelClass} htmlFor="evt-programme">
+            {t("bo.events.form.programme")}
+          </label>
+          <textarea
+            id="evt-programme"
+            className={field}
+            rows={3}
+            maxLength={1500}
+            value={v.programme}
+            disabled={disabled}
+            onChange={(e) => set("programme", e.target.value)}
+          />
+          <p className="mt-1 text-xs text-slate-500">{t("bo.events.form.programmeHint")}</p>
         </div>
         {input("startsOn", t("bo.events.form.startsOn"), { type: "date" })}
         {input("endsOn", t("bo.events.form.endsOn"), { type: "date", min: v.startsOn || undefined })}
@@ -749,6 +774,230 @@ export function CoverForm({ eventId, cover, canEdit }: { eventId: string; cover:
           )}
           {pending && <p className="text-sm text-slate-500">{t("bo.events.cover.uploading")}</p>}
           {note}
+        </>
+      )}
+    </div>
+  )
+}
+
+// ── o cartaz (0050) ──────────────────────────────────────────────────────────
+
+const fileInput =
+  "block w-full text-sm text-slate-600 file:mr-3 file:min-h-[44px] file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:font-semibold"
+
+export function PosterForm({ eventId, poster, canEdit }: { eventId: string; poster: string | null; canEdit: boolean }) {
+  const { t } = useI18n()
+  const { pending, run, note } = useAction()
+  const input = useRef<HTMLInputElement>(null)
+  const send = (remove: boolean) => {
+    const data = new FormData()
+    data.set("eventId", eventId)
+    if (remove) data.set("remove", "1")
+    else {
+      const file = input.current?.files?.[0]
+      if (!file) return
+      data.set("image", file)
+    }
+    run(
+      () => saveEventPoster(data),
+      () => {
+        if (input.current) input.current.value = ""
+      }
+    )
+  }
+  return (
+    <div className="space-y-3">
+      {poster ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={poster} alt="" className="max-h-80 w-auto max-w-full rounded-xl border border-slate-200 object-contain" />
+      ) : (
+        <div className="flex h-40 w-full max-w-[200px] items-center justify-center rounded-xl border border-dashed border-slate-300 text-sm text-slate-400">
+          {t("bo.events.poster.none")}
+        </div>
+      )}
+      {canEdit && (
+        <>
+          <input
+            ref={input}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            aria-label={t("bo.events.poster.title")}
+            disabled={pending}
+            className={fileInput}
+            onChange={() => send(false)}
+          />
+          <p className="text-xs text-slate-500">{t("bo.events.poster.hint")}</p>
+          {poster && (
+            <Button variant="outline" size="sm" disabled={pending} onClick={() => send(true)}>
+              {t("bo.events.poster.remove")}
+            </Button>
+          )}
+          {pending && <p className="text-sm text-slate-500">{t("bo.events.cover.uploading")}</p>}
+          {note}
+        </>
+      )}
+    </div>
+  )
+}
+
+// ── a galeria (0050) ─────────────────────────────────────────────────────────
+
+function PhotoRow({
+  eventId,
+  photo,
+  index,
+  total,
+  canEdit,
+}: {
+  eventId: string
+  photo: EventPhoto
+  index: number
+  total: number
+  canEdit: boolean
+}) {
+  const { t } = useI18n()
+  const { pending, run, note } = useAction()
+  const [title, setTitle] = useState(photo.title ?? "")
+  const [caption, setCaption] = useState(photo.caption ?? "")
+  const dirty = title !== (photo.title ?? "") || caption !== (photo.caption ?? "")
+  const n = index + 1
+  return (
+    <li className="rounded-xl border border-slate-200 p-3" data-photo={photo.id}>
+      <div className="grid gap-3 sm:grid-cols-[96px_1fr_1.2fr]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo.thumbUrl} alt="" className="aspect-[4/3] w-24 rounded-lg bg-slate-100 object-cover" />
+        <div>
+          <label className={labelClass} htmlFor={`photo-title-${photo.id}`}>
+            {t("bo.events.gallery.photoTitle")}
+          </label>
+          <input
+            id={`photo-title-${photo.id}`}
+            className={field}
+            maxLength={EVENT_PHOTO_TITLE_MAX}
+            value={title}
+            disabled={pending || !canEdit}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </div>
+        <div>
+          <label className={labelClass} htmlFor={`photo-caption-${photo.id}`}>
+            {t("bo.events.gallery.photoCaption")}
+          </label>
+          <input
+            id={`photo-caption-${photo.id}`}
+            className={field}
+            maxLength={EVENT_PHOTO_CAPTION_MAX}
+            value={caption}
+            disabled={pending || !canEdit}
+            onChange={(e) => setCaption(e.target.value)}
+          />
+        </div>
+      </div>
+      {canEdit && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={pending || !dirty} onClick={() => run(() => saveEventPhoto(eventId, photo.id, { title, caption }))}>
+            {t("bo.events.gallery.save")}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={pending || index === 0}
+            aria-label={t("bo.events.gallery.moveUp", { n })}
+            onClick={() => run(() => moveEventPhoto(eventId, photo.id, -1))}
+          >
+            ↑
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={pending || index === total - 1}
+            aria-label={t("bo.events.gallery.moveDown", { n })}
+            onClick={() => run(() => moveEventPhoto(eventId, photo.id, 1))}
+          >
+            ↓
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={pending}
+            aria-label={t("bo.events.gallery.removeN", { n })}
+            onClick={() => {
+              if (window.confirm(t("bo.events.gallery.removeConfirm"))) run(() => deleteEventPhoto(eventId, photo.id))
+            }}
+          >
+            {t("bo.events.gallery.remove")}
+          </Button>
+          {note}
+        </div>
+      )}
+    </li>
+  )
+}
+
+export function GalleryForm({ eventId, photos, canEdit }: { eventId: string; photos: EventPhoto[]; canEdit: boolean }) {
+  const { t } = useI18n()
+  const router = useRouter()
+  const input = useRef<HTMLInputElement>(null)
+  const [pending, start] = useTransition()
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
+  const room = EVENT_PHOTOS_MAX - photos.length
+
+  /* Uma fotografia por pedido: várias juntas passavam o limite do servidor. */
+  const upload = () => {
+    const files = Array.from(input.current?.files ?? [])
+    if (files.length === 0) return
+    start(async () => {
+      setStatus(null)
+      let added = 0
+      let failure: string | null = null
+      for (const file of files.slice(0, room)) {
+        const data = new FormData()
+        data.set("eventId", eventId)
+        data.set("image", file)
+        const result = await addEventPhoto(data)
+        if (result.ok) added += 1
+        else failure = `${file.name}: ${result.error}`
+      }
+      const skipped = files.length - Math.min(files.length, room)
+      const parts = [t("bo.events.gallery.added", { n: added })]
+      if (skipped > 0) parts.push(t("bo.events.gallery.skipped", { n: skipped, max: EVENT_PHOTOS_MAX }))
+      if (failure) parts.push(failure)
+      setStatus({ ok: !failure && skipped === 0, text: parts.join(" ") })
+      if (input.current) input.current.value = ""
+      router.refresh()
+    })
+  }
+
+  return (
+    <div className="space-y-3">
+      {photos.length === 0 ? (
+        <p className="text-sm text-slate-500">{t("bo.events.gallery.empty")}</p>
+      ) : (
+        <ul className="space-y-2">
+          {photos.map((photo, index) => (
+            <PhotoRow key={photo.id} eventId={eventId} photo={photo} index={index} total={photos.length} canEdit={canEdit} />
+          ))}
+        </ul>
+      )}
+      {canEdit && (
+        <>
+          <input
+            ref={input}
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            aria-label={t("bo.events.gallery.add")}
+            disabled={pending || room <= 0}
+            className={fileInput}
+            onChange={upload}
+          />
+          <p className="text-xs text-slate-500">{t("bo.events.gallery.hint", { max: EVENT_PHOTOS_MAX })}</p>
+          {pending && <p className="text-sm text-slate-500">{t("bo.events.cover.uploading")}</p>}
+          {status && (
+            <p className={status.ok ? "text-sm text-emerald-700" : "text-sm text-red-600"} role="status">
+              {status.text}
+            </p>
+          )}
         </>
       )}
     </div>

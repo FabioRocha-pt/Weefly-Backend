@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { CarFilterBar, CarGrid, CarPublicShell } from "@/components/cars/public"
+import { CarFilterBar, CarGrid, CarHero, CarPublicMain, CarPublicShell, CarResultsHead, readCarSort, sortCars } from "@/components/cars/public"
 import { hostCarStorefront, listStorefrontCars } from "@/lib/cars/data"
 import { getCarPublicI18n } from "@/lib/cars/i18n"
 import { matchesCarFilters, readCarFilters } from "@/lib/cars/shared"
@@ -32,30 +32,33 @@ export default async function CarStorefrontPage({ searchParams }: { searchParams
   const { t, locale } = getCarPublicI18n()
   const filters = readCarFilters(searchParams)
   const all = await listStorefrontCars(storefront.partnerId)
-  const cars = all.filter((c) => matchesCarFilters(c, { ...filters, country: "", city: "" }))
+  const sort = readCarSort(searchParams)
+  const cars = sortCars(all.filter((c) => matchesCarFilters(c, { ...filters, country: "", city: "" })), sort)
+  const regions = Array.from(new Set(all.map((c) => c.shopRegion))).slice(0, 3)
   return (
     <CarPublicShell
       brand={{ name: storefront.commercialName, logoUrl: storefront.logoUrl, color: storefront.colorPrimary, isTest: storefront.isTest, home: "/carros" }}
       locale={locale}
       t={t}
     >
-      {storefront.coverUrl && (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img src={storefront.coverUrl} alt="" className="max-h-72 w-full object-cover" />
-      )}
-      <main className="mx-auto max-w-5xl space-y-5 px-4 py-5">
-        <h1 className="text-2xl font-extrabold text-slate-900 sm:hidden">{storefront.commercialName}</h1>
+      <CarPublicMain>
+        <CarHero
+          image={storefront.coverUrl}
+          location={regions.length ? regions.join(" · ") : null}
+          title={t("bo.cars.public.heroTitle")}
+          intro={t("bo.cars.public.heroIntro")}
+        />
+        <CarFilterBar filters={filters} t={t} action="/carros" color={storefront.colorPrimary} sort={sort} />
+        <CarResultsHead kicker={storefront.commercialName} count={cars.length} filters={{ ...filters, country: "", city: "" }} sort={sort} action="/carros" t={t} />
+        <CarGrid cars={cars} t={t} locale={locale} hrefFor={(c) => `/carros/${c.id}`} showCompany={false} />
         {(storefront.about || storefront.openingHours || storefront.phone || storefront.email) && (
-          <section className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700 space-y-2">
-            <h2 className="text-base font-bold text-slate-900">{t("bo.cars.public.about")}</h2>
+          <section className="mt-5 space-y-2 rounded-[18px] border border-[#e1e5eb] bg-white p-4 text-sm sm:p-5">
+            <h2 className="text-[19px] font-extrabold tracking-[-0.03em]">{t("bo.cars.public.about")}</h2>
             {storefront.about && <p className="whitespace-pre-line">{storefront.about}</p>}
-            <p className="text-slate-600">{[storefront.openingHours, storefront.phone, storefront.email].filter(Boolean).join(" · ")}</p>
+            <p className="text-[#515c6d]">{[storefront.openingHours, storefront.phone, storefront.email].filter(Boolean).join(" · ")}</p>
           </section>
         )}
-        <CarFilterBar filters={filters} t={t} action="/carros" />
-        <p className="text-sm text-slate-600">{t("bo.cars.public.count", { n: cars.length })}</p>
-        <CarGrid cars={cars} t={t} locale={locale} hrefFor={(c) => `/carros/${c.id}`} showCompany={false} />
-      </main>
+      </CarPublicMain>
     </CarPublicShell>
   )
 }

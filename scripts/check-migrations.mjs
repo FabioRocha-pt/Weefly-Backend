@@ -115,6 +115,8 @@ const CHECKS = [
   { migration: "0049", table: "partners", column: "is_test", need: "CAR1-07 · a marca de empresa de teste" },
   { migration: "0049", table: "local_partner_requests", column: "reminded_at", need: "CAR1-00 · parceiros locais" },
   { migration: "0049", table: "car_vehicles", column: "on_weefly", need: "CAR1-03 a CAR1-06 · lojas, frota e montras" },
+  { migration: "0050", table: "events", column: "poster_url", need: "Eventos · cartaz, capa larga e programação" },
+  { migration: "0050", table: "event_photos", column: "thumb_url", need: "Eventos · a galeria da página pública" },
 ]
 
 /* O PostgREST devolve PGRST205 quando não conhece a tabela e o código do
