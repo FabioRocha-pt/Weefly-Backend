@@ -55,7 +55,7 @@ export function InterveneForm({ caseId }: { caseId: string }) {
               router.push(`/admin/price-checker/${caseId}`)
             })
           }
-          className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+          className="wf-btn wf-btn--primary"
         >
           {t("bo.adminCases.intervene.confirm")}
         </button>

@@ -1,6 +1,6 @@
 # WeeFly Pro (Weefly-Backend)
 
-Atualizado a 7 de dezembro de 2026. Escrito para outro assistente que pegue neste projeto no Legion.
+Atualizado a 10 de dezembro de 2026. Escrito para outro assistente que pegue neste projeto no Legion.
 
 ## Onde está
 
@@ -99,6 +99,22 @@ Duas propostas em HTML (`C:\Users\fapir\Downloads\WeeFly_Pro_Carros_Proposta.htm
 - **O que não veio da proposta:** o "Editar exemplo" na página pública (a edição é no back-office), o cartaz de demonstração quando não há cartaz (o botão simplesmente não aparece), as fotografias da Wikimedia e o título "Alugue um carro na Praia" (ficou "Alugue o seu carro", com as regiões das lojas na etiqueta, para servir qualquer empresa). O "Resumo para a capa" da proposta é o campo "Cartaz" (artistas) que já existia.
 - **Testes:** `teste-local/shots/prop1.mjs` (capturas em `out/prop`). As capas carregadas antes da `0050` não têm versão larga: a página usa a de 1200 px até alguém voltar a carregar a capa.
 
+## Regras de botões e menu (10 de dezembro, por commitar e por publicar)
+
+Especificação do Ivandro: `C:\Users\fapir\Downloads\WeeFly Backoffice design rules buttons and menu v1.0.md` (IDs `DS-01` a `DS-11`, decisões `DS-Q1` a `DS-Q5`).
+
+- **Tokens:** em `src/app/globals.css` (`--wf-orange`, `--wf-navy`, `--btn-height`…). O laranja oficial é `#EF5129`; `#EE5128` já não existe no código. Não escrever valores hexadecimais em componentes.
+- **Botões:** `src/components/ui/button.tsx` usa as classes `.wf-btn` e `.wf-btn--primary|secondary|tertiary|danger|danger-solid`. Variantes: `default` (primário), `outline` e `secondary` (secundário), `ghost` (terciário), `destructive` (contorno), `destructiveSolid` (só na confirmação). `loading` e `loadingLabel` dão o estado "a carregar". Um link ou botão sem o componente usa `className="wf-btn wf-btn--primary"`.
+- **Regra de uso:** um primário por ecrã; numa lista o botão da linha é secundário (`teste-local/shots/ds2.mjs` conta os primários por ecrã).
+- **Menu:** o item ativo não tem laranja, no menu claro e no escuro (`src/components/dashboard/sidebar.tsx`).
+- **Concierge (ecrãs escuros, `src/styles/bo-pc.css`):** só cores, foco e "a carregar". O secundário continua escuro e compacto até o Ivandro decidir.
+- **Emissão em duplicado (DS-Q3):** `boIssueTickets` grava com a condição `issued_at is null` e devolve "já foi emitido" se outra emissão chegou primeiro. A Emissão direta já estava protegida na função `direct_issue_emit`.
+- **Falta:** confirmação em todas as ações destrutivas, "a carregar" nos restantes botões que escrevem, revisão de legendas e de botões desativados, e o laranja que resta em elementos que não são botões. As decisões pendentes estão no relato de 10 de dezembro.
+
+## Carros Fase 2 (especificação recebida a 9 de dezembro, nada construído)
+
+`C:\Users\fapir\Downloads\WeeFly_Pro_Cars_Fase2_Aluguer_Fabio.md` (IDs `CAR2-01` a `CAR2-08`). O primeiro passo é responder à secção 0 e criar com o Ivandro a primeira empresa real. A partir do passo 1 é obrigatória uma base de dados de testes online, que ainda não existe. O pagamento é por Vinti4 (SISP); as credenciais ficam só nas variáveis de ambiente do servidor. O Fornecedor não se constrói.
+
 ## O que falta
 
 À espera de decisão do Fábio ou do Ivandro:
@@ -124,7 +140,7 @@ Trabalho por fazer:
 - `AGENTS.md` (este ficheiro): alterado e sem commit.
 - Os ficheiros do Carros listados acima podem voltar a mudar com as respostas do Ivandro, sobretudo `src/lib/pro-account.ts`, `src/middleware.ts`, `src/lib/cars/access.ts` e `src/components/dashboard/sidebar.tsx`. Antes de mexer neles, confirmar com o Fábio para não haver duas pessoas no mesmo ficheiro.
 
-Não há mais nada a meio: fora os dois primeiros pontos, a árvore de trabalho está limpa.
+- As alterações das regras de botões e menu (cerca de 40 ficheiros, secção própria acima): sem commit, à espera do Fábio.
 
 ## Pessoas e como se decide
 

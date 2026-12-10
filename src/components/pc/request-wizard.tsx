@@ -1719,7 +1719,7 @@ function ReviewRow({
           font: "inherit",
           fontSize: 12.5,
           fontWeight: 600,
-          color: "#EE5128",
+          color: "#EF5129",
           cursor: "pointer",
           textDecoration: "underline",
           textUnderlineOffset: 3,

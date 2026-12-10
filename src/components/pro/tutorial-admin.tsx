@@ -89,8 +89,9 @@ function Row({ row }: { row: TutorialRowView }) {
           className="text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-slate-700"
           aria-label={t("bo.tutorialPdf.file")}
         />
-        <Button size="sm" type="submit" disabled={pending}>
-          {pending ? t("bo.tutorialPdf.uploading") : row.url ? t("bo.tutorialPdf.replace") : t("bo.tutorialPdf.upload")}
+        {/* DS-09 · um botão por língua: secundário. DS-06 · a carregar. */}
+        <Button size="sm" variant="outline" type="submit" loading={pending} loadingLabel={t("bo.tutorialPdf.uploading")}>
+          {row.url ? t("bo.tutorialPdf.replace") : t("bo.tutorialPdf.upload")}
         </Button>
       </form>
       {message && (

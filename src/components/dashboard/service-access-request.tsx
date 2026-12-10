@@ -54,7 +54,7 @@ export function ServiceAccessRequest({
         {isAdmin ? (
           <a
             href={mailto}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700"
+            className="wf-btn wf-btn--primary mt-6 gap-2"
           >
             <Mail className="w-4 h-4" />
             {t("pro.access.cta")}

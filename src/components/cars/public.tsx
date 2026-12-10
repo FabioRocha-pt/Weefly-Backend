@@ -125,7 +125,7 @@ export function CarHero({ image, location, title, intro }: { image: string | nul
       <div className="max-w-[675px] px-5 pb-[70px] pt-8 sm:px-11 sm:pt-10">
         {location && (
           <span className="inline-flex items-center gap-2 rounded-lg bg-white/15 px-3 py-1.5 text-[13px] font-bold">
-            <span className="h-2 w-2 rounded-full bg-[#ee5128]" aria-hidden="true" />
+            <span className="h-2 w-2 rounded-full bg-[#EF5129]" aria-hidden="true" />
             {location}
           </span>
         )}

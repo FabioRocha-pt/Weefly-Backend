@@ -1287,7 +1287,7 @@ export async function boIssueTickets(
     ? v.segments.find((s) => s.segmentId === flights[0].id)
     : undefined
 
-  const { error } = await admin
+  const { data: issuedRows, error } = await admin
     .from("booking_cases")
     .update({
       pnr: v.pnr,
@@ -1303,10 +1303,18 @@ export async function boIssueTickets(
       stage: "emitido",
     })
     .eq("id", v.caseId)
+    /* DS-06 · DS-Q3 · um caso emite-se uma vez. A condição vai na própria
+       escrita: de dois pedidos ao mesmo tempo (duplo clique, dois separadores),
+       só um altera a linha; o outro não grava, não gera PDF e não envia email. */
+    .is("issued_at", null)
+    .select("id")
 
   if (error) {
     console.error("[bo/pc] emissão falhou:", error.message)
     return { ok: false, error: t("bo.actions.pc.issue.saveFailed") }
+  }
+  if (!issuedRows?.length) {
+    return { ok: false, error: t("bo.actions.pc.issue.alreadyIssued") }
   }
 
   for (const ticket of v.tickets) {

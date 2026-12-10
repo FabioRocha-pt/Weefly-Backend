@@ -90,6 +90,7 @@
         "noteSaved": "Note saved.",
         "issue": {
           "duplicateNumbers": "There are duplicate ticket numbers.",
+          "alreadyIssued": "This case has already been issued. Refresh the page to see the tickets.",
           "needsPayment": "Confirm the payment before issuing.",
           "fareBasis": "fare basis",
           "missingFields": "Document fields missing on {count} flight(s): {flights}.",

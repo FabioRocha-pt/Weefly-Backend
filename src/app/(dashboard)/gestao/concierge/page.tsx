@@ -134,7 +134,7 @@ export default async function MasterConciergePage({
         {show !== "open" && <input type="hidden" name="ver" value={show} />}
         <button
           type="submit"
-          className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700"
+          className="wf-btn wf-btn--primary"
         >
           {t("bo.masterConcierge.filter")}
         </button>

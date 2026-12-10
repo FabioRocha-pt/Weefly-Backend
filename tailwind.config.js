@@ -69,7 +69,7 @@ module.exports = {
           txt: "#E9EEF5",
           "txt-2": "#C3CDDB",
           muted: "#8494AB",
-          ember: "#EE5128",
+          ember: "#EF5129",
           "ember-dark": "#CE3F19",
           ok: "#3EBE94",
           warn: "#E3A63F",

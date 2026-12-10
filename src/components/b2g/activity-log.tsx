@@ -97,7 +97,7 @@ export async function ActivityLog({
           {t("bo.activity.filters.to")}
           <input type="date" name="ate" defaultValue={filters.to ?? ""} className={field} />
         </label>
-        <button type="submit" className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700">
+        <button type="submit" className="wf-btn wf-btn--primary">
           {t("bo.activity.filters.submit")}
         </button>
         <Link

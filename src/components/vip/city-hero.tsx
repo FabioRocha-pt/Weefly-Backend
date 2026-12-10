@@ -63,10 +63,10 @@ const clean = (code: string | null | undefined): string | null => {
 
 const CSS = `
 .cityhero{position:relative;overflow:hidden;width:100%;max-width:100%;min-height:176px;aspect-ratio:16/9;max-height:264px;border-radius:var(--r,14px);color:#fff;isolation:isolate;
-  background:linear-gradient(135deg,var(--ember,#EE5128) 0%,var(--ember-dk,#CE3F19) 46%,var(--navy,#1E2532) 100%)}
+  background:linear-gradient(135deg,var(--ember,#EF5129) 0%,var(--ember-dk,#CE3F19) 46%,var(--navy,#1E2532) 100%)}
 .cityhero-layer{position:absolute;inset:0;opacity:0;transition:opacity ${FADE_MS}ms ease;background-size:cover;background-position:center}
 .cityhero-layer.on{opacity:1}
-.cityhero-brand{background:linear-gradient(135deg,var(--ember,#EE5128) 0%,var(--ember-dk,#CE3F19) 46%,var(--navy,#1E2532) 100%)}
+.cityhero-brand{background:linear-gradient(135deg,var(--ember,#EF5129) 0%,var(--ember-dk,#CE3F19) 46%,var(--navy,#1E2532) 100%)}
 .cityhero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;opacity:0;transition:opacity 400ms ease}
 .cityhero-img.in{opacity:1}
 .cityhero-name{position:absolute;top:12px;right:14px;left:14px;text-align:right;font-weight:800;letter-spacing:-.01em;line-height:1.05;font-size:clamp(24px,8.5vw,40px);color:rgba(255,255,255,.34);overflow-wrap:anywhere;pointer-events:none}

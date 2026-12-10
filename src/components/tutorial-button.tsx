@@ -114,7 +114,7 @@ export function TutorialButton({ variant = "pro" }: { variant?: "bo" | "pro" }) 
                 <button
                   type="button"
                   onClick={() => (step + 1 < total ? setStep((s) => s + 1) : setOpen(false))}
-                  className="rounded-lg bg-orange-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-orange-700"
+                  className="wf-btn wf-btn--primary"
                 >
                   {step + 1 < total ? t("bo.tutorial.next") : t("bo.tutorial.done")}
                 </button>

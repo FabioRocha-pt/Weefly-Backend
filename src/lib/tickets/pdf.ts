@@ -69,7 +69,7 @@ function hex(value: string): RGB {
   return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255)
 }
 
-const EMBER = hex("#EE5128")
+const EMBER = hex("#EF5129")
 const EMBER_SOFT = hex("#FDEEE9")
 const INK = hex("#1E2532")
 const CHALK = hex("#F1F5F9")

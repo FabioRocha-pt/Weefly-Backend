@@ -1488,8 +1488,13 @@ export function BoIssuancePanel({
                 <button
                   className="btn btn-primary"
                   type="button"
-                  disabled={!ready || pending || (ageWarnings.length > 0 && !ageSeen)}
+                  disabled={!ready || (ageWarnings.length > 0 && !ageSeen)}
+                  /* DS-06 · a emitir: roda, a mesma largura, e o segundo
+                     clique não faz nada. O servidor também recusa a segunda
+                     emissão (`boIssueTickets`). */
+                  aria-busy={pending || undefined}
                   onClick={() =>
+                    !pending &&
                     run(() =>
                       boIssueTickets({
                         caseId,
@@ -1572,7 +1577,15 @@ export function BoIssuancePanel({
                     )
                   }
                 >
-                  {pending ? t("bo.issuance.submit.pending") : t("bo.issuance.submit.issue")}
+                  <span className="wf-btn__stack">
+                    <span className={pending ? "wf-btn__off" : undefined} aria-hidden={pending || undefined}>
+                      {t("bo.issuance.submit.issue")}
+                    </span>
+                    <span className={pending ? undefined : "wf-btn__off"} aria-hidden={!pending || undefined}>
+                      <span className="wf-btn__spinner" aria-hidden="true" />
+                      {t("bo.issuance.submit.pending")}
+                    </span>
+                  </span>
                 </button>
               </div>
             )}

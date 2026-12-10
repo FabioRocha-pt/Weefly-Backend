@@ -34,7 +34,7 @@ export default async function EventosPage() {
         {canEdit && (
           <Link
             href="/agente/eventos/novo"
-            className="inline-flex min-h-[44px] items-center rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700"
+            className="wf-btn wf-btn--primary"
           >
             {t("bo.events.list.new")}
           </Link>

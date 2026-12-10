@@ -441,16 +441,20 @@ export function Sidebar({
                       title={compact ? t(item.labelKey) : undefined}
                       aria-label={compact ? t(item.labelKey) : undefined}
                       className={cn(
-                        "flex items-center gap-3 py-2.5 rounded-lg text-sm font-medium transition-all",
-                        compact ? "justify-center px-0" : "px-4",
+                        /* DS-08 · sem laranja em nenhum estado: o item ativo tem um
+                           realce neutro e peso 600. No menu escuro do Agente
+                           usa-se o mesmo realce em claro sobre escuro. */
+                        "flex items-center gap-[10px] py-2 rounded-[8px] text-sm transition-colors",
+                        compact ? "justify-center px-0" : "px-3",
                         active
                           ? isDark
-                            ? "bg-orange-600/20 text-orange-500"
-                            : "bg-orange-50 text-orange-600"
+                            ? "bg-white/[0.12] text-white font-semibold"
+                            : "bg-[var(--wf-slate-200)] text-[var(--wf-navy)] font-semibold"
                           : isDark
-                            ? "text-gray-400 hover:bg-white/5 hover:text-white"
-                            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                            ? "font-medium text-gray-400 hover:bg-white/5 hover:text-white"
+                            : "font-medium text-[#334155] hover:bg-[var(--wf-chalk)]"
                       )}
+                      aria-current={active ? "page" : undefined}
                     >
                       <span className="shrink-0">{item.icon}</span>
                       <span className={cn(hide, "flex-1")}>{t(item.labelKey)}</span>

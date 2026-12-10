@@ -90,6 +90,7 @@
         "noteSaved": "Note enregistrée.",
         "issue": {
           "duplicateNumbers": "Certains numéros de billet sont en double.",
+          "alreadyIssued": "Ce dossier a déjà été émis. Actualisez la page pour voir les billets.",
           "needsPayment": "Confirmez le paiement avant d'émettre.",
           "fareBasis": "base tarifaire",
           "missingFields": "Des champs du document manquent sur {count} vol(s) : {flights}.",

@@ -75,7 +75,7 @@ export default async function AdminLocalPartnersPage() {
           <h1 className="text-2xl font-bold text-slate-900">{t("bo.localPartners.title")}</h1>
           <p className="text-sm text-slate-600">{t("bo.localPartners.adminIntro")}</p>
         </div>
-        <Link href="/gestao/parceiros-locais/novo" className="inline-flex min-h-[44px] items-center rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700">
+        <Link href="/gestao/parceiros-locais/novo" className="wf-btn wf-btn--primary">
           {t("bo.localPartners.create")}
         </Link>
       </header>

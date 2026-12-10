@@ -175,10 +175,12 @@ export function AccountReview({ account, partners }: Props) {
 
       {mode === "idle" && (
         <div className="flex gap-2">
-          <Button size="sm" onClick={() => setMode("approve")}>
+          {/* DS-09 · numa lista, o botão da linha é secundário; o laranja fica
+              para a confirmação. DS-04 · recusar é destrutivo. */}
+          <Button size="sm" variant="outline" onClick={() => setMode("approve")}>
             {t("bo.pro.review.approve")}
           </Button>
-          <Button size="sm" variant="outline" onClick={() => setMode("reject")}>
+          <Button size="sm" variant="destructive" onClick={() => setMode("reject")}>
             {t("bo.pro.review.reject")}
           </Button>
         </div>
@@ -300,10 +302,10 @@ export function AccountReview({ account, partners }: Props) {
           )}
 
           <div className="flex gap-2">
-            <Button size="sm" onClick={approve} disabled={pending || slugBlocked}>
+            <Button size="sm" onClick={approve} disabled={slugBlocked} loading={pending} loadingLabel={t("bo.pro.review.approving")}>
               {t("bo.pro.review.confirmApproval")}
             </Button>
-            <Button size="sm" variant="outline" onClick={() => setMode("idle")} disabled={pending}>
+            <Button size="sm" variant="ghost" onClick={() => setMode("idle")} disabled={pending}>
               {t("bo.pro.common.cancel")}
             </Button>
           </div>
@@ -340,10 +342,10 @@ export function AccountReview({ account, partners }: Props) {
               </p>
             )}
             <div className="flex justify-end gap-2">
-              <Button size="sm" variant="outline" onClick={() => setMode("idle")} disabled={pending}>
+              <Button size="sm" variant="ghost" onClick={() => setMode("idle")} disabled={pending}>
                 {t("bo.pro.common.cancel")}
               </Button>
-              <Button size="sm" variant="destructive" onClick={reject} disabled={pending || reason.trim().length < 3}>
+              <Button size="sm" variant="destructiveSolid" onClick={reject} disabled={reason.trim().length < 3} loading={pending} loadingLabel={t("bo.pro.review.rejecting")}>
                 {t("bo.pro.review.confirmRejection")}
               </Button>
             </div>

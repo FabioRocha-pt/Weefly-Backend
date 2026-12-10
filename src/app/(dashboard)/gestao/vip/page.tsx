@@ -65,7 +65,7 @@ export default async function AdminVipPage({
           aria-label={t("bo.vip.admin.searchPlaceholder")}
           className={`${field} flex-1 min-w-[220px]`}
         />
-        <button type="submit" className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700">
+        <button type="submit" className="wf-btn wf-btn--primary">
           {t("bo.adminClients.search")}
         </button>
       </form>

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next"
+import { Plus_Jakarta_Sans } from "next/font/google"
 import "./globals.css"
 import { Preloader } from "@/components/Preloader"
 import { LOCALE_TAGS } from "@/i18n/config"
@@ -7,6 +8,14 @@ import { pageMetadata, siteContext, themeColor } from "@/lib/site-meta"
 import { loadAirlines } from "@/lib/airlines-server"
 import { AirlinesProvider } from "@/components/airlines-provider"
 import { hostCarStorefront } from "@/lib/cars/data"
+
+/* DS · a fonte dos botões (`--btn-font`), em todos os ecrãs. */
+const buttonFont = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  display: "swap",
+  variable: "--font-wf-btn",
+})
 
 /**
  * SEO-01 · SEO-02 · o `<head>` por defeito: ícones, manifesto, cor, título,
@@ -43,7 +52,7 @@ export default async function RootLayout({
   const airlines = await loadAirlines()
 
   return (
-    <html lang={LOCALE_TAGS[locale]}>
+    <html lang={LOCALE_TAGS[locale]} className={buttonFont.variable}>
       <body>
         <Preloader label={t("common.loadingApp")} disabled={partnerBrand || carHost} />
         <AirlinesProvider airlines={airlines}>{children}</AirlinesProvider>

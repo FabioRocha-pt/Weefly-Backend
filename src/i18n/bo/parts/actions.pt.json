@@ -90,6 +90,7 @@
         "noteSaved": "Nota guardada.",
         "issue": {
           "duplicateNumbers": "Há números de bilhete repetidos.",
+          "alreadyIssued": "Este caso já foi emitido. Atualize a página para ver os bilhetes.",
           "needsPayment": "Confirme o pagamento antes de emitir.",
           "fareBasis": "base tarifária",
           "missingFields": "Faltam campos do documento em {count} voo(s): {flights}.",

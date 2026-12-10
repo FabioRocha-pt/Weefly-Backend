@@ -114,7 +114,7 @@ export default async function EventPublicPage({ params }: { params: { slug: stri
               </div>
               <div className="w-[min(920px,calc(100%-32px))] pb-[calc(34px+32px)] pt-[34px] sm:w-[min(920px,calc(100%-48px))] sm:pb-[calc(48px+64px)] sm:pt-12">
                 <p className="m-0 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.1em] text-[#ffe0d4]">
-                  <span className="h-2 w-2 rounded-full bg-[#ee5128]" aria-hidden="true" />
+                  <span className="h-2 w-2 rounded-full bg-[#EF5129]" aria-hidden="true" />
                   {t("events.page.eyebrow")}
                 </p>
                 <h1
@@ -145,7 +145,7 @@ export default async function EventPublicPage({ params }: { params: { slug: stri
                   {event.posterUrl && (
                     <EventPosterButton
                       poster={event.posterUrl}
-                      className={`${BTN} bg-[#ee5128] text-[#151921]`}
+                      className={`${BTN} bg-[#EF5129] text-[#151921]`}
                       labels={{
                         open: t("events.page.poster"),
                         title: t("events.page.posterTitle"),
@@ -154,7 +154,7 @@ export default async function EventPublicPage({ params }: { params: { slug: stri
                       }}
                     />
                   )}
-                  <a href="#bilhetes" className={`${BTN} ${event.posterUrl ? GLASS : "bg-[#ee5128] text-[#151921]"}`}>
+                  <a href="#bilhetes" className={`${BTN} ${event.posterUrl ? GLASS : "bg-[#EF5129] text-[#151921]"}`}>
                     {t("events.page.seeTickets")}
                   </a>
                   {photos.length > 0 && (

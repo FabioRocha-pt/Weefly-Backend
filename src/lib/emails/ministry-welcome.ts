@@ -83,7 +83,7 @@ export async function sendMinistryWelcome(
       <tr><td style="padding:32px;">
         <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;">${escapeHtml(hello)}</h1>
         <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:${MUTED};">Este é o link da aplicação de viagens do <b>${escapeHtml(row.name)}</b>. É pessoal: não o partilhe. Ao abrir, peça-lhe o PIN que a ${escapeHtml(brandName)} lhe entregou.</p>
-        <p style="margin:0 0 24px;"><a href="${escapeHtml(link)}" style="display:inline-block;background:${partnerBrand?.colorPrimary ?? "#EE5128"};color:#ffffff;font-size:15px;font-weight:700;padding:13px 26px;border-radius:999px;text-decoration:none;">Abrir a aplicação</a></p>
+        <p style="margin:0 0 24px;"><a href="${escapeHtml(link)}" style="display:inline-block;background:${partnerBrand?.colorPrimary ?? "#EF5129"};color:#ffffff;font-size:15px;font-weight:700;padding:13px 26px;border-radius:999px;text-decoration:none;">Abrir a aplicação</a></p>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           ${steps
             .map(

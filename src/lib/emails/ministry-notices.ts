@@ -96,7 +96,7 @@ export async function sendSecretariesNotice(
         <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:${MUTED};">${escapeHtml(line)}</p>
         ${
           link
-            ? `<p style="margin:0 0 20px;"><a href="${escapeHtml(link)}" style="display:inline-block;background:${partnerBrand?.colorPrimary ?? "#EE5128"};color:#ffffff;font-size:15px;font-weight:700;padding:13px 26px;border-radius:999px;text-decoration:none;">${escapeHtml(button)}</a></p>
+            ? `<p style="margin:0 0 20px;"><a href="${escapeHtml(link)}" style="display:inline-block;background:${partnerBrand?.colorPrimary ?? "#EF5129"};color:#ffffff;font-size:15px;font-weight:700;padding:13px 26px;border-radius:999px;text-decoration:none;">${escapeHtml(button)}</a></p>
                <p style="margin:0;font-size:13px;color:${MUTED};">O link é pessoal e pede o seu PIN.</p>`
             : ""
         }

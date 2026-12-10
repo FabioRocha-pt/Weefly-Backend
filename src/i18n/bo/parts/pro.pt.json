@@ -98,6 +98,8 @@
         "modules": "Módulos",
         "supplierSoon": "Fornecedor · Brevemente",
         "agent": "Agente",
+        "approving": "A aprovar…",
+        "rejecting": "A recusar…",
         "confirmApproval": "Confirmar aprovação",
         "rejectReason": "Motivo da recusa",
         "rejectReasonPlaceholder": "Obrigatória. Vai no email para a pessoa.",

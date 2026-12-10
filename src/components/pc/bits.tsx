@@ -240,8 +240,8 @@ export const IcCancelled = () => (
     fill="none"
     style={{ flex: "0 0 auto", marginTop: 1 }}
   >
-    <circle cx="12" cy="12" r="9.4" stroke="#EE5128" strokeWidth="1.9" />
-    <path d="M8.8 15.2l6.4-6.4" stroke="#EE5128" strokeWidth="1.9" strokeLinecap="round" />
+    <circle cx="12" cy="12" r="9.4" stroke="#EF5129" strokeWidth="1.9" />
+    <path d="M8.8 15.2l6.4-6.4" stroke="#EF5129" strokeWidth="1.9" strokeLinecap="round" />
   </svg>
 )
 

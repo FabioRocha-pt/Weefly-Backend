@@ -2159,7 +2159,7 @@ function ClientPreview({
                       {formatMoney(offerTotal(offer, pax), currency)}
                     </span>
                   </div>
-                  <span className="ml-auto rounded-lg bg-[#EE5128] px-3 py-2.5 text-[11.5px] font-bold text-white">
+                  <span className="ml-auto rounded-lg bg-[#EF5129] px-3 py-2.5 text-[11.5px] font-bold text-white">
                     {t("admin.previewChoose")}
                   </span>
                 </div>

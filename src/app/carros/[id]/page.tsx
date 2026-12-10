@@ -23,7 +23,7 @@ export default async function WeeflyCarPage({ params }: { params: { id: string }
   if (!car) notFound()
   const { t, locale } = getCarPublicI18n()
   return (
-    <CarPublicShell brand={{ name: t("bo.cars.public.weeflyTitle"), logoUrl: null, color: "#EE5128", isTest: false, home: "/carros" }} locale={locale} t={t}>
+    <CarPublicShell brand={{ name: t("bo.cars.public.weeflyTitle"), logoUrl: null, color: "#EF5129", isTest: false, home: "/carros" }} locale={locale} t={t}>
       <CarDetail car={car} t={t} locale={locale} back="/carros" shareUrl={`${siteUrl()}/carros/${car.id}`} showCompany />
     </CarPublicShell>
   )

@@ -98,6 +98,8 @@
         "modules": "Modules",
         "supplierSoon": "Fournisseur · Bientôt",
         "agent": "Agent",
+        "approving": "Approbation…",
+        "rejecting": "Refus…",
         "confirmApproval": "Confirmer l'approbation",
         "rejectReason": "Motif du refus",
         "rejectReasonPlaceholder": "Obligatoire. Il figure dans l'email envoyé à la personne.",

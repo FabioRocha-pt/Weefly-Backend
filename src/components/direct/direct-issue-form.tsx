@@ -268,8 +268,9 @@ export function DirectIssueForm({
               <Button variant="outline" disabled={busy} onClick={() => setStep("form")}>
                 {t("bo.direct.preview.back")}
               </Button>
-              <Button disabled={busy} onClick={emit}>
-                {busy ? t("bo.direct.preview.emitting") : t("bo.direct.preview.emit")}
+              {/* DS-06 · a emitir: roda, a mesma largura, cliques ignorados. */}
+              <Button loading={busy} loadingLabel={t("bo.direct.preview.emitting")} onClick={emit}>
+                {t("bo.direct.preview.emit")}
               </Button>
             </div>
           </div>

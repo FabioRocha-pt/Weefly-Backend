@@ -28,8 +28,8 @@ import { LOCAL_PARTNER_DOC_KINDS, PARTNER_PRODUCTS, REQUESTABLE_PRODUCTS, type L
 
 const card = "rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4"
 const label = "block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1"
-const primary = "min-h-[44px] rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-50"
-const secondary = "min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+const primary = "wf-btn wf-btn--primary"
+const secondary = "wf-btn wf-btn--secondary"
 const bad = (on: boolean) => (on ? " border-red-400 ring-1 ring-red-300" : "")
 
 export function LocalPartnerStatusPill({ status }: { status: LocalPartnerStatus }) {

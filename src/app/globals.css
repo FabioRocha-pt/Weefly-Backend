@@ -41,6 +41,167 @@
   }
 }
 
+/*
+ * DS · regras de desenho do backoffice (botões e menu, v1.0 de 9 dez 2026).
+ * Os componentes leem daqui; não se escreve o valor hexadecimal num componente.
+ * `--btn-primary-font-size` e `--btn-primary-font-weight` estão à espera da
+ * decisão DS-Q1: mudam-se aqui e todos os botões primários acompanham.
+ */
+:root {
+  --wf-orange: #EF5129;
+  --wf-orange-hover: #D9481F;
+  --wf-orange-pressed: #C23F1A;
+  --wf-navy: #1E2532;
+  --wf-white: #FFFFFF;
+  --wf-chalk: #F1F5F9;
+  --wf-slate-200: #E2E8F0;
+  --wf-slate-400: #94A3B8;
+  --wf-danger: #B42318;
+  --wf-danger-hover-bg: #FEF3F2;
+  --wf-danger-pressed-bg: #FEE4E2;
+  --btn-height: 40px;
+  --btn-radius: 8px;
+  --btn-padding-x: 16px;
+  --btn-font: var(--font-wf-btn), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --btn-font-size: 16px;
+  --btn-primary-font-size: 16px;
+  --btn-primary-font-weight: 600;
+  --wf-focus-ring: 0 0 0 2px var(--wf-white), 0 0 0 4px var(--wf-navy);
+}
+/* DS-11 · no telemóvel os botões têm 44 px. */
+@media (max-width: 767.98px) {
+  :root {
+    --btn-height: 44px;
+  }
+}
+
+@layer components {
+  .wf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--btn-height);
+    padding: 0 var(--btn-padding-x);
+    border: 1px solid transparent;
+    border-radius: var(--btn-radius);
+    font-family: var(--btn-font);
+    font-size: var(--btn-font-size);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .wf-btn--icon {
+    width: var(--btn-height);
+    padding: 0;
+  }
+  /* DS-05 · o anel só aparece a quem anda pelo teclado. */
+  .wf-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--wf-focus-ring);
+  }
+
+  /* DS-01 · primário: o contorno fica laranja em todos os estados, só o fundo muda. */
+  .wf-btn--primary {
+    background-color: var(--wf-orange);
+    border-color: var(--wf-orange);
+    color: var(--wf-white);
+    font-size: var(--btn-primary-font-size);
+    font-weight: var(--btn-primary-font-weight);
+  }
+  .wf-btn--primary:hover {
+    background-color: var(--wf-orange-hover);
+  }
+  .wf-btn--primary:active {
+    background-color: var(--wf-orange-pressed);
+  }
+
+  /* DS-02 · secundário. */
+  .wf-btn--secondary {
+    background-color: var(--wf-white);
+    border-color: var(--wf-navy);
+    color: var(--wf-navy);
+  }
+  /* DS-03 · terciário. */
+  .wf-btn--tertiary {
+    background-color: transparent;
+    color: var(--wf-navy);
+  }
+  .wf-btn--secondary:hover,
+  .wf-btn--tertiary:hover {
+    background-color: var(--wf-chalk);
+  }
+  .wf-btn--secondary:active,
+  .wf-btn--tertiary:active {
+    background-color: var(--wf-slate-200);
+  }
+
+  /* DS-04 · destrutivo; cheio só no passo de confirmação. */
+  .wf-btn--danger {
+    background-color: var(--wf-white);
+    border-color: var(--wf-danger);
+    color: var(--wf-danger);
+  }
+  .wf-btn--danger:hover {
+    background-color: var(--wf-danger-hover-bg);
+  }
+  .wf-btn--danger:active {
+    background-color: var(--wf-danger-pressed-bg);
+  }
+  .wf-btn--danger-solid,
+  .wf-btn--danger-solid:hover,
+  .wf-btn--danger-solid:active {
+    background-color: var(--wf-danger);
+    border-color: var(--wf-danger);
+    color: var(--wf-white);
+  }
+
+  /* Desativado: igual nas quatro variantes. */
+  .wf-btn:disabled,
+  .wf-btn[aria-disabled="true"] {
+    background-color: var(--wf-chalk);
+    border-color: var(--wf-slate-200);
+    color: var(--wf-slate-400);
+    cursor: not-allowed;
+  }
+
+  /* DS-06 · a carregar: mantém as cores e a largura, e não aceita cliques. */
+  .wf-btn[aria-busy="true"] {
+    cursor: progress;
+  }
+  .wf-btn__stack {
+    display: inline-grid;
+    align-items: center;
+    justify-items: center;
+  }
+  .wf-btn__stack > * {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wf-btn__off {
+    visibility: hidden;
+  }
+  .wf-btn__spinner {
+    width: 1em;
+    height: 1em;
+    flex: 0 0 auto;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: wf-btn-spin 0.7s linear infinite;
+  }
+}
+@keyframes wf-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -119,8 +280,8 @@
 }
 
 .sidebar-dark .nav-item.active {
-  background-color: rgba(249, 115, 22, 0.2);
-  color: #f97316;
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
 /* Form error animation */

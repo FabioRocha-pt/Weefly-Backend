@@ -16,7 +16,7 @@ import { LOCALE_TAGS } from "@/i18n/config"
 
 export const dynamic = "force-dynamic"
 
-const WEEFLY_ORANGE = "#EE5128"
+const WEEFLY_ORANGE = "#EF5129"
 
 export function generateMetadata(): Metadata {
   const { t } = getCarPublicI18n()
